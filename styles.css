@@ -380,6 +380,9 @@ body.has-bg-photo::before {
 .log-figure figcaption { margin-top: 6px; text-align: center; }
 .log-gallery {
   display: grid;
+  body.light-mode h1 {
+  color: #0b0d10 !important;
+}
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
   margin: 16px 0;
