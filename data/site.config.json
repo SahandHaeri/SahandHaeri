@@ -177,5 +177,13 @@
       3
     ]
   },
-  "cornerWidget": {}
+  "cornerWidget": {
+    "enabled": true,
+    "preset": "radar",
+    "title": "BENCH // SWIRL",
+    "ascii": "  .-^-.  \n /  |  \\ \n|--(*)--|\n \\  |  / \n  `-v-'  "
+  },
+  "bgImage": "./assets/bg/current.jpg",
+  "bgDim": 0.85,
+  "bgPattern": "grid"
 }
