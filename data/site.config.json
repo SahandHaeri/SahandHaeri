@@ -1,11 +1,30 @@
 {
-  
   "owner": "Amir(Sahand)sahand Haeri",
   "role": "B.Sc. Computer Science · Systems, Local AI & CE",
   "location": "Tehran, Iran",
+  "links": {
+    "github": "https://github.com/SahandHaeri",
+    "linkedin": "https://www.linkedin.com/in/sahandhaeri/",
+    "vsco": "https://vsco.co/lyrallei",
+    "email": "SahandHaeri@gmail.com"
+  },
+  "sectionLinks": {
+    "academic": "https://github.com/SahandHaeri",
+    "projects": "https://github.com/SahandHaeri?tab=repositories",
+    "tbd": "https://vsco.co/lyrallei",
+    "resume": "./assets/resume/cv.pdf"
+  },
+  "labels": {
+    "exploreAll": "Explore all →",
+    "openLog": "Open project log",
+    "details": "Details",
+    "repo": "Repo",
+    "backToSite": "← Back to portfolio",
+    "openRepo": "Open repository →"
+  },
   "hero": {
     "greetings": [
-      "hello. systems, safety, and bench notes.",
+      "heyy! that's 2 Ys btw.",
       "l'm trying my best!",
       "notes from the lab and the cutting mat."
     ],
@@ -35,17 +54,16 @@
   "tabs": [
     { "id": "academic", "label": "Academic", "enabled": true },
     { "id": "projects", "label": "Bench & CE", "enabled": true },
-    { "id": "tbd", "label": "TBDNAME", "enabled": true },
+    { "id": "tbd", "label": "Art & Misc", "enabled": true },
     { "id": "resume", "label": "Resume", "enabled": true }
   ],
   "gameCredit": {
     "badge": "Computer Graphics",
     "title": "Adapted from my 2D avoider game",
     "note": "Real-time canvas build originally made for my Computer Graphics course",
-    "repoUrl": "https://github.com/SahandHaeri/2D-Avoider-Game"
+    "repoUrl": "https://github.com/SahandHaeri/2D-Avoider-Game",
+    "repoLabel": "Repo"
   },
   "showGrid": true,
   "bgFadeMaxScroll": 900
-  
-  
 }

@@ -21,6 +21,8 @@ const esc = (v = "") =>
 const inlineBold = (txt = "") =>
   esc(txt).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 
+const cfgLabels = () => state.config?.labels || {};
+
 const ICONS = {
   github: `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.34c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>`,
   linkedin: `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.78 1h12.44A.78.78 0 0 1 15 1.78v12.44a.78.78 0 0 1-.78.78H1.78A.78.78 0 0 1 1 14.22V1.78A.78.78 0 0 1 1.78 1ZM5.14 6.2H3.16V12.6h1.98V6.2ZM4.15 3.3a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Zm8.69 5.56c0-1.86-1-2.72-2.33-2.72-1.07 0-1.55.59-1.82 1V6.2H6.71c.03.56 0 6.4 0 6.4h1.98V9.03c0-.19.01-.38.07-.52.16-.38.51-.78 1.11-.78.78 0 1.1.6 1.1 1.47V12.6h1.98V8.86Z"/></svg>`,
@@ -149,7 +151,7 @@ function renderHeader() {
       .join("");
   }
 
-  const tbdLabel = c.tbdTab?.label || "TBDNAME";
+  const tbdLabel = c.tbdTab?.label || "Art & Misc";
   const anchors = [
     ...(c.sections || []).map((s) => ({ id: s.id, label: s.title })),
     ...(state.projects?.sections || []).map((s) => ({ id: s.id, label: s.title })),
@@ -175,7 +177,7 @@ function renderHeader() {
     creditEl.innerHTML =
       `<span class="badge">${esc(gc.badge || "Computer Graphics · 20/20")}</span>` +
       `<span>${esc(gc.title || "2D Avoider Game")} — ${esc(gc.note || "")}</span>` +
-      (gc.repoUrl ? `<a href="${esc(gc.repoUrl)}" target="_blank" rel="noreferrer">Repo</a>` : "");
+      (gc.repoUrl ? `<a href="${esc(gc.repoUrl)}" target="_blank" rel="noreferrer">${esc(gc.repoLabel || "Repo")}</a>` : "");
   }
 
   const footerEl = document.getElementById("footer");
@@ -199,6 +201,7 @@ async function openLogPage(itemId, updateHash = true) {
 
   const cover = await resolveCover(item);
   const log = item.log || {};
+  const labels = cfgLabels();
   let contentHtml = "";
 
   if (Array.isArray(log.blocks) && log.blocks.length) {
@@ -235,7 +238,6 @@ async function openLogPage(itemId, updateHash = true) {
     );
     contentHtml = rendered.join("");
   } else {
-    // Fallback for existing log.sections[] entries
     const sectionsHtml = await Promise.all(
       (log.sections || []).map(async (s) => {
         const img = s.image ? await probeImage(s.image) : null;
@@ -261,13 +263,13 @@ async function openLogPage(itemId, updateHash = true) {
   chrome.classList.add("hidden");
   page.classList.remove("hidden");
   page.innerHTML = `
-    <button class="btn" id="back-to-site" type="button">← Back to portfolio</button>
+    <button class="btn" id="back-to-site" type="button">${esc(labels.backToSite || "← Back to portfolio")}</button>
     <p class="meta" style="margin-top:14px;">${esc(item.status || "Project Log")}</p>
     <h1>${esc(item.title)}</h1>
     ${log.subtitle ? `<p class="bio">${esc(log.subtitle)}</p>` : ""}
     ${cover ? `<img class="log-hero-img" src="${esc(cover)}" alt="${esc(item.title)}" />` : ""}
     ${contentHtml || `<p>${inlineBold(item.summary || "")}</p>`}
-    ${item.repoUrl ? `<p style="margin-top:20px;"><a class="btn primary" href="${esc(item.repoUrl)}" target="_blank" rel="noreferrer">Open repository →</a></p>` : ""}
+    ${item.repoUrl ? `<p style="margin-top:20px;"><a class="btn primary" href="${esc(item.repoUrl)}" target="_blank" rel="noreferrer">${esc(labels.openRepo || "Open repository →")}</a></p>` : ""}
   `;
 
   document.getElementById("back-to-site")?.addEventListener("click", closeLogPage);
@@ -287,6 +289,7 @@ function closeLogPage() {
 }
 
 async function renderCards(items) {
+  const labels = cfgLabels();
   const cards = await Promise.all(
     (items || []).map(async (item) => {
       const cover = await resolveCover(item);
@@ -299,13 +302,13 @@ async function renderCards(items) {
 
       const actionButtons = [];
       if (kind === "expand" && hasPeek) {
-        actionButtons.push(`<button class="btn" data-expand="${esc(item.id)}" type="button">Details</button>`);
+        actionButtons.push(`<button class="btn" data-expand="${esc(item.id)}" type="button">${esc(labels.details || "Details")}</button>`);
       }
       if (kind === "log") {
-        actionButtons.push(`<button class="btn primary" data-log="${esc(item.id)}" type="button">Open project log</button>`);
+        actionButtons.push(`<button class="btn primary" data-log="${esc(item.id)}" type="button">${esc(labels.openLog || "Open project log")}</button>`);
       }
       if (item.repoUrl) {
-        actionButtons.push(`<a class="btn" href="${esc(item.repoUrl)}" target="_blank" rel="noreferrer">Repo</a>`);
+        actionButtons.push(`<a class="btn" href="${esc(item.repoUrl)}" target="_blank" rel="noreferrer">${esc(labels.repo || "Repo")}</a>`);
       }
 
       const peek = canPeek ? `<div class="card-peek">${inlineBold(item.details)}</div>` : "";
@@ -364,13 +367,14 @@ function renderExperienceSection() {
 
 function renderResumeSection() {
   const r = state.resume || {};
+  const resumeHref = state.config?.sectionLinks?.resume || r.pdfUrl || "";
   const edu = (r.education || [])
     .map((e) => `<p><strong>${esc(e.school)}</strong> — ${esc(e.degree)} <span class="meta">(${esc(e.period)})</span><br />${esc(e.notes || "")}</p>`)
     .join("");
   return `
     <div class="sec-head" id="resume">
       <h2>Resume & Details</h2>
-      ${r.pdfUrl ? `<a class="sec-action" href="${esc(r.pdfUrl)}" download>Download PDF →</a>` : ""}
+      ${resumeHref ? `<a class="sec-action" href="${esc(resumeHref)}" download>Download PDF →</a>` : ""}
     </div>
     <div class="cards-grid">
       <article class="card"><h3>Summary</h3><p>${esc(r.summary || "")}</p></article>
@@ -383,14 +387,16 @@ async function renderSinglePage() {
   const view = document.getElementById("view");
   if (!view) return;
   const sections = state.projects?.sections || [];
+  const sectionLinks = state.config?.sectionLinks || {};
+  const exploreLabel = cfgLabels().exploreAll || "Explore all →";
 
   const projectBlocks = await Promise.all(
     sections.map(async (sec) => {
-      const linkHref = sec.items?.find((i) => i.repoUrl)?.repoUrl || "";
+      const linkHref = sectionLinks[sec.id] || "";
       return `
         <div class="sec-head" id="${esc(sec.id)}">
           <h2>${esc(sec.title)}</h2>
-          ${linkHref ? `<a class="sec-action" href="${esc(linkHref)}" target="_blank" rel="noreferrer">Explore all →</a>` : ""}
+          ${linkHref ? `<a class="sec-action" href="${esc(linkHref)}" target="_blank" rel="noreferrer">${esc(exploreLabel)}</a>` : ""}
         </div>
         ${await renderCards(sec.items)}
       `;
@@ -398,14 +404,15 @@ async function renderSinglePage() {
   );
 
   const tbd = state.tbd || {};
-  const tbdLabel = state.config?.tbdTab?.label || "TBDNAME";
+  const tbdLabel = state.config?.tbdTab?.label || "Art & Misc";
+  const tbdLink = sectionLinks.tbd || "";
   const quotes = (tbd.quotes || [])
     .map((q) => `<blockquote class="quote-box">“${esc(q.text)}” <span class="meta">— ${esc(q.context || "")}</span></blockquote>`)
     .join("");
   const tbdBlock = `
     <div class="sec-head" id="tbd">
       <h2>${esc(tbdLabel)}</h2>
-      <span class="meta">${esc(state.config?.tbdTab?.subtitle || "")}</span>
+      ${tbdLink ? `<a class="sec-action" href="${esc(tbdLink)}" target="_blank" rel="noreferrer">${esc(exploreLabel)}</a>` : `<span class="meta">${esc(state.config?.tbdTab?.subtitle || "")}</span>`}
     </div>
     ${quotes}
     ${await renderCards(tbd.entries || [])}
@@ -602,30 +609,3 @@ init().catch((err) => {
     view.innerHTML = `<article class="card"><h3>Load Error</h3><p class="meta">${esc(err.message)}</p></article>`;
   }
 });
-window.addEventListener("DOMContentLoaded", () => {
-  const syncNameColor = () => {
-    const h1 = document.getElementById("owner-name") || document.querySelector("h1");
-    if (!h1) return;
-    if (document.body.classList.contains("light-mode")) {
-      h1.style.setProperty("color", "#0b0d10", "important");
-      document.documentElement.style.setProperty("--hero-color", "#0b0d10");
-    } else {
-      h1.style.removeProperty("color");
-      document.documentElement.style.removeProperty("--hero-color");
-    }
-  };
-  syncNameColor();
-  new MutationObserver(syncNameColor).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-});
-window.addEventListener("DOMContentLoaded", () => {
-  const TARGET_URL = "https://github.com/SahandHaeri";
-  const fixLinks = () => {
-    document.querySelectorAll("a.sec-action").forEach((a) => {
-      if (/explore/i.test(a.textContent || "")) a.href = TARGET_URL;
-    });
-  };
-  fixLinks();
-  const view = document.getElementById("view");
-  if (view) new MutationObserver(fixLinks).observe(view, { childList: true, subtree: true });
-});
-
