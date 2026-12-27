@@ -24,31 +24,58 @@
   },
   "theme": {
     "dark": {
-      "nameColor": "#eef2f6",
-      "text": "#eef2f6",
-      "muted": "#a4b0c0",
-      "accent": "#dce2d5",
       "bg": "#0d0f12",
       "panel": "rgba(20, 24, 30, 0.93)",
-      "line": "#2a3340"
+      "line": "#2a3340",
+      "textColors": {
+        "name": "#eef2f6",
+        "role": "#dce2d5",
+        "bio": "#a4b0c0",
+        "typewriter": "#eef2f6",
+        "hwStrip": "#a4b0c0",
+        "body": "#eef2f6",
+        "muted": "#a4b0c0",
+        "headings": "#eef2f6",
+        "accent": "#dce2d5",
+        "nav": "#a4b0c0",
+        "navActive": "#dce2d5"
+      }
     },
     "light": {
-      "nameColor": "#0b0d10",
-      "text": "#11151a",
-      "muted": "#3d4754",
-      "accent": "#165b40",
       "bg": "#f3f5f2",
       "panel": "rgba(255, 255, 255, 0.96)",
-      "line": "#c7d0ca"
+      "line": "#c7d0ca",
+      "textColors": {
+        "name": "#0b0d10",
+        "role": "#165b40",
+        "bio": "#3d4754",
+        "typewriter": "#11151a",
+        "hwStrip": "#3d4754",
+        "body": "#11151a",
+        "muted": "#3d4754",
+        "headings": "#0b0d10",
+        "accent": "#165b40",
+        "nav": "#3d4754",
+        "navActive": "#165b40"
+      }
     },
     "crt": {
-      "nameColor": "#c6f9d2",
-      "text": "#c6f9d2",
-      "muted": "#76c78b",
-      "accent": "#7dff9e",
       "bg": "#07110b",
       "panel": "rgba(11, 26, 17, 0.96)",
-      "line": "#1f5433"
+      "line": "#1f5433",
+      "textColors": {
+        "name": "#c6f9d2",
+        "role": "#7dff9e",
+        "bio": "#76c78b",
+        "typewriter": "#c6f9d2",
+        "hwStrip": "#76c78b",
+        "body": "#c6f9d2",
+        "muted": "#76c78b",
+        "headings": "#c6f9d2",
+        "accent": "#7dff9e",
+        "nav": "#76c78b",
+        "navActive": "#7dff9e"
+      }
     }
   },
   "hero": {
