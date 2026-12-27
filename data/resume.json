@@ -1,0 +1,11 @@
+{
+    "pdfUrl": "./assets/resume/cv.pdf",
+    "summary": "B.Sc. in Computer Science with systems, TA, and local ML evaluation coursework.",
+    "education": [
+      { "school": "IAUCTB", "degree": "B.Sc. in Computer Science", "period": "Completed 2026", "notes": "GPA > 16.5/20" }
+    ],
+    "experience": [
+      { "role": "PPF & Customization / Media", "org": "Motorcycle Workshop", "period": "2026", "notes": "Hands-on installation, editing, and captions." }
+    ],
+    "skills": ["Python", "Linux / WSL 2", "System Design", "Local LLM Evaluation"]
+  }
