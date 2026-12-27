@@ -23,21 +23,23 @@
     .log-console { background: #07090c; color: #9ef7b5; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 0.78rem; white-space: pre-wrap; max-height: 360px; overflow: auto; }
     .item-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 6px; align-items: center; }
     .seg-row { display: grid; grid-template-columns: 1fr 74px auto; gap: 6px; margin-bottom: 6px; align-items: center; }
-    .studio-toast { position: fixed; right: 14px; bottom: 14px; z-index: 9999; max-width: min(420px, calc(100vw - 28px)); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); box-shadow: 0 10px 30px rgba(0,0,0,.35); font-size: 0.85rem; }
+    .rule-row { display: grid; grid-template-columns: 120px 80px 80px 1fr auto; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .studio-toast { position: fixed; right: 14px; bottom: 14px; z-index: 9999; max-width: min(440px, calc(100vw - 28px)); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); box-shadow: 0 10px 30px rgba(0,0,0,.35); font-size: 0.85rem; }
     .studio-toast.ok { border-color: #36b37e; }
+    .studio-toast.warn { border-color: #d99b26; }
     .studio-toast.err { border-color: #e05252; }
     .btn.is-busy { opacity: 0.65; pointer-events: none; }
-    @media (max-width: 900px) { .studio-panel.grid2 { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .studio-panel.grid2 { grid-template-columns: 1fr; } .rule-row { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
 <body>
   <div class="studio">
-    <input id="file-picker" type="file" accept="image/*,.svg,.ico" class="hidden" />
+    <input id="file-picker" type="file" accept="image/*,.svg,.ico,.png,.webp" class="hidden" />
 
     <div class="card topbar">
       <div class="tabs" id="studio-tabs">
         <button class="btn primary" data-tab="boxes" type="button">Boxes & Sections</button>
-        <button class="btn" data-tab="config" type="button">Identity, Hero & Timing</button>
+        <button class="btn" data-tab="config" type="button">Identity, Hero & Cursor</button>
         <button class="btn" data-tab="visual" type="button">Wallpaper, Patterns & Corner</button>
         <button class="btn" data-tab="resume" type="button">Resume & Experience</button>
         <button class="btn" data-tab="recovery" type="button">Recovery</button>
@@ -74,7 +76,7 @@
         <div class="field"><label>Box Type & Date</label>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <select id="item-kind"><option value="static">static</option><option value="expand">expand</option><option value="log">log</option></select>
-            <input id="item-date" placeholder="Date (e.g. 2026-12-20)" />
+            <input id="item-date" placeholder="Date (e.g. 2026-12-27)" />
           </div>
         </div>
         <div class="field"><label>ID & Title</label>
@@ -84,7 +86,7 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="item-status" placeholder="Status" /><input id="item-repo" placeholder="https://..." /></div>
         </div>
         <div class="toolbar">
-          <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;"><input id="item-pinned" type="checkbox" style="width:auto;" /> Pin to Showcase (top of section)</label>
+          <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;"><input id="item-pinned" type="checkbox" style="width:auto;" /> Pin to Showcase</label>
         </div>
         <div class="color-bar">
           <div class="field" style="margin:0;"><label>Card Text Color</label><input id="item-color" type="color" value="#eef2f6" /></div>
@@ -116,11 +118,11 @@
     </section>
 
     <section id="panel-config" class="studio-panel card hidden">
-      <div class="field"><label>Browser Tab Title & Favicon (URL, data:image, or &lt;svg&gt;)</label>
+      <div class="field"><label>Browser Tab Title & Favicon (PNG, ICO, WebP, SVG, or data URI)</label>
         <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;">
           <input id="cfg-site-title" placeholder="Site Title" />
-          <input id="cfg-favicon" placeholder="./assets/favicon.svg or <svg>..." />
-          <button class="btn" id="pick-favicon" type="button">Upload</button>
+          <input id="cfg-favicon" placeholder="./assets/favicon.png or &lt;svg&gt;..." />
+          <button class="btn" id="pick-favicon" type="button">Upload Icon</button>
         </div>
       </div>
 
@@ -129,7 +131,10 @@
       </div>
 
       <div class="field">
-        <label>Hero Name Segments (color any word or nickname independently)</label>
+        <label>Hero Layout & Name Segments</label>
+        <div class="toolbar">
+          <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;"><input id="cfg-hero-frameless" type="checkbox" style="width:auto;" /> Frameless / Borderless Hero Header (no outer card box)</label>
+        </div>
         <div id="name-segments-list"></div>
         <button class="btn" id="add-segment-btn" type="button">+ Add Name Segment</button>
       </div>
@@ -155,6 +160,24 @@
           <input id="cfg-egg-chance" type="number" step="0.05" min="0" max="1" placeholder="Chance 0-1" />
           <input id="cfg-egg-ms" type="number" step="100" min="300" max="8000" placeholder="Duration ms" />
         </div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;" />
+      <h3>Interactive Cursor / Event Hook (Gazi-style pointer & event states)</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+        <label style="display:flex;gap:6px;align-items:center;"><input id="cur-enabled" type="checkbox" style="width:auto;" /> Enable Cursor Follower</label>
+        <select id="cur-mode"><option value="glyph">Glyph / ASCII</option><option value="ring">Ring + Glyph</option><option value="code">Live Event Tag</option><option value="off">Off</option></select>
+        <input id="cur-glyph" placeholder="Default glyph (e.g. ✦ or +)" />
+        <input id="cur-color" type="color" value="#9ef7b5" />
+      </div>
+      <div class="field" style="margin-top:8px;">
+        <label>Event Icon Rules (event: hover-card, click, crt-on, light-on, archive-open)</label>
+        <div id="cursor-rules-list"></div>
+        <button class="btn" id="cur-add-rule" type="button">+ Add Event Rule</button>
+      </div>
+      <div class="field">
+        <label>Optional Custom JS Event Hook (receives <code>eventName, el, state</code>; return <code>{ glyph, color, scale }</code>)</label>
+        <textarea id="cur-hook" style="min-height:70px;font-family:monospace;" placeholder="if (eventName === 'crt-on') return { glyph: '◉', color: '#7CFF9B', scale: 1.35 };"></textarea>
       </div>
 
       <div class="field"><label>Hero-Style Footer</label>
@@ -183,7 +206,7 @@
 
       <div class="field"><label>Socials JSON</label><textarea id="cfg-socials"></textarea></div>
       <div class="field"><label>sectionLinks JSON</label><textarea id="cfg-links"></textarea></div>
-      <button class="btn primary" id="apply-config" type="button">Apply Identity, Hero & Timing</button>
+      <button class="btn primary" id="apply-config" type="button">Apply Identity, Hero & Cursor</button>
     </section>
 
     <section id="panel-visual" class="studio-panel card hidden">
@@ -209,15 +232,19 @@
 
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;" />
       <h3>Interactive Corner Widget (ASCII / Swirl Bench)</h3>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <label style="display:flex;gap:6px;align-items:center;"><input id="corner-enabled" type="checkbox" style="width:auto;" /> Enable Corner Widget</label>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+        <label style="display:flex;gap:6px;align-items:center;"><input id="corner-enabled" type="checkbox" style="width:auto;" /> Enable Widget</label>
+        <select id="corner-placement">
+          <option value="header">Inside Hero Header (void space)</option>
+          <option value="floating">Floating Bottom-Right</option>
+        </select>
         <select id="corner-preset">
           <option value="portrait">ASCII Portrait Swirl</option>
           <option value="radar">CRT Radar Glyph</option>
           <option value="hex">Hex Dump Vortex</option>
         </select>
       </div>
-      <div class="field" style="margin-top:8px;"><label>Corner Title & Custom ASCII Art</label>
+      <div class="field" style="margin-top:8px;"><label>Corner Title & Custom ASCII Art (auto-adapts size)</label>
         <input id="corner-title" placeholder="BENCH // SWIRL" style="margin-bottom:6px;" />
         <textarea id="corner-ascii" style="min-height:95px;font-family:monospace;"></textarea>
       </div>
@@ -292,7 +319,7 @@
     const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
     const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*(?!\*)([^*]+?)\*(?!\*)/g, "$1<em>$2</em>");
 
-    function notify(msg, type = "ok", ms = 3200) {
+    function notify(msg, type = "ok", ms = 3600) {
       const status = document.getElementById("action-status");
       if (status) status.textContent = msg;
       const toast = document.getElementById("studio-toast");
@@ -310,32 +337,27 @@
       if (el) { el.textContent = DEBUG.join("\n"); el.scrollTop = el.scrollHeight; }
     }
 
+    const itemKind = document.getElementById("item-kind"), itemDate = document.getElementById("item-date"), itemId = document.getElementById("item-id"), itemTitle = document.getElementById("item-title"), itemStatus = document.getElementById("item-status"), itemRepo = document.getElementById("item-repo"), itemPinned = document.getElementById("item-pinned"), itemColor = document.getElementById("item-color"), itemBorder = document.getElementById("item-border"), itemSummary = document.getElementById("item-summary"), itemDetails = document.getElementById("item-details"), itemMd = document.getElementById("item-md"), sectionSelect = document.getElementById("section-select"), secCap = document.getElementById("sec-cap"), secOverflow = document.getElementById("sec-overflow"), resSummary = document.getElementById("res-summary"), resPdf = document.getElementById("res-pdf"), expPeriod = document.getElementById("exp-period"), expTag = document.getElementById("exp-tag"), expRole = document.getElementById("exp-role"), expOrg = document.getElementById("exp-org"), expNotes = document.getElementById("exp-notes"), eduSchool = document.getElementById("edu-school"), eduPeriod = document.getElementById("edu-period"), eduDegree = document.getElementById("edu-degree"), eduNotes = document.getElementById("edu-notes");
+
     function currentSectionObj() {
-      const v = document.getElementById("section-select").value;
+      const v = sectionSelect.value;
       if (v === "__tbd__") return null;
       return DB.projects.sections.find((s) => s.id === v) || null;
     }
-
-    function currentList() {
-      const sec = currentSectionObj();
-      return sec ? sec.items : DB.tbd.entries;
-    }
+    function currentList() { const sec = currentSectionObj(); return sec ? sec.items : DB.tbd.entries; }
 
     function syncSectionCapInputs() {
       const sec = currentSectionObj();
-      const cap = sec ? (sec.cap ?? DB.config?.sectionCap ?? 4) : (DB.tbd.cap ?? DB.config?.sectionCap ?? 4);
-      const overflow = sec ? (sec.overflow ?? DB.config?.sectionOverflow ?? "grid") : (DB.tbd.overflow ?? DB.config?.sectionOverflow ?? "grid");
-      document.getElementById("sec-cap").value = cap;
-      document.getElementById("sec-overflow").value = overflow;
+      secCap.value = sec ? (sec.cap ?? DB.config?.sectionCap ?? 4) : (DB.tbd.cap ?? DB.config?.sectionCap ?? 4);
+      secOverflow.value = sec ? (sec.overflow ?? DB.config?.sectionOverflow ?? "grid") : (DB.tbd.overflow ?? DB.config?.sectionOverflow ?? "grid");
     }
 
     function rebuildSections() {
-      const sel = document.getElementById("section-select");
-      const prev = sel.value;
+      const prev = sectionSelect.value;
       const opts = DB.projects.sections.map((s) => `<option value="${esc(s.id)}">${esc(s.title)} (${s.id})</option>`);
       opts.push(`<option value="__tbd__">${esc(DB.config?.tbdTab?.label || "Art & Misc")} (tbd)</option>`);
-      sel.innerHTML = opts.join("");
-      if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+      sectionSelect.innerHTML = opts.join("");
+      if ([...sectionSelect.options].some((o) => o.value === prev)) sectionSelect.value = prev;
       syncSectionCapInputs();
       renderItemsList();
     }
@@ -343,25 +365,8 @@
     function renderItemsList() {
       const list = currentList();
       const wrap = document.getElementById("items-list");
-      wrap.innerHTML = list.map((it, i) => `
-        <div class="item-row">
-          <div>
-            ${it.pinned ? '<span class="badge">PINNED</span> ' : ""}
-            <strong>${esc(it.title || it.id)}</strong>
-            <span class="meta">[${esc(it.kind || "static")}${it.date ? " · " + esc(it.date) : ""}]</span>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button class="btn" data-pin="${i}" type="button">${it.pinned ? "Unpin" : "Pin"}</button>
-            <button class="btn" data-edit="${i}" type="button">Edit</button>
-            <button class="btn" data-del="${i}" type="button">Del</button>
-          </div>
-        </div>
-      `).join("") || `<p class="meta">No boxes.</p>`;
-      wrap.querySelectorAll("[data-pin]").forEach((b) => b.addEventListener("click", () => {
-        const it = list[Number(b.dataset.pin)];
-        it.pinned = !it.pinned;
-        renderItemsList();
-      }));
+      wrap.innerHTML = list.map((it, i) => `<div class="item-row"><div>${it.pinned ? '<span class="badge">PINNED</span> ' : ""}<strong>${esc(it.title || it.id)}</strong> <span class="meta">[${esc(it.kind || "static")}${it.date ? " · " + esc(it.date) : ""}]</span></div><div style="display:flex;gap:6px;"><button class="btn" data-pin="${i}" type="button">${it.pinned ? "Unpin" : "Pin"}</button><button class="btn" data-edit="${i}" type="button">Edit</button><button class="btn" data-del="${i}" type="button">Del</button></div></div>`).join("") || `<p class="meta">No boxes.</p>`;
+      wrap.querySelectorAll("[data-pin]").forEach((b) => b.addEventListener("click", () => { list[Number(b.dataset.pin)].pinned = !list[Number(b.dataset.pin)].pinned; renderItemsList(); }));
       wrap.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => loadItem(Number(b.dataset.edit))));
       wrap.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => { list.splice(Number(b.dataset.del), 1); activeIndex = -1; renderItemsList(); }));
     }
@@ -369,102 +374,66 @@
     function loadItem(idx) {
       activeIndex = idx;
       const it = currentList()[idx] || {};
-      document.getElementById("item-kind").value = it.kind || "static";
-      document.getElementById("item-date").value = it.date || "";
-      document.getElementById("item-id").value = it.id || "";
-      document.getElementById("item-title").value = it.title || "";
-      document.getElementById("item-status").value = it.status || "";
-      document.getElementById("item-repo").value = it.repoUrl || "";
-      document.getElementById("item-pinned").checked = Boolean(it.pinned);
-      document.getElementById("item-color").value = it.cardStyle?.color || "#eef2f6";
-      document.getElementById("item-border").value = it.cardStyle?.borderColor || "#2a3340";
-      document.getElementById("item-summary").value = it.summary || "";
-      document.getElementById("item-details").value = it.details || "";
-      document.getElementById("item-md").value = it.log?.markdown || "";
+      itemKind.value = it.kind || "static"; itemDate.value = it.date || ""; itemId.value = it.id || ""; itemTitle.value = it.title || ""; itemStatus.value = it.status || ""; itemRepo.value = it.repoUrl || ""; itemPinned.checked = Boolean(it.pinned); itemColor.value = it.cardStyle?.color || "#eef2f6"; itemBorder.value = it.cardStyle?.borderColor || "#2a3340"; itemSummary.value = it.summary || ""; itemDetails.value = it.details || ""; itemMd.value = it.log?.markdown || "";
       renderPreview();
     }
 
     function draftItem() {
-      const md = document.getElementById("item-md").value;
-      const kind = document.getElementById("item-kind").value;
-      const id = document.getElementById("item-id").value.trim() || "box-" + Date.now();
-      const item = {
-        id, slug: id.split("-")[0], kind, showCover: true,
-        pinned: document.getElementById("item-pinned").checked,
-        date: document.getElementById("item-date").value.trim(),
-        title: document.getElementById("item-title").value.trim() || "Untitled Box",
-        status: document.getElementById("item-status").value.trim() || "Active",
-        summary: document.getElementById("item-summary").value,
-        cardStyle: { color: document.getElementById("item-color").value, borderColor: document.getElementById("item-border").value },
-      };
-      const repo = document.getElementById("item-repo").value.trim();
-      const details = document.getElementById("item-details").value.trim();
-      if (repo) item.repoUrl = repo;
-      if (details) item.details = details;
+      const md = itemMd.value, kind = itemKind.value, id = itemId.value.trim() || "box-" + Date.now();
+      const item = { id, slug: id.split("-")[0], kind, showCover: true, pinned: itemPinned.checked, date: itemDate.value.trim(), title: itemTitle.value.trim() || "Untitled Box", status: itemStatus.value.trim() || "Active", summary: itemSummary.value, cardStyle: { color: itemColor.value, borderColor: itemBorder.value } };
+      if (itemRepo.value.trim()) item.repoUrl = itemRepo.value.trim();
+      if (itemDetails.value.trim()) item.details = itemDetails.value.trim();
       if (kind === "log" || md.trim()) item.log = { subtitle: "", markdown: md };
       return item;
     }
 
     function renderPreview() {
-      const it = draftItem();
-      const md = it.log?.markdown || "";
-      const cover = md.match(/^!\[.*?\]\((.*?)\)/m)?.[1] || "";
-      document.getElementById("live-preview").innerHTML = `
-        <article class="card" style="border-color:${esc(it.cardStyle.borderColor)};color:${esc(it.cardStyle.color)};">
-          ${cover ? `<img class="card-cover" src="${esc(cover)}" alt="" />` : ""}
-          <div class="card-head"><h3>${esc(it.title)}</h3><span class="badge">${esc(it.status)}</span></div>
-          <p>${fmt(it.summary)}</p>
-        </article>
-      `;
+      const it = draftItem(), md = it.log?.markdown || "", cover = md.match(/^!\[.*?\]\((.*?)\)/m)?.[1] || "";
+      document.getElementById("live-preview").innerHTML = `<article class="card" style="border-color:${esc(it.cardStyle.borderColor)};color:${esc(it.cardStyle.color)};">${cover ? `<img class="card-cover" src="${esc(cover)}" alt="" />` : ""}<div class="card-head"><h3>${esc(it.title)}</h3><span class="badge">${esc(it.status)}</span></div><p>${fmt(it.summary)}</p></article>`;
     }
 
     function renderSegmentsEditor() {
       DB.config.hero = DB.config.hero || {};
-      if (!Array.isArray(DB.config.hero.nameSegments) || !DB.config.hero.nameSegments.length) {
-        DB.config.hero.nameSegments = [{ text: DB.config.owner || "Amir", color: "#eef2f6" }];
-      }
+      if (!Array.isArray(DB.config.hero.nameSegments) || !DB.config.hero.nameSegments.length) DB.config.hero.nameSegments = [{ text: DB.config.owner || "Amir", color: "#eef2f6" }];
       const wrap = document.getElementById("name-segments-list");
-      wrap.innerHTML = DB.config.hero.nameSegments.map((seg, i) => `
-        <div class="seg-row">
-          <input data-seg-text="${i}" value="${esc(seg.text || "")}" placeholder="Word or (Nickname)" />
-          <input data-seg-color="${i}" type="color" value="${esc(/^#[0-9a-fA-F]{6}$/.test(seg.color || "") ? seg.color : "#eef2f6")}" />
-          <button class="btn" data-seg-del="${i}" type="button">×</button>
-        </div>
-      `).join("");
+      wrap.innerHTML = DB.config.hero.nameSegments.map((seg, i) => `<div class="seg-row"><input data-seg-text="${i}" value="${esc(seg.text || "")}" placeholder="Word or (Nickname)" /><input data-seg-color="${i}" type="color" value="${esc(/^#[0-9a-fA-F]{6}$/.test(seg.color || "") ? seg.color : "#eef2f6")}" /><button class="btn" data-seg-del="${i}" type="button">×</button></div>`).join("");
       wrap.querySelectorAll("[data-seg-text]").forEach((el) => el.addEventListener("input", () => { DB.config.hero.nameSegments[Number(el.dataset.segText)].text = el.value; }));
       wrap.querySelectorAll("[data-seg-color]").forEach((el) => el.addEventListener("input", () => { DB.config.hero.nameSegments[Number(el.dataset.segColor)].color = el.value; }));
       wrap.querySelectorAll("[data-seg-del]").forEach((el) => el.addEventListener("click", () => { DB.config.hero.nameSegments.splice(Number(el.dataset.segDel), 1); renderSegmentsEditor(); }));
     }
 
+    function renderCursorRulesEditor() {
+      DB.config.cursorTrail = DB.config.cursorTrail || {};
+      DB.config.cursorTrail.eventRules = Array.isArray(DB.config.cursorTrail.eventRules) ? DB.config.cursorTrail.eventRules : [];
+      const wrap = document.getElementById("cursor-rules-list");
+      wrap.innerHTML = DB.config.cursorTrail.eventRules.map((r, i) => `
+        <div class="rule-row">
+          <input data-r-ev="${i}" value="${esc(r.event || "")}" placeholder="hover-card / click" />
+          <input data-r-glyph="${i}" value="${esc(r.glyph || "")}" placeholder="Glyph" />
+          <input data-r-color="${i}" type="color" value="${esc(/^#[0-9a-fA-F]{6}$/.test(r.color || "") ? r.color : "#9ef7b5")}" />
+          <input data-r-label="${i}" value="${esc(r.label || "")}" placeholder="Optional tag text" />
+          <button class="btn" data-r-del="${i}" type="button">×</button>
+        </div>
+      `).join("") || `<p class="meta">No event rules yet (defaults still work).</p>`;
+      wrap.querySelectorAll("[data-r-ev]").forEach((el) => el.addEventListener("input", () => { DB.config.cursorTrail.eventRules[Number(el.dataset.rEv)].event = el.value.trim(); }));
+      wrap.querySelectorAll("[data-r-glyph]").forEach((el) => el.addEventListener("input", () => { DB.config.cursorTrail.eventRules[Number(el.dataset.rGlyph)].glyph = el.value; }));
+      wrap.querySelectorAll("[data-r-color]").forEach((el) => el.addEventListener("input", () => { DB.config.cursorTrail.eventRules[Number(el.dataset.rColor)].color = el.value; }));
+      wrap.querySelectorAll("[data-r-label]").forEach((el) => el.addEventListener("input", () => { DB.config.cursorTrail.eventRules[Number(el.dataset.rLabel)].label = el.value; }));
+      wrap.querySelectorAll("[data-r-del]").forEach((el) => el.addEventListener("click", () => { DB.config.cursorTrail.eventRules.splice(Number(el.dataset.rDel), 1); renderCursorRulesEditor(); }));
+    }
+
     function renderPatternSelect() {
       const custom = Array.isArray(DB.config?.patterns) ? DB.config.patterns : [];
-      const sel = document.getElementById("vis-pattern");
-      const prev = DB.config?.bgPattern || "grid";
-      sel.innerHTML = [
-        ...BUILTIN_PATTERNS.map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`),
-        ...custom.map((p) => `<option value="${esc(p.id)}">${esc(p.label || p.id)} (custom)</option>`),
-      ].join("");
+      const sel = document.getElementById("vis-pattern"), prev = DB.config?.bgPattern || "grid";
+      sel.innerHTML = [...BUILTIN_PATTERNS.map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`), ...custom.map((p) => `<option value="${esc(p.id)}">${esc(p.label || p.id)} (custom)</option>`)].join("");
       sel.value = [...sel.options].some((o) => o.value === prev) ? prev : "grid";
-
-      document.getElementById("custom-patterns-list").innerHTML = custom.map((p, i) => `
-        <div class="item-row">
-          <div><strong>${esc(p.label || p.id)}</strong> <span class="meta">[${esc(p.type)}]</span></div>
-          <button class="btn" data-pat-del="${i}" type="button">Del</button>
-        </div>
-      `).join("") || `<p class="meta">No custom patterns yet.</p>`;
-      document.querySelectorAll("[data-pat-del]").forEach((b) => b.addEventListener("click", () => {
-        DB.config.patterns.splice(Number(b.dataset.patDel), 1);
-        renderPatternSelect();
-      }));
+      document.getElementById("custom-patterns-list").innerHTML = custom.map((p, i) => `<div class="item-row"><div><strong>${esc(p.label || p.id)}</strong> <span class="meta">[${esc(p.type)}]</span></div><button class="btn" data-pat-del="${i}" type="button">Del</button></div>`).join("") || `<p class="meta">No custom patterns yet.</p>`;
+      document.querySelectorAll("[data-pat-del]").forEach((b) => b.addEventListener("click", () => { DB.config.patterns.splice(Number(b.dataset.patDel), 1); renderPatternSelect(); }));
     }
 
     function syncPaletteInputs() {
-      const mode = document.getElementById("cfg-palette-mode").value;
-      const tc = DB.config?.theme?.[mode]?.textColors || {};
-      for (const k of TC_KEYS) {
-        const el = document.getElementById("tc-" + k);
-        if (el && /^#[0-9a-fA-F]{6}$/.test(tc[k] || "")) el.value = tc[k];
-      }
+      const mode = document.getElementById("cfg-palette-mode").value, tc = DB.config?.theme?.[mode]?.textColors || {};
+      for (const k of TC_KEYS) { const el = document.getElementById("tc-" + k); if (el && /^#[0-9a-fA-F]{6}$/.test(tc[k] || "")) el.value = tc[k]; }
     }
 
     function renderResumeLists() {
@@ -472,40 +441,20 @@
       DB.resume.education = Array.isArray(DB.resume.education) ? DB.resume.education : [];
       document.getElementById("exp-list").innerHTML = DB.resume.experience.map((e, i) => `<div class="item-row"><div><strong>${esc(e.role || "")}</strong> — ${esc(e.org || "")}</div><div style="display:flex;gap:6px;"><button class="btn" data-exp-edit="${i}" type="button">Edit</button><button class="btn" data-exp-del="${i}" type="button">Del</button></div></div>`).join("") || `<p class="meta">None.</p>`;
       document.getElementById("edu-list").innerHTML = DB.resume.education.map((e, i) => `<div class="item-row"><div><strong>${esc(e.school || "")}</strong> — ${esc(e.degree || "")}</div><div style="display:flex;gap:6px;"><button class="btn" data-edu-edit="${i}" type="button">Edit</button><button class="btn" data-edu-del="${i}" type="button">Del</button></div></div>`).join("") || `<p class="meta">None.</p>`;
-      document.querySelectorAll("[data-exp-edit]").forEach((b) => b.addEventListener("click", () => {
-  editExpIndex = Number(b.dataset.expEdit);
-  const e = DB.resume.experience[editExpIndex];
-  expPeriod.value = e.period || "";
-  expTag.value = e.tag || "";
-  expRole.value = e.role || "";
-  expOrg.value = e.org || "";
-  expNotes.value = e.notes || "";
-}));
-document.querySelectorAll("[data-exp-del]").forEach((b) => b.addEventListener("click", () => {
-  DB.resume.experience.splice(Number(b.dataset.expDel), 1);
-  renderResumeLists();
-}));
-document.querySelectorAll("[data-edu-edit]").forEach((b) => b.addEventListener("click", () => {
-  editEduIndex = Number(b.dataset.eduEdit);
-  const e = DB.resume.education[editEduIndex];
-  eduSchool.value = e.school || "";
-  eduPeriod.value = e.period || "";
-  eduDegree.value = e.degree || "";
-  eduNotes.value = e.notes || "";
-}));
-document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("click", () => {
-  DB.resume.education.splice(Number(b.dataset.eduDel), 1);
-  renderResumeLists();
-}));
+      document.querySelectorAll("[data-exp-edit]").forEach((b) => b.addEventListener("click", () => { editExpIndex = Number(b.dataset.expEdit); const e = DB.resume.experience[editExpIndex]; expPeriod.value = e.period || ""; expTag.value = e.tag || ""; expRole.value = e.role || ""; expOrg.value = e.org || ""; expNotes.value = e.notes || ""; }));
+      document.querySelectorAll("[data-exp-del]").forEach((b) => b.addEventListener("click", () => { DB.resume.experience.splice(Number(b.dataset.expDel), 1); renderResumeLists(); }));
+      document.querySelectorAll("[data-edu-edit]").forEach((b) => b.addEventListener("click", () => { editEduIndex = Number(b.dataset.eduEdit); const e = DB.resume.education[editEduIndex]; eduSchool.value = e.school || ""; eduPeriod.value = e.period || ""; eduDegree.value = e.degree || ""; eduNotes.value = e.notes || ""; }));
+      document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("click", () => { DB.resume.education.splice(Number(b.dataset.eduDel), 1); renderResumeLists(); }));
     }
 
     function syncForms() {
       const c = DB.config;
-      c.hero = c.hero || {}; c.hero.style = c.hero.style || {}; c.themeEgg = c.themeEgg || {}; c.footer = c.footer || {}; c.cornerWidget = c.cornerWidget || {};
+      c.hero = c.hero || {}; c.hero.style = c.hero.style || {}; c.themeEgg = c.themeEgg || {}; c.footer = c.footer || {}; c.cornerWidget = c.cornerWidget || {}; c.cursorTrail = c.cursorTrail || {};
       document.getElementById("cfg-site-title").value = c.siteTitle || (c.owner ? `${c.owner} — Portfolio` : "");
       document.getElementById("cfg-favicon").value = c.favicon || "";
       document.getElementById("cfg-owner").value = c.owner || "";
       document.getElementById("cfg-role").value = c.role || "";
+      document.getElementById("cfg-hero-frameless").checked = Boolean(c.hero.frameless);
       document.getElementById("cfg-bio").value = c.hero.bio || "";
       document.getElementById("cfg-greetings").value = (c.hero.greetings || []).join("\n");
       document.getElementById("cfg-type-ms").value = c.hero.style.typeMs ?? 45;
@@ -518,6 +467,13 @@ document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("c
       document.getElementById("cfg-egg-dark").value = c.themeEgg.darkText || "We all hate eye strain";
       document.getElementById("cfg-egg-chance").value = c.themeEgg.chance ?? 1;
       document.getElementById("cfg-egg-ms").value = c.themeEgg.durationMs ?? 1800;
+
+      document.getElementById("cur-enabled").checked = c.cursorTrail.enabled !== false;
+      document.getElementById("cur-mode").value = c.cursorTrail.mode || "glyph";
+      document.getElementById("cur-glyph").value = c.cursorTrail.defaultGlyph || "✦";
+      document.getElementById("cur-color").value = /^#[0-9a-fA-F]{6}$/.test(c.cursorTrail.defaultColor || "") ? c.cursorTrail.defaultColor : "#9ef7b5";
+      document.getElementById("cur-hook").value = c.cursorTrail.hookCode || "";
+
       document.getElementById("cfg-footer-mark").value = c.footer.mark || "© 2026";
       document.getElementById("cfg-footer-title").value = c.footer.title || c.owner || "";
       document.getElementById("cfg-footer-tagline").value = c.footer.tagline || "";
@@ -530,13 +486,14 @@ document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("c
       document.getElementById("vis-dim").value = c.bgDim ?? 0.85;
       document.getElementById("vis-fade").value = c.bgFadeMaxScroll ?? 900;
       document.getElementById("corner-enabled").checked = c.cornerWidget.enabled !== false;
+      document.getElementById("corner-placement").value = c.cornerWidget.placement || "header";
       document.getElementById("corner-preset").value = c.cornerWidget.preset || "portrait";
       document.getElementById("corner-title").value = c.cornerWidget.title || "BENCH // SWIRL";
       document.getElementById("corner-ascii").value = c.cornerWidget.ascii || CORNER_PRESETS.portrait;
 
-      document.getElementById("res-summary").value = DB.resume.summary || "";
-      document.getElementById("res-pdf").value = DB.resume.pdfUrl || "";
-      renderSegmentsEditor(); renderPatternSelect(); renderResumeLists(); syncPaletteInputs();
+      resSummary.value = DB.resume.summary || "";
+      resPdf.value = DB.resume.pdfUrl || "";
+      renderSegmentsEditor(); renderCursorRulesEditor(); renderPatternSelect(); renderResumeLists(); syncPaletteInputs();
     }
 
     function openPicker(slot) { pendingSlot = slot; const p = document.getElementById("file-picker"); p.value = ""; p.click(); }
@@ -547,19 +504,18 @@ document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("c
       reader.onload = async () => {
         const dataUrl = String(reader.result || "");
         let finalPath = dataUrl;
-        if (serverMode && pendingSlot !== "favicon") {
-          const slug = document.getElementById("item-id").value.trim() || "misc";
-          const res = await fetch("/api/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target: pendingSlot === "bg" ? "bg" : "project", slug, filename: file.name, dataBase64: dataUrl }) });
+        const ext = (file.name.match(/\.[^.]+$/)?.[0] || ".png").toLowerCase();
+        if (serverMode) {
+          const res = await fetch("/api/upload", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ target: pendingSlot === "favicon" ? "root" : pendingSlot === "bg" ? "bg" : "project", slug: pendingSlot === "favicon" ? "" : (itemId.value.trim() || "misc"), filename: pendingSlot === "favicon" ? "favicon" + ext : file.name, dataBase64: dataUrl })
+          });
           const data = await res.json();
-          if (data.ok) finalPath = data.path;
+          if (data.ok && data.path) finalPath = data.path;
         }
-        if (pendingSlot === "favicon") document.getElementById("cfg-favicon").value = finalPath;
-        else if (pendingSlot === "bg") document.getElementById("vis-bg").value = finalPath;
-        else {
-          const md = document.getElementById("item-md");
-          md.value = `${md.value}\n![${pendingSlot}](${finalPath})\n`;
-          renderPreview();
-        }
+        if (pendingSlot === "favicon") { document.getElementById("cfg-favicon").value = finalPath; notify("Uploaded tab icon: " + finalPath, "ok"); }
+        else if (pendingSlot === "bg") { document.getElementById("vis-bg").value = finalPath; notify("Uploaded wallpaper", "ok"); }
+        else { itemMd.value = `${itemMd.value}\n![${pendingSlot}](${finalPath})\n`; renderPreview(); }
       };
       reader.readAsDataURL(file);
     });
@@ -571,10 +527,8 @@ document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("c
       document.getElementById("panel-" + btn.dataset.tab)?.classList.remove("hidden");
     }));
 
-    document.getElementById("add-segment-btn").addEventListener("click", () => {
-      DB.config.hero.nameSegments.push({ text: " ", color: "#9aa5b1" });
-      renderSegmentsEditor();
-    });
+    document.getElementById("add-segment-btn").addEventListener("click", () => { DB.config.hero.nameSegments.push({ text: " ", color: "#9aa5b1" }); renderSegmentsEditor(); });
+    document.getElementById("cur-add-rule").addEventListener("click", () => { DB.config.cursorTrail.eventRules.push({ event: "hover-card", glyph: "◈", color: "#7CFF9B", label: "CARD" }); renderCursorRulesEditor(); });
 
     document.getElementById("apply-config").addEventListener("click", () => {
       try {
@@ -583,38 +537,37 @@ document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("c
         c.favicon = document.getElementById("cfg-favicon").value.trim();
         c.owner = document.getElementById("cfg-owner").value.trim();
         c.role = document.getElementById("cfg-role").value.trim();
+        c.hero.frameless = document.getElementById("cfg-hero-frameless").checked;
         c.hwStrip = document.getElementById("cfg-hw-strip").value;
         c.defaultTheme = document.getElementById("cfg-default-theme").value;
         c.hero.bio = document.getElementById("cfg-bio").value;
         c.hero.greetings = document.getElementById("cfg-greetings").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
         c.hero.style = { ...(c.hero.style || {}), typeMs: Number(document.getElementById("cfg-type-ms").value) || 45, deleteMs: Number(document.getElementById("cfg-delete-ms").value) || 30, holdMs: Number(document.getElementById("cfg-hold-ms").value) || 900, nextDelayMs: Number(document.getElementById("cfg-next-ms").value) || 260 };
         c.themeEgg = { lightText: document.getElementById("cfg-egg-light").value, darkText: document.getElementById("cfg-egg-dark").value, chance: Math.max(0, Math.min(1, Number(document.getElementById("cfg-egg-chance").value ?? 1))), durationMs: Math.max(300, Number(document.getElementById("cfg-egg-ms").value) || 1800) };
+        c.cursorTrail = { ...(c.cursorTrail || {}), enabled: document.getElementById("cur-enabled").checked, mode: document.getElementById("cur-mode").value, defaultGlyph: document.getElementById("cur-glyph").value || "✦", defaultColor: document.getElementById("cur-color").value, hookCode: document.getElementById("cur-hook").value };
         c.footer = { mark: document.getElementById("cfg-footer-mark").value.trim(), title: document.getElementById("cfg-footer-title").value.trim(), tagline: document.getElementById("cfg-footer-tagline").value.trim(), note: document.getElementById("cfg-footer-note").value.trim(), links: JSON.parse(document.getElementById("cfg-footer-links").value || "[]") };
         c.socials = JSON.parse(document.getElementById("cfg-socials").value || "[]");
         c.sectionLinks = JSON.parse(document.getElementById("cfg-links").value || "{}");
         const mode = document.getElementById("cfg-palette-mode").value;
         c.theme = c.theme || {}; c.theme[mode] = c.theme[mode] || {}; c.theme[mode].textColors = c.theme[mode].textColors || {};
         for (const k of TC_KEYS) c.theme[mode].textColors[k] = document.getElementById("tc-" + k).value;
-        log("CFG", "Applied identity, hero & timing");
-        notify("Applied config in memory (click Save All JSON to write disk)", "ok");
-      } catch (err) { log("ERR", err.message); notify("Invalid JSON in config: " + err.message, "err"); }
+        log("CFG", "Applied identity, hero & cursor config");
+        notify("Applied identity, hero & cursor settings", "ok");
+      } catch (err) { log("ERR", err.message); notify("Invalid JSON: " + err.message, "err"); }
     });
 
     document.getElementById("pat-add-btn").addEventListener("click", () => {
       DB.config.patterns = Array.isArray(DB.config.patterns) ? DB.config.patterns : [];
       const id = (document.getElementById("pat-id").value.trim() || "pat-" + Date.now()).toLowerCase().replace(/[^a-z0-9-]+/g, "-");
       const entry = { id, label: document.getElementById("pat-label").value.trim() || id, type: document.getElementById("pat-type").value, code: document.getElementById("pat-code").value };
-      const existing = DB.config.patterns.findIndex((p) => p.id === id);
-      if (existing >= 0) DB.config.patterns[existing] = entry; else DB.config.patterns.push(entry);
+      const idx = DB.config.patterns.findIndex((p) => p.id === id);
+      if (idx >= 0) DB.config.patterns[idx] = entry; else DB.config.patterns.push(entry);
       DB.config.bgPattern = id;
       renderPatternSelect();
       notify(`Saved pattern "${entry.label}"`, "ok");
     });
 
-    document.getElementById("corner-preset").addEventListener("change", (e) => {
-      document.getElementById("corner-ascii").value = CORNER_PRESETS[e.target.value] || CORNER_PRESETS.portrait;
-    });
-
+    document.getElementById("corner-preset").addEventListener("change", (e) => { document.getElementById("corner-ascii").value = CORNER_PRESETS[e.target.value] || CORNER_PRESETS.portrait; });
     document.getElementById("apply-visual").addEventListener("click", () => {
       const c = DB.config;
       c.bgImage = document.getElementById("vis-bg").value.trim();
@@ -622,13 +575,13 @@ document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("c
       c.bgFadeMaxScroll = Number(document.getElementById("vis-fade").value) || 900;
       c.bgPattern = document.getElementById("vis-pattern").value;
       c.showGrid = c.bgPattern === "grid";
-      c.cornerWidget = { enabled: document.getElementById("corner-enabled").checked, preset: document.getElementById("corner-preset").value, title: document.getElementById("corner-title").value.trim() || "BENCH // SWIRL", ascii: document.getElementById("corner-ascii").value };
-      notify("Applied wallpaper, pattern & corner settings", "ok");
+      c.cornerWidget = { enabled: document.getElementById("corner-enabled").checked, placement: document.getElementById("corner-placement").value, preset: document.getElementById("corner-preset").value, title: document.getElementById("corner-title").value.trim() || "BENCH // SWIRL", ascii: document.getElementById("corner-ascii").value };
+      notify("Applied visuals, pattern & corner placement", "ok");
     });
 
-    document.getElementById("sec-cap").addEventListener("change", () => { const sec = currentSectionObj(); const v = Math.max(1, Number(secCap.value) || 4); if (sec) sec.cap = v; else DB.tbd.cap = v; });
-    document.getElementById("sec-overflow").addEventListener("change", () => { const sec = currentSectionObj(); if (sec) sec.overflow = secOverflow.value; else DB.tbd.overflow = secOverflow.value; });
-    document.getElementById("section-select").addEventListener("change", () => { activeIndex = -1; syncSectionCapInputs(); renderItemsList(); });
+    secCap.addEventListener("change", () => { const sec = currentSectionObj(), v = Math.max(1, Number(secCap.value) || 4); if (sec) sec.cap = v; else DB.tbd.cap = v; });
+    secOverflow.addEventListener("change", () => { const sec = currentSectionObj(); if (sec) sec.overflow = secOverflow.value; else DB.tbd.overflow = secOverflow.value; });
+    sectionSelect.addEventListener("change", () => { activeIndex = -1; syncSectionCapInputs(); renderItemsList(); });
     document.getElementById("pick-favicon").addEventListener("click", () => openPicker("favicon"));
     document.getElementById("pick-bg-img").addEventListener("click", () => openPicker("bg"));
     document.getElementById("pick-cover-img").addEventListener("click", () => openPicker("cover"));
@@ -636,9 +589,9 @@ document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("c
     document.getElementById("pick-bot-img").addEventListener("click", () => openPicker("bottom"));
     document.getElementById("cfg-palette-mode").addEventListener("change", syncPaletteInputs);
     document.querySelectorAll("[data-new-kind]").forEach((b) => b.addEventListener("click", () => { activeIndex = -1; itemKind.value = b.dataset.newKind; itemId.value = ""; itemTitle.value = ""; itemMd.value = ""; renderPreview(); }));
-    document.querySelectorAll("[data-wrap]").forEach((b) => b.addEventListener("click", () => { const [a, z] = b.dataset.wrap.split("|"); const el = itemMd; const s = el.selectionStart ?? el.value.length; const e = el.selectionEnd ?? el.value.length; el.value = el.value.slice(0, s) + a + el.value.slice(s, e) + z + el.value.slice(e); renderPreview(); }));
-    document.querySelectorAll("[data-line]").forEach((b) => b.addEventListener("click", () => { const el = itemMd; const s = el.selectionStart ?? 0; const ls = el.value.lastIndexOf("\n", s - 1) + 1; el.value = el.value.slice(0, ls) + b.dataset.line + el.value.slice(ls); renderPreview(); }));
-    document.getElementById("apply-item").addEventListener("click", () => { const list = currentList(); const it = draftItem(); if (activeIndex >= 0 && list[activeIndex]) list[activeIndex] = it; else { list.push(it); activeIndex = list.length - 1; } renderItemsList(); renderPreview(); notify("Applied box to section", "ok"); });
+    document.querySelectorAll("[data-wrap]").forEach((b) => b.addEventListener("click", () => { const [a, z] = b.dataset.wrap.split("|"), s = itemMd.selectionStart ?? itemMd.value.length, e = itemMd.selectionEnd ?? itemMd.value.length; itemMd.value = itemMd.value.slice(0, s) + a + itemMd.value.slice(s, e) + z + itemMd.value.slice(e); renderPreview(); }));
+    document.querySelectorAll("[data-line]").forEach((b) => b.addEventListener("click", () => { const s = itemMd.selectionStart ?? 0, ls = itemMd.value.lastIndexOf("\n", s - 1) + 1; itemMd.value = itemMd.value.slice(0, ls) + b.dataset.line + itemMd.value.slice(ls); renderPreview(); }));
+    document.getElementById("apply-item").addEventListener("click", () => { const list = currentList(), it = draftItem(); if (activeIndex >= 0 && list[activeIndex]) list[activeIndex] = it; else { list.push(it); activeIndex = list.length - 1; } renderItemsList(); renderPreview(); notify("Applied box to section", "ok"); });
     document.getElementById("add-section-btn").addEventListener("click", () => { const t = prompt("Section title:"); if (!t) return; DB.projects.sections.push({ id: t.toLowerCase().replace(/[^a-z0-9]+/g,"-"), title: t, cap: 4, overflow: "grid", items: [] }); rebuildSections(); });
     document.getElementById("del-section-btn").addEventListener("click", () => { const id = sectionSelect.value; if (id === "__tbd__") return; DB.projects.sections = DB.projects.sections.filter((s) => s.id !== id); rebuildSections(); });
     document.getElementById("exp-save-btn").addEventListener("click", () => { DB.resume.summary = resSummary.value; DB.resume.pdfUrl = resPdf.value.trim(); const e = { period: expPeriod.value.trim(), tag: expTag.value.trim() || "Experience", role: expRole.value.trim(), org: expOrg.value.trim(), notes: expNotes.value.trim() }; if (!e.role && !e.org) return; if (editExpIndex >= 0) DB.resume.experience[editExpIndex] = e; else DB.resume.experience.push(e); editExpIndex = -1; renderResumeLists(); notify("Saved work experience", "ok"); });
@@ -649,7 +602,9 @@ document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("c
     async function saveFile(key, obj, snapId) {
       if (!serverMode) { log("EXPORT", `Static mode: ${key}`); return; }
       const res = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: key, content: obj, snapshotId: snapId }) });
-      const data = await res.json();
+      const txt = await res.text();
+      let data = {};
+      try { data = JSON.parse(txt); } catch (_) { throw new Error(txt || `HTTP ${res.status}`); }
       if (!data.ok) throw new Error(data.error || "Save failed");
       if (data.diff) document.getElementById("diff-view").textContent += "\n" + data.diff;
       log("SAVE", `Wrote ${data.saved}`);
@@ -657,31 +612,41 @@ document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("c
 
     document.getElementById("save-all").addEventListener("click", async () => {
       const btn = document.getElementById("save-all");
-      btn.classList.add("is-busy"); btn.textContent = "Saving..."; notify("Saving JSON files...", "ok", 10000);
+      btn.classList.add("is-busy"); btn.textContent = "1/1 Saving..."; notify("Stage 1/1: Writing JSON snapshots...", "ok", 10000);
       try {
-        DB.resume.summary = document.getElementById("res-summary").value;
-        DB.resume.pdfUrl = document.getElementById("res-pdf").value.trim();
+        DB.resume.summary = resSummary.value; DB.resume.pdfUrl = resPdf.value.trim();
         const snapId = new Date().toISOString().replace(/[-:T]/g,"").slice(0,14);
         await saveFile("site.config.json", DB.config, snapId);
         await saveFile("projects.json", DB.projects, snapId);
         await saveFile("tbdname.json", DB.tbd, snapId);
         await saveFile("resume.json", DB.resume, snapId);
-        notify(serverMode ? "Saved all 4 JSON files ✓" : "Exported (static mode — no disk server)", "ok");
-      } catch (err) {
-        log("SAVE_ERR", err.message); notify("Save failed: " + err.message, "err", 5000);
-      } finally { btn.classList.remove("is-busy"); btn.textContent = "Save All JSON"; }
+        notify("Saved all 4 JSON files ✓", "ok");
+      } catch (err) { log("SAVE_ERR", err.message); notify("Save failed: " + err.message, "err", 5000); }
+      finally { btn.classList.remove("is-busy"); btn.textContent = "Save All JSON"; }
     });
 
     document.getElementById("push-btn").addEventListener("click", async () => {
       const btn = document.getElementById("push-btn");
-      btn.classList.add("is-busy"); btn.textContent = "Pushing..."; notify("Running Git & push...", "ok", 15000);
+      btn.classList.add("is-busy"); btn.textContent = "Pushing...";
+      notify("Stage 1/3: Saving JSON before push...", "ok", 15000);
       try {
+        const snapId = new Date().toISOString().replace(/[-:T]/g,"").slice(0,14);
+        if (serverMode) {
+          await saveFile("site.config.json", DB.config, snapId);
+          await saveFile("projects.json", DB.projects, snapId);
+          await saveFile("tbdname.json", DB.tbd, snapId);
+          await saveFile("resume.json", DB.resume, snapId);
+        }
+        notify("Stage 2/3: Staging & committing...", "ok", 15000);
         const res = await fetch("/api/push", { method: "POST" });
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = {};
+        try { data = JSON.parse(rawText); } catch (_) { data = { ok: res.ok, code: res.status, log: rawText }; }
         log("PUSH", data.ok ? "OK" : `exit ${data.code}`, "\n" + (data.log || ""));
-        notify(data.ok ? "Pushed to GitHub ✓" : `Push failed (exit ${data.code})`, data.ok ? "ok" : "err", 5000);
+        notify(data.ok ? "Stage 3/3: Committed & pushed to GitHub ✓" : `Push returned code ${data.code} (check Debug Log)`, data.ok ? "ok" : "warn", 6000);
       } catch (err) {
-        log("PUSH_ERR", err.message); notify("Push error: " + err.message, "err", 5000);
+        log("PUSH_WARN", `Fetch closed after push: ${err.message}`);
+        notify("Push request dropped connection — verify GitHub repo (commit often still lands)", "warn", 6500);
       } finally { btn.classList.remove("is-busy"); btn.textContent = "Fix & Push GitHub"; }
     });
 
@@ -689,8 +654,6 @@ document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("c
     document.getElementById("copy-debug").addEventListener("click", () => { navigator.clipboard?.writeText(DEBUG.join("\n")); notify("Copied debug log", "ok"); });
     document.getElementById("clear-debug").addEventListener("click", () => { DEBUG.length = 0; document.getElementById("debug-log").textContent = ""; });
     ["item-kind","item-date","item-id","item-title","item-status","item-repo","item-pinned","item-color","item-border","item-summary","item-details","item-md"].forEach((id) => document.getElementById(id).addEventListener("input", renderPreview));
-
-    const itemKind = document.getElementById("item-kind"), itemDate = document.getElementById("item-date"), itemId = document.getElementById("item-id"), itemTitle = document.getElementById("item-title"), itemStatus = document.getElementById("item-status"), itemRepo = document.getElementById("item-repo"), itemPinned = document.getElementById("item-pinned"), itemColor = document.getElementById("item-color"), itemBorder = document.getElementById("item-border"), itemSummary = document.getElementById("item-summary"), itemDetails = document.getElementById("item-details"), itemMd = document.getElementById("item-md"), sectionSelect = document.getElementById("section-select"), secCap = document.getElementById("sec-cap"), secOverflow = document.getElementById("sec-overflow"), resSummary = document.getElementById("res-summary"), resPdf = document.getElementById("res-pdf"), expPeriod = document.getElementById("exp-period"), expTag = document.getElementById("exp-tag"), expRole = document.getElementById("exp-role"), expOrg = document.getElementById("exp-org"), expNotes = document.getElementById("exp-notes"), eduSchool = document.getElementById("edu-school"), eduPeriod = document.getElementById("edu-period"), eduDegree = document.getElementById("edu-degree"), eduNotes = document.getElementById("edu-notes");
 
     async function init() {
       const load = async (p, fb) => { try { const r = await fetch(p, { cache: "no-store" }); return r.ok ? await r.json() : fb; } catch (_) { return fb; } };

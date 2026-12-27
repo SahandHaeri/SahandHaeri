@@ -102,7 +102,8 @@
         "text": "Amir(Sahand)sahand Haeri",
         "color": "#eef2f6"
       }
-    ]
+    ],
+    "frameless": true
   },
   "hwStrip": "Current Compute: i5-8400 \u00b7 GTX 1060 6GB \u00b7 16GB RAM \u00b7 Bench: IdeaPad 3 15ITL6",
   "socials": [
@@ -165,6 +166,8 @@
   "showGrid": true,
   "bgFadeMaxScroll": 900,
   "themeEgg": {
+    "lightText": "Let there be light!",
+    "darkText": "We all hate eye strain",
     "chance": 1,
     "durationMs": 1800
   },
@@ -179,11 +182,23 @@
   },
   "cornerWidget": {
     "enabled": true,
-    "preset": "radar",
+    "placement": "header",
+    "preset": "hex",
     "title": "BENCH // SWIRL",
-    "ascii": "  .-^-.  \n /  |  \\ \n|--(*)--|\n \\  |  / \n  `-v-'  "
+    "ascii": "0x7F 0x1A\n0xC4 0x9E\n0x08 0xFF\n0x52 0x3B"
   },
   "bgImage": "./assets/bg/current.jpg",
   "bgDim": 0.85,
-  "bgPattern": "grid"
+  "bgPattern": "grid",
+  "cursorTrail": {
+    "eventRules": [],
+    "enabled": true,
+    "mode": "glyph",
+    "defaultGlyph": "\u2726",
+    "defaultColor": "#9ef7b5",
+    "hookCode": ""
+  },
+  "siteTitle": "Amir(Sahand)sahand Haeri \u2014 Portfolio",
+  "favicon": "",
+  "defaultTheme": "dark"
 }
