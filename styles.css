@@ -396,3 +396,19 @@ body.light-mode h1,
 body.light-mode .hero h1 {
   color: #0b0d10 !important;
 }
+body.light-mode h1,
+body.light-mode #owner-name,
+body.light-mode .hero h1 {
+  color: #0b0d10 !important;
+  -webkit-text-fill-color: #0b0d10 !important;
+}
+
+svg {
+  max-width: 24px;
+  max-height: 24px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
