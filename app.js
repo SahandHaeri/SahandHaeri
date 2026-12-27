@@ -602,3 +602,29 @@ init().catch((err) => {
     view.innerHTML = `<article class="card"><h3>Load Error</h3><p class="meta">${esc(err.message)}</p></article>`;
   }
 });
+window.addEventListener("DOMContentLoaded", () => {
+  const syncNameColor = () => {
+    const h1 = document.getElementById("owner-name") || document.querySelector("h1");
+    if (!h1) return;
+    if (document.body.classList.contains("light-mode")) {
+      h1.style.setProperty("color", "#0b0d10", "important");
+      document.documentElement.style.setProperty("--hero-color", "#0b0d10");
+    } else {
+      h1.style.removeProperty("color");
+      document.documentElement.style.removeProperty("--hero-color");
+    }
+  };
+  syncNameColor();
+  new MutationObserver(syncNameColor).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+});
+window.addEventListener("DOMContentLoaded", () => {
+  const TARGET_URL = "https://github.com/SahandHaeri";
+  const fixLinks = () => {
+    document.querySelectorAll("a.sec-action").forEach((a) => {
+      if (/explore/i.test(a.textContent || "")) a.href = TARGET_URL;
+    });
+  };
+  fixLinks();
+  const view = document.getElementById("view");
+  if (view) new MutationObserver(fixLinks).observe(view, { childList: true, subtree: true });
+});
