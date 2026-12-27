@@ -617,8 +617,6 @@ window.addEventListener("DOMContentLoaded", () => {
   syncNameColor();
   new MutationObserver(syncNameColor).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 });
-<<<<<<< HEAD
-=======
 window.addEventListener("DOMContentLoaded", () => {
   const TARGET_URL = "https://github.com/SahandHaeri";
   const fixLinks = () => {
@@ -630,4 +628,28 @@ window.addEventListener("DOMContentLoaded", () => {
   const view = document.getElementById("view");
   if (view) new MutationObserver(fixLinks).observe(view, { childList: true, subtree: true });
 });
->>>>>>> 0c283e9 (site update)
+window.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const res = await fetch("./data/site.config.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const cfg = await res.json();
+    const links = cfg.sectionLinks || {};
+    const label = (cfg.labels && cfg.labels.exploreAll) || "";
+
+    const applyConfigLinks = () => {
+      document.querySelectorAll("section[id], div[id]").forEach((sec) => {
+        const action = sec.querySelector("a.sec-action");
+        if (!action) return;
+        const key = sec.id.replace(/^sec-/, "");
+        if (links[key]) action.href = links[key];
+        if (label) action.textContent = label;
+      });
+    };
+
+    applyConfigLinks();
+    const view = document.getElementById("view");
+    if (view) {
+      new MutationObserver(applyConfigLinks).observe(view, { childList: true, subtree: true });
+    }
+  } catch (_) {}
+});
