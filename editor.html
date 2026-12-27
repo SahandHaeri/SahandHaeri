@@ -10,14 +10,17 @@
     .topbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     .grid2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; align-items: start; }
+    .color-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .field { display: grid; gap: 4px; margin-bottom: 10px; }
     .field label { font-size: 0.78rem; color: var(--muted); }
     input, select, textarea { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; font-size: 0.85rem; }
-    textarea { min-height: 150px; }
+    input[type="color"] { height: 36px; padding: 2px; cursor: pointer; }
+    textarea { min-height: 140px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .preview-box { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--panel); }
     .log-console { background: #07090c; color: #9ef7b5; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 0.78rem; white-space: pre-wrap; max-height: 360px; overflow: auto; }
     .item-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 6px; align-items: center; }
+    .svg-box svg { width: 24px; height: 24px; }
     @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -28,9 +31,10 @@
     <div class="card topbar">
       <div class="tabs" id="studio-tabs">
         <button class="btn primary" data-tab="boxes">Boxes & Sections</button>
-        <button class="btn" data-tab="config">Config & Colors</button>
+        <button class="btn" data-tab="config">Config, Colors & Socials</button>
         <button class="btn" data-tab="visual">Wallpaper & Dim</button>
         <button class="btn" data-tab="resume">Resume</button>
+        <button class="btn" data-tab="recovery">Recovery & Rollback</button>
         <button class="btn" data-tab="debug">Debug Log</button>
       </div>
       <div class="toolbar" style="margin:0;">
@@ -42,10 +46,7 @@
 
     <section id="panel-boxes" class="grid2">
       <div class="card">
-        <div class="field">
-          <label>Target Section</label>
-          <select id="section-select"></select>
-        </div>
+        <div class="field"><label>Target Section</label><select id="section-select"></select></div>
         <div class="toolbar">
           <button class="btn" id="add-section-btn" type="button">+ New Section</button>
           <button class="btn" id="del-section-btn" type="button">Remove Section</button>
@@ -61,19 +62,14 @@
           <select id="item-kind"><option value="static">static</option><option value="expand">expand (Detail Box)</option><option value="log">log (Blog/Log Box)</option></select>
         </div>
         <div class="field"><label>ID & Title</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <input id="item-id" placeholder="id" /><input id="item-title" placeholder="Title" />
-          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="item-id" placeholder="id" /><input id="item-title" placeholder="Title" /></div>
         </div>
         <div class="field"><label>Status & Repo URL</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <input id="item-status" placeholder="Status" /><input id="item-repo" placeholder="https://..." />
-          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="item-status" placeholder="Status" /><input id="item-repo" placeholder="https://..." /></div>
         </div>
-        <div class="field"><label>Card Text Color & Border Color</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <input id="item-color" type="color" value="#eef2f6" /><input id="item-border" type="color" value="#2a3340" />
-          </div>
+        <div class="color-bar">
+          <div class="field" style="margin:0;"><label>Card Text Color</label><input id="item-color" type="color" value="#eef2f6" /></div>
+          <div class="field" style="margin:0;"><label>Card Border Color</label><input id="item-border" type="color" value="#2a3340" /></div>
         </div>
         <div class="toolbar">
           <button class="btn" data-wrap="**|**" type="button">Bold</button>
@@ -85,12 +81,10 @@
           <button class="btn" id="pick-bot-img" type="button">Choose Bottom Picture</button>
         </div>
         <div class="field"><label>Summary & Details</label>
-          <textarea id="item-summary" style="min-height:80px;"></textarea>
+          <textarea id="item-summary" style="min-height:70px;"></textarea>
           <input id="item-details" placeholder="Expandable details text" style="margin-top:6px;" />
         </div>
-        <div class="field"><label>Blog / Log Body (##, ###, **bold**, *italic*, ![alt](src))</label>
-          <textarea id="item-md"></textarea>
-        </div>
+        <div class="field"><label>Blog / Log Body</label><textarea id="item-md"></textarea></div>
         <div class="toolbar">
           <button class="btn primary" id="apply-item" type="button">Apply to Section</button>
           <button class="btn" id="copy-entry" type="button">Copy JSON</button>
@@ -98,7 +92,7 @@
       </div>
 
       <div class="preview-box">
-        <div class="meta" style="margin-bottom:8px;">Live Box & Log Preview</div>
+        <div class="meta" style="margin-bottom:8px;">Live Box & Log Preview (cover shown once)</div>
         <div id="live-preview"></div>
       </div>
     </section>
@@ -107,20 +101,49 @@
       <div class="field"><label>Owner & Role</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="cfg-owner" /><input id="cfg-role" /></div>
       </div>
-      <div class="field"><label>Art & Misc / TBD Label & Subtitle</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="cfg-tbd-label" /><input id="cfg-tbd-sub" /></div>
+      <div class="field"><label>Hero & Section Text Color Bar (Active Palette)</label>
+        <select id="cfg-palette-mode" style="margin-bottom:8px;">
+          <option value="dark">dark</option>
+          <option value="light">light</option>
+          <option value="crt">crt</option>
+        </select>
+        <div class="color-bar">
+          <div class="field" style="margin:0;"><label>Hero Name</label><input id="tc-name" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Role</label><input id="tc-role" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Bio</label><input id="tc-bio" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Typewriter</label><input id="tc-typewriter" type="color" /></div>
+          <div class="field" style="margin:0;"><label>HW Strip</label><input id="tc-hwStrip" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Headings</label><input id="tc-headings" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Body</label><input id="tc-body" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Accent</label><input id="tc-accent" type="color" /></div>
+        </div>
       </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;" />
+      <h3>SVG Normalizer & Social Links</h3>
+      <div class="grid2">
+        <div>
+          <div class="field"><label>Raw SVG Input</label><textarea id="svg-input" placeholder="<svg viewBox='0 0 24 24'>...</svg>"></textarea></div>
+          <div class="field"><label>Target Pixel Size (16 / 20 / 24)</label><input id="svg-px" type="number" value="16" min="12" max="64" /></div>
+          <button class="btn primary" id="normalize-svg" type="button">Normalize SVG to Pixels</button>
+        </div>
+        <div>
+          <div class="field"><label>Normalized SVG Output</label><textarea id="svg-output"></textarea></div>
+          <div class="preview-box svg-box" style="display:flex;align-items:center;gap:12px;">
+            <span class="meta">Preview:</span>
+            <span id="svg-preview"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:12px;"><label>Socials JSON (label, url, svg)</label><textarea id="cfg-socials"></textarea></div>
       <div class="field"><label>sectionLinks JSON</label><textarea id="cfg-links"></textarea></div>
-      <div class="field"><label>theme JSON</label><textarea id="cfg-theme" style="min-height:220px;"></textarea></div>
-      <button class="btn primary" id="apply-config" type="button">Apply Config</button>
+      <button class="btn primary" id="apply-config" type="button">Apply Config & Colors</button>
     </section>
 
     <section id="panel-visual" class="card hidden">
       <div class="field"><label>Wallpaper Path</label>
-        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
-          <input id="vis-bg" />
-          <button class="btn" id="pick-bg-img" type="button">Choose Wallpaper</button>
-        </div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;"><input id="vis-bg" /><button class="btn" id="pick-bg-img" type="button">Choose Wallpaper</button></div>
       </div>
       <div class="field"><label>Background Dim (0.1 - 1.0)</label><input id="vis-dim" type="number" step="0.05" min="0.1" max="1" /></div>
       <div class="field"><label>bgFadeMaxScroll</label><input id="vis-fade" type="number" step="50" /></div>
@@ -129,8 +152,17 @@
     </section>
 
     <section id="panel-resume" class="card hidden">
-      <div class="field"><label>resume.json</label><textarea id="resume-json" style="min-height:300px;"></textarea></div>
+      <div class="field"><label>resume.json</label><textarea id="resume-json" style="min-height:280px;"></textarea></div>
       <button class="btn primary" id="apply-resume" type="button">Apply Resume</button>
+    </section>
+
+    <section id="panel-recovery" class="card hidden">
+      <div class="toolbar">
+        <button class="btn" id="refresh-backups" type="button">Refresh Snapshots</button>
+        <select id="backup-select" style="max-width:260px;"></select>
+        <button class="btn primary" id="restore-backup" type="button">Rollback to Snapshot</button>
+      </div>
+      <div class="field"><label>Last Save Unified Diff</label><div class="log-console" id="diff-view">No diff recorded yet in this session.</div></div>
     </section>
 
     <section id="panel-debug" class="card hidden">
@@ -145,9 +177,8 @@
   <script>
     const DB = { config: null, projects: { sections: [] }, tbd: { quotes: [], entries: [] }, resume: {} };
     const DEBUG = [];
-    let serverMode = false;
-    let activeIndex = -1;
-    let pendingSlot = null;
+    let serverMode = false, activeIndex = -1, pendingSlot = null;
+    const TC_KEYS = ["name","role","bio","typewriter","hwStrip","headings","body","accent"];
 
     const log = (tag, msg, extra = "") => {
       const line = `[${new Date().toISOString().slice(11,19)}] [${tag}] ${msg}${extra ? " " + extra : ""}`;
@@ -158,6 +189,17 @@
 
     const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
     const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*(?!\*)([^*]+?)\*(?!\*)/g, "$1<em>$2</em>");
+
+    function normalizeSvgString(svg, px = 16) {
+      const size = Math.max(12, Math.min(64, Number(px) || 16));
+      const trimmed = String(svg || "").trim();
+      if (!trimmed.startsWith("<svg") || /<script|on\w+=/i.test(trimmed)) return "";
+      const hasViewBox = /viewBox=/i.test(trimmed);
+      let out = trimmed
+        .replace(/\s+(width|height)="[^"]*"/gi, "")
+        .replace("<svg", `<svg width="${size}" height="${size}" fill="currentColor" aria-hidden="true"${hasViewBox ? "" : ` viewBox="0 0 ${size} ${size}"`}`);
+      return out;
+    }
 
     function renderMdPreview(md = "") {
       return String(md).split(/\r?\n/).map((line) => {
@@ -199,9 +241,7 @@
         </div>
       `).join("") || `<p class="meta">No boxes in this section yet.</p>`;
       wrap.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => loadItem(Number(b.dataset.edit))));
-      wrap.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
-        list.splice(Number(b.dataset.del), 1); activeIndex = -1; renderItemsList();
-      }));
+      wrap.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => { list.splice(Number(b.dataset.del), 1); activeIndex = -1; renderItemsList(); }));
     }
 
     function loadItem(idx) {
@@ -225,17 +265,11 @@
       const kind = document.getElementById("item-kind").value;
       const id = document.getElementById("item-id").value.trim() || "box-" + Date.now();
       const item = {
-        id,
-        slug: id.split("-")[0],
-        kind,
-        showCover: true,
+        id, slug: id.split("-")[0], kind, showCover: true,
         title: document.getElementById("item-title").value.trim() || "Untitled Box",
         status: document.getElementById("item-status").value.trim() || "Active",
         summary: document.getElementById("item-summary").value,
-        cardStyle: {
-          color: document.getElementById("item-color").value,
-          borderColor: document.getElementById("item-border").value
-        }
+        cardStyle: { color: document.getElementById("item-color").value, borderColor: document.getElementById("item-border").value }
       };
       const repo = document.getElementById("item-repo").value.trim();
       const details = document.getElementById("item-details").value.trim();
@@ -247,7 +281,9 @@
 
     function renderPreview() {
       const it = draftItem();
-      const cover = it.featuredImage || (it.log?.markdown || "").match(/!\[.*?\]\((.*?)\)/)?.[1] || "";
+      const md = it.log?.markdown || "";
+      const cover = md.match(/^!\[.*?\]\((.*?)\)/m)?.[1] || "";
+      const bodyMd = cover ? md.replace(/^!\[.*?\]\(.*?\)\r?\n?/, "") : md;
       document.getElementById("live-preview").innerHTML = `
         <article class="card" style="border-color:${esc(it.cardStyle.borderColor)};color:${esc(it.cardStyle.color)};">
           ${cover ? `<img class="card-cover" src="${esc(cover)}" alt="" />` : ""}
@@ -255,56 +291,80 @@
           <p>${fmt(it.summary)}</p>
           ${it.kind === "expand" ? `<div class="card-peek" style="max-height:260px;opacity:1;padding-top:10px;border-top:1px dashed var(--line);">${fmt(it.details || "")}</div>` : ""}
         </article>
-        ${it.kind === "log" ? `<article class="log-page" style="margin-top:12px;"><h1>${esc(it.title)}</h1>${renderMdPreview(it.log?.markdown || "")}</article>` : ""}
+        ${it.kind === "log" ? `<article class="log-page" style="margin-top:12px;"><h1>${esc(it.title)}</h1>${cover ? `<img class="log-hero-img" src="${esc(cover)}" alt="" />` : ""}${renderMdPreview(bodyMd)}</article>` : ""}
       `;
     }
 
+    function syncPaletteInputs() {
+      const mode = document.getElementById("cfg-palette-mode").value;
+      const tc = DB.config?.theme?.[mode]?.textColors || {};
+      for (const k of TC_KEYS) {
+        const el = document.getElementById("tc-" + k);
+        if (el && /^#[0-9a-fA-F]{6}$/.test(tc[k] || "")) el.value = tc[k];
+      }
+    }
+
+    function syncForms() {
+      document.getElementById("cfg-owner").value = DB.config.owner || "";
+      document.getElementById("cfg-role").value = DB.config.role || "";
+      document.getElementById("cfg-socials").value = JSON.stringify(DB.config.socials || [], null, 2);
+      document.getElementById("cfg-links").value = JSON.stringify(DB.config.sectionLinks || {}, null, 2);
+      document.getElementById("vis-bg").value = DB.config.bgImage || "./assets/bg/current.jpg";
+      document.getElementById("vis-dim").value = DB.config.bgDim ?? 0.85;
+      document.getElementById("vis-fade").value = DB.config.bgFadeMaxScroll ?? 900;
+      document.getElementById("vis-grid").value = String(DB.config.showGrid !== false);
+      document.getElementById("resume-json").value = JSON.stringify(DB.resume, null, 2);
+      syncPaletteInputs();
+    }
+
+    async function refreshBackups() {
+      if (!serverMode) return;
+      const res = await fetch("/api/backups");
+      const data = await res.json();
+      const sel = document.getElementById("backup-select");
+      sel.innerHTML = (data.snapshots || []).map((s) => `<option value="${esc(s.id)}">${esc(s.id)} (${s.files.join(", ")})</option>`).join("");
+    }
+
+    async function saveFile(key, obj, snapId) {
+      if (!serverMode) return log("EXPORT", `Static mode: ${key}`);
+      const res = await fetch("/api/save", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ file: key, content: obj, snapshotId: snapId })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      if (data.diff) {
+        const dv = document.getElementById("diff-view");
+        dv.textContent = (dv.textContent === "No diff recorded yet in this session." ? "" : dv.textContent + "\n") + data.diff;
+      }
+      log("SAVE", `Wrote ${data.saved} (snap ${data.snapshotId})`);
+    }
+
     function insertAtCursor(el, before, after = "") {
-      const s = el.selectionStart ?? el.value.length;
-      const e = el.selectionEnd ?? el.value.length;
+      const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? el.value.length;
       el.value = el.value.slice(0, s) + before + el.value.slice(s, e) + after + el.value.slice(e);
       renderPreview();
     }
 
-    function openPicker(slot) {
-      pendingSlot = slot;
-      const picker = document.getElementById("file-picker");
-      picker.value = "";
-      picker.click();
-    }
-
-    document.getElementById("file-picker").addEventListener("change", async (e) => {
+    function openPicker(slot) { pendingSlot = slot; const p = document.getElementById("file-picker"); p.value = ""; p.click(); }
+    document.getElementById("file-picker").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file || !pendingSlot) return;
-
       const reader = new FileReader();
       reader.onload = async () => {
         const dataUrl = String(reader.result || "");
         let finalPath = dataUrl;
-
         if (serverMode) {
           const slug = document.getElementById("item-id").value.trim() || "misc";
           const res = await fetch("/api/upload", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              target: pendingSlot === "bg" ? "bg" : "project",
-              slug,
-              filename: pendingSlot === "cover" ? "cover" + (file.name.match(/\.[^.]+$/)?.[0] || ".png") : file.name,
-              dataBase64: dataUrl
-            })
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ target: pendingSlot === "bg" ? "bg" : "project", slug, filename: pendingSlot === "cover" ? "cover" + (file.name.match(/\.[^.]+$/)?.[0] || ".png") : file.name, dataBase64: dataUrl })
           });
           const data = await res.json();
-          if (!data.ok) return log("ERR", "Upload failed", data.error);
-          finalPath = data.path;
-          log("IMG", `Saved ${file.name} -> ${finalPath}`);
-        } else {
-          log("IMG", `Previewing local file ${file.name} (run studio-server.py to save to disk)`);
+          if (data.ok) finalPath = data.path;
         }
-
-        if (pendingSlot === "bg") {
-          document.getElementById("vis-bg").value = finalPath;
-        } else {
+        if (pendingSlot === "bg") document.getElementById("vis-bg").value = finalPath;
+        else {
           const mdEl = document.getElementById("item-md");
           const tag = `\n![${pendingSlot}](${finalPath})\n`;
           if (pendingSlot === "cover") mdEl.value = tag + mdEl.value;
@@ -316,162 +376,87 @@
       reader.readAsDataURL(file);
     });
 
-    async function saveFile(key, obj) {
-      if (!serverMode) return log("EXPORT", `Static mode: copy/download ${key}`);
-      const res = await fetch("/api/save", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ file: key, content: obj })
-      });
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error);
-      log("SAVE", `Wrote ${data.saved}`);
-    }
-
-    async function init() {
-      const load = async (p, fb) => {
-        try { const r = await fetch(p, { cache: "no-store" }); return r.ok ? await r.json() : fb; }
-        catch (e) { log("WARN", `Failed ${p}`, e.message); return fb; }
-      };
-      DB.config = await load("./data/site.config.json", {});
-      DB.projects = await load("./data/projects.json", { sections: [] });
-      DB.tbd = await load("./data/tbdname.json", { quotes: [], entries: [] });
-      DB.resume = await load("./data/resume.json", {});
-
-      try {
-        const probe = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-        serverMode = probe.status === 400;
-      } catch (_) { serverMode = false; }
-
-      document.getElementById("mode-badge").textContent = serverMode ? "Local Disk Mode" : "Export Mode (GitHub Pages)";
-      rebuildSections();
-      syncForms();
-      renderPreview();
-    }
-
-    function syncForms() {
-      document.getElementById("cfg-owner").value = DB.config.owner || "";
-      document.getElementById("cfg-role").value = DB.config.role || "";
-      document.getElementById("cfg-tbd-label").value = DB.config.tbdTab?.label || "Art & Misc";
-      document.getElementById("cfg-tbd-sub").value = DB.config.tbdTab?.subtitle || "";
-      document.getElementById("cfg-links").value = JSON.stringify(DB.config.sectionLinks || {}, null, 2);
-      document.getElementById("cfg-theme").value = JSON.stringify(DB.config.theme || {}, null, 2);
-      document.getElementById("vis-bg").value = DB.config.bgImage || "./assets/bg/current.jpg";
-      document.getElementById("vis-dim").value = DB.config.bgDim ?? 0.85;
-      document.getElementById("vis-fade").value = DB.config.bgFadeMaxScroll ?? 900;
-      document.getElementById("vis-grid").value = String(DB.config.showGrid !== false);
-      document.getElementById("resume-json").value = JSON.stringify(DB.resume, null, 2);
-    }
-
     document.querySelectorAll("#studio-tabs [data-tab]").forEach((btn) => btn.addEventListener("click", () => {
       document.querySelectorAll("#studio-tabs [data-tab]").forEach((b) => b.classList.remove("primary"));
       btn.classList.add("primary");
-      ["boxes","config","visual","resume","debug"].forEach((t) => document.getElementById("panel-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
+      ["boxes","config","visual","resume","recovery","debug"].forEach((t) => document.getElementById("panel-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
+      if (btn.dataset.tab === "recovery") refreshBackups();
     }));
 
-    document.getElementById("section-select").addEventListener("change", () => { activeIndex = -1; renderItemsList(); });
-    document.querySelectorAll("[data-new-kind]").forEach((b) => b.addEventListener("click", () => {
-      activeIndex = -1;
-      document.getElementById("item-kind").value = b.dataset.newKind;
-      document.getElementById("item-id").value = "";
-      document.getElementById("item-title").value = "";
-      document.getElementById("item-md").value = b.dataset.newKind === "log" ? "## Overview\n### Notes\nWrite **bold** and *italic*." : "";
-      renderPreview();
-    }));
-
-    document.querySelectorAll("[data-wrap]").forEach((b) => b.addEventListener("click", () => {
-      const [a, z] = b.dataset.wrap.split("|");
-      insertAtCursor(document.getElementById("item-md"), a, z);
-    }));
-    document.querySelectorAll("[data-line]").forEach((b) => b.addEventListener("click", () => {
-      const el = document.getElementById("item-md");
-      const s = el.selectionStart ?? 0;
-      const lineStart = el.value.lastIndexOf("\n", s - 1) + 1;
-      el.value = el.value.slice(0, lineStart) + b.dataset.line + el.value.slice(lineStart);
-      renderPreview();
-    }));
-
-    document.getElementById("pick-cover-img").addEventListener("click", () => openPicker("cover"));
-    document.getElementById("pick-mid-img").addEventListener("click", () => openPicker("middle"));
-    document.getElementById("pick-bot-img").addEventListener("click", () => openPicker("bottom"));
-    document.getElementById("pick-bg-img").addEventListener("click", () => openPicker("bg"));
-
-    document.getElementById("apply-item").addEventListener("click", () => {
-      const list = currentList();
-      const item = draftItem();
-      if (activeIndex >= 0 && list[activeIndex]) list[activeIndex] = item;
-      else { list.push(item); activeIndex = list.length - 1; }
-      log("BOX", `Applied "${item.title}" (${item.kind})`);
-      renderItemsList();
-      renderPreview();
-    });
-
-    document.getElementById("add-section-btn").addEventListener("click", () => {
-      const title = prompt("New section title:");
-      if (!title) return;
-      const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "sec-" + Date.now();
-      DB.projects.sections.push({ id, title, items: [] });
-      rebuildSections();
-    });
-
-    document.getElementById("del-section-btn").addEventListener("click", () => {
-      const id = document.getElementById("section-select").value;
-      if (id === "__tbd__") return;
-      DB.projects.sections = DB.projects.sections.filter((s) => s.id !== id);
-      rebuildSections();
+    document.getElementById("cfg-palette-mode").addEventListener("change", syncPaletteInputs);
+    document.getElementById("normalize-svg").addEventListener("click", () => {
+      const out = normalizeSvgString(document.getElementById("svg-input").value, document.getElementById("svg-px").value);
+      document.getElementById("svg-output").value = out;
+      document.getElementById("svg-preview").innerHTML = out;
     });
 
     document.getElementById("apply-config").addEventListener("click", () => {
       try {
         DB.config.owner = document.getElementById("cfg-owner").value;
         DB.config.role = document.getElementById("cfg-role").value;
-        DB.config.tbdTab = { ...(DB.config.tbdTab || {}), label: document.getElementById("cfg-tbd-label").value, subtitle: document.getElementById("cfg-tbd-sub").value };
+        DB.config.socials = JSON.parse(document.getElementById("cfg-socials").value);
         DB.config.sectionLinks = JSON.parse(document.getElementById("cfg-links").value);
-        DB.config.theme = JSON.parse(document.getElementById("cfg-theme").value);
-        log("CFG", "Applied config changes");
-        rebuildSections();
-      } catch (e) { log("ERR", "Invalid config JSON", e.message); }
+        const mode = document.getElementById("cfg-palette-mode").value;
+        DB.config.theme = DB.config.theme || {};
+        DB.config.theme[mode] = DB.config.theme[mode] || {};
+        DB.config.theme[mode].textColors = DB.config.theme[mode].textColors || {};
+        for (const k of TC_KEYS) DB.config.theme[mode].textColors[k] = document.getElementById("tc-" + k).value;
+        log("CFG", `Applied config & ${mode} palette`);
+      } catch (err) { log("ERR", "Invalid config JSON", err.message); }
     });
 
-    document.getElementById("apply-visual").addEventListener("click", () => {
-      DB.config.bgImage = document.getElementById("vis-bg").value.trim();
-      DB.config.bgDim = Number(document.getElementById("vis-dim").value) || 0.85;
-      DB.config.bgFadeMaxScroll = Number(document.getElementById("vis-fade").value) || 900;
-      DB.config.showGrid = document.getElementById("vis-grid").value === "true";
-      log("VIS", "Updated wallpaper & dim settings");
+    document.getElementById("restore-backup").addEventListener("click", async () => {
+      const snapId = document.getElementById("backup-select").value;
+      if (!snapId) return;
+      const res = await fetch("/api/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ snapshotId: snapId }) });
+      const data = await res.json();
+      log("ROLLBACK", data.ok ? `Restored ${snapId}` : data.error);
+      await init();
     });
 
-    document.getElementById("apply-resume").addEventListener("click", () => {
-      try { DB.resume = JSON.parse(document.getElementById("resume-json").value); log("RES", "Applied resume.json"); }
-      catch (e) { log("ERR", "Invalid resume JSON", e.message); }
-    });
-
+    document.getElementById("refresh-backups").addEventListener("click", refreshBackups);
+    document.getElementById("section-select").addEventListener("change", () => { activeIndex = -1; renderItemsList(); });
+    document.querySelectorAll("[data-new-kind]").forEach((b) => b.addEventListener("click", () => { activeIndex = -1; document.getElementById("item-kind").value = b.dataset.newKind; document.getElementById("item-id").value = ""; document.getElementById("item-title").value = ""; document.getElementById("item-md").value = ""; renderPreview(); }));
+    document.querySelectorAll("[data-wrap]").forEach((b) => b.addEventListener("click", () => { const [a, z] = b.dataset.wrap.split("|"); insertAtCursor(document.getElementById("item-md"), a, z); }));
+    document.querySelectorAll("[data-line]").forEach((b) => b.addEventListener("click", () => { const el = document.getElementById("item-md"); const s = el.selectionStart ?? 0; const ls = el.value.lastIndexOf("\n", s - 1) + 1; el.value = el.value.slice(0, ls) + b.dataset.line + el.value.slice(ls); renderPreview(); }));
+    document.getElementById("pick-cover-img").addEventListener("click", () => openPicker("cover"));
+    document.getElementById("pick-mid-img").addEventListener("click", () => openPicker("middle"));
+    document.getElementById("pick-bot-img").addEventListener("click", () => openPicker("bottom"));
+    document.getElementById("pick-bg-img").addEventListener("click", () => openPicker("bg"));
+    document.getElementById("apply-item").addEventListener("click", () => { const list = currentList(); const item = draftItem(); if (activeIndex >= 0 && list[activeIndex]) list[activeIndex] = item; else { list.push(item); activeIndex = list.length - 1; } renderItemsList(); renderPreview(); });
+    document.getElementById("add-section-btn").addEventListener("click", () => { const t = prompt("Section title:"); if (!t) return; DB.projects.sections.push({ id: t.toLowerCase().replace(/[^a-z0-9]+/g,"-"), title: t, items: [] }); rebuildSections(); });
+    document.getElementById("del-section-btn").addEventListener("click", () => { const id = document.getElementById("section-select").value; if (id === "__tbd__") return; DB.projects.sections = DB.projects.sections.filter((s) => s.id !== id); rebuildSections(); });
+    document.getElementById("apply-visual").addEventListener("click", () => { DB.config.bgImage = document.getElementById("vis-bg").value.trim(); DB.config.bgDim = Number(document.getElementById("vis-dim").value) || 0.85; DB.config.bgFadeMaxScroll = Number(document.getElementById("vis-fade").value) || 900; DB.config.showGrid = document.getElementById("vis-grid").value === "true"; });
+    document.getElementById("apply-resume").addEventListener("click", () => { DB.resume = JSON.parse(document.getElementById("resume-json").value); });
     document.getElementById("save-all").addEventListener("click", async () => {
-      try {
-        await saveFile("site.config.json", DB.config);
-        await saveFile("projects.json", DB.projects);
-        await saveFile("tbdname.json", DB.tbd);
-        await saveFile("resume.json", DB.resume);
-        if (!serverMode) navigator.clipboard?.writeText(JSON.stringify({ config: DB.config, projects: DB.projects, tbd: DB.tbd, resume: DB.resume }, null, 2));
-      } catch (e) { log("ERR", "Save failed", e.message); }
+      const snapId = new Date().toISOString().replace(/[-:T]/g,"").slice(0,14);
+      document.getElementById("diff-view").textContent = "";
+      await saveFile("site.config.json", DB.config, snapId);
+      await saveFile("projects.json", DB.projects, snapId);
+      await saveFile("tbdname.json", DB.tbd, snapId);
+      await saveFile("resume.json", DB.resume, snapId);
     });
-
     document.getElementById("push-btn").addEventListener("click", async () => {
-      if (!serverMode) return log("PUSH", "Requires studio-server.py running locally");
-      log("PUSH", "Running fix-and-push...");
       const res = await fetch("/api/push", { method: "POST" });
       const data = await res.json();
       log("PUSH", data.ok ? "Push succeeded" : `Push exited ${data.code}`, "\n" + data.log);
       document.querySelector('[data-tab="debug"]').click();
     });
-
     document.getElementById("copy-entry").addEventListener("click", () => navigator.clipboard?.writeText(JSON.stringify(draftItem(), null, 2)));
     document.getElementById("copy-debug").addEventListener("click", () => navigator.clipboard?.writeText(DEBUG.join("\n")));
     document.getElementById("clear-debug").addEventListener("click", () => { DEBUG.length = 0; document.getElementById("debug-log").textContent = ""; });
-    ["item-kind","item-id","item-title","item-status","item-repo","item-color","item-border","item-summary","item-details","item-md"].forEach((id) =>
-      document.getElementById(id).addEventListener("input", renderPreview)
-    );
+    ["item-kind","item-id","item-title","item-status","item-repo","item-color","item-border","item-summary","item-details","item-md"].forEach((id) => document.getElementById(id).addEventListener("input", renderPreview));
 
+    async function init() {
+      const load = async (p, fb) => { try { const r = await fetch(p, { cache: "no-store" }); return r.ok ? await r.json() : fb; } catch (_) { return fb; } };
+      DB.config = await load("./data/site.config.json", {});
+      DB.projects = await load("./data/projects.json", { sections: [] });
+      DB.tbd = await load("./data/tbdname.json", { quotes: [], entries: [] });
+      DB.resume = await load("./data/resume.json", {});
+      try { const p = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); serverMode = p.status === 400; } catch (_) { serverMode = false; }
+      document.getElementById("mode-badge").textContent = serverMode ? "Local Disk Mode" : "Export Mode";
+      rebuildSections(); syncForms(); renderPreview();
+    }
     init();
   </script>
 </body>

@@ -1,0 +1,70 @@
+{
+  "quotes": [
+    {
+      "text": "Constraints make the taste visible.",
+      "context": "Bench note"
+    }
+  ],
+  "entries": [
+    {
+      "id": "note-1",
+      "kind": "expand",
+      "title": "Quiet Field Note",
+      "status": "Draft",
+      "summary": "Short observation paired with a photo or quote.",
+      "details": "Swap this tab's content freely without touching academic project cards."
+    },
+    {
+      "id": "baby-log",
+      "slug": "Baby",
+      "kind": "log",
+      "showCover": true,
+      "title": "Baby Log",
+      "status": "Active",
+      "summary": "Short card sentence.",
+      "log": {
+        "subtitle": "Short subheadline",
+        "sections": [
+          {
+            "heading": "Part 1",
+            "body": "First paragraph.",
+            "image": "./assets/projects/Baby/1.png"
+          },
+          {
+            "heading": "Part 2",
+            "body": "Second paragraph after the first picture.",
+            "image": "./assets/projects/Baby/2.png"
+          },
+          {
+            "heading": "Steps",
+            "body": "Wrap-up note.",
+            "steps": [
+              "Step one",
+              "Step two"
+            ],
+            "image": "./assets/projects/Baby/3.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TEST",
+      "slug": "TEST",
+      "kind": "log",
+      "showCover": true,
+      "title": "TEST HTML",
+      "status": "TEST IN PROGRESS",
+      "summary": "THIS IS  TEST TO SEE IF THE EDITOR WORKS.",
+      "cardStyle": {
+        "color": "#eef2f6",
+        "borderColor": "#2a3340"
+      },
+      "repoUrl": "TEST.COM",
+      "details": "PLS WORK",
+      "log": {
+        "subtitle": "",
+        "markdown": "\n![cover](./assets/projects/TEST/cover.png)\n## THIS IS MY HEADER\nSADASDSADASDASD \n![middle](./assets/projects/TEST/Goat.jpg)\n### SADSAASD\n\n"
+      }
+    }
+  ]
+}

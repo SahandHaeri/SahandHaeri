@@ -1,12 +1,15 @@
 import base64
+import difflib
 import json
 import re
 import subprocess
 import sys
+import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+BACKUP_ROOT = ROOT / ".studio-backups"
 ALLOWED_JSON = {
     "site.config.json": ROOT / "data" / "site.config.json",
     "projects.json": ROOT / "data" / "projects.json",
@@ -21,6 +24,18 @@ def safe_segment(val: str, fallback: str) -> str:
     return cleaned or fallback
 
 
+def list_snapshots():
+    if not BACKUP_ROOT.exists():
+        return []
+    snaps = []
+    for d in sorted(BACKUP_ROOT.iterdir(), reverse=True):
+        if not d.is_dir():
+            continue
+        files = sorted(p.name for p in d.iterdir() if p.is_file())
+        snaps.append({"id": d.name, "files": files})
+    return snaps[:40]
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -32,6 +47,11 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path.startswith("/api/backups"):
+            return self._json(200, {"ok": True, "snapshots": list_snapshots()})
+        return super().do_GET()
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length", "0"))
@@ -47,8 +67,53 @@ class Handler(SimpleHTTPRequestHandler):
                 parsed = json.loads(content) if isinstance(content, str) else content
                 target = ALLOWED_JSON[key]
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(json.dumps(parsed, indent=2) + "\n", encoding="utf-8")
-                return self._json(200, {"ok": True, "saved": str(target.relative_to(ROOT))})
+
+                snap_id = data.get("snapshotId") or time.strftime("%Y%m%d-%H%M%S")
+                snap_dir = BACKUP_ROOT / snap_id
+                snap_dir.mkdir(parents=True, exist_ok=True)
+                old_text = target.read_text(encoding="utf-8") if target.exists() else ""
+                if target.exists():
+                    (snap_dir / key).write_text(old_text, encoding="utf-8")
+
+                new_text = json.dumps(parsed, indent=2) + "\n"
+                target.write_text(new_text, encoding="utf-8")
+                diff = "".join(
+                    difflib.unified_diff(
+                        old_text.splitlines(keepends=True),
+                        new_text.splitlines(keepends=True),
+                        fromfile=f"before/{key}",
+                        tofile=f"after/{key}",
+                        n=2,
+                    )
+                )
+                return self._json(
+                    200,
+                    {
+                        "ok": True,
+                        "saved": str(target.relative_to(ROOT)),
+                        "snapshotId": snap_id,
+                        "diff": diff,
+                    },
+                )
+            except Exception as exc:
+                return self._json(500, {"ok": False, "error": str(exc)})
+
+        if self.path == "/api/restore":
+            try:
+                data = json.loads(raw)
+                snap_id = safe_segment(data.get("snapshotId", ""), "")
+                snap_dir = BACKUP_ROOT / snap_id
+                if not snap_id or not snap_dir.exists():
+                    return self._json(404, {"ok": False, "error": "Snapshot not found"})
+
+                restored = []
+                for key, target in ALLOWED_JSON.items():
+                    src = snap_dir / key
+                    if src.exists():
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        target.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+                        restored.append(key)
+                return self._json(200, {"ok": True, "snapshotId": snap_id, "restored": restored})
             except Exception as exc:
                 return self._json(500, {"ok": False, "error": str(exc)})
 
@@ -59,7 +124,7 @@ class Handler(SimpleHTTPRequestHandler):
                 ext = Path(filename).suffix.lower() or ".png"
                 if ext not in ALLOWED_EXT:
                     ext = ".png"
-                kind = data.get("target", "project")  # "project" | "bg"
+                kind = data.get("target", "project")
                 b64 = data.get("dataBase64", "")
                 if "," in b64:
                     b64 = b64.split(",", 1)[1]

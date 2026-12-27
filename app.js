@@ -30,10 +30,19 @@ const normalizeAssetPath = (src) => {
   return trimmed.replaceAll("\\", "/");
 };
 
-const renderMarkdownLog = (md = "") => {
+const sanitizeSvg = (svg = "") => {
+  const raw = String(svg).trim();
+  if (!raw.startsWith("<svg") || /<script|on\w+=/i.test(raw)) return "";
+  return raw
+    .replace(/\s+(width|height)="[^"]*"/gi, "")
+    .replace("<svg", '<svg width="16" height="16" fill="currentColor" aria-hidden="true"');
+};
+
+const renderMarkdownLog = (md = "", skipLeadingSrc = "") => {
   const lines = String(md).split(/\r?\n/);
   const out = [];
   let inList = false;
+  let skippedFirstImg = false;
 
   for (const raw of lines) {
     const line = raw.trim();
@@ -45,6 +54,11 @@ const renderMarkdownLog = (md = "") => {
     if (imgMatch) {
       if (inList) { out.push("</ol>"); inList = false; }
       const src = normalizeAssetPath(imgMatch[2]);
+      if (!skippedFirstImg && skipLeadingSrc && src === skipLeadingSrc) {
+        skippedFirstImg = true;
+        continue;
+      }
+      skippedFirstImg = true;
       if (src) {
         out.push(
           `<figure class="log-figure"><img class="log-hero-img" src="${esc(src)}" alt="${esc(imgMatch[1] || "")}" />${
@@ -182,7 +196,9 @@ function renderHeader() {
   if (socialsEl) {
     socialsEl.innerHTML = socials.map((s) => {
       const key = String(s.key || s.label || "").toLowerCase();
-      return `<a class="social-link" href="${esc(s.url)}" target="_blank" rel="noreferrer">${ICONS[key] || ""}<span>${esc(s.label || key)}</span></a>`;
+      const customSvg = s.svg ? sanitizeSvg(s.svg) : "";
+      const iconHtml = customSvg || ICONS[key] || (s.icon ? `<span>${esc(s.icon)}</span>` : "");
+      return `<a class="social-link" href="${esc(s.url)}" target="_blank" rel="noreferrer">${iconHtml}<span>${esc(s.label || key)}</span></a>`;
     }).join("");
   }
 
@@ -223,8 +239,9 @@ async function openLogPage(itemId, updateHash = true) {
   const cover = await resolveCover(item);
   const log = item.log || {};
   const labels = cfgLabels();
-  const contentHtml = typeof log.markdown === "string" && log.markdown.trim()
-    ? renderMarkdownLog(log.markdown)
+  const hasMarkdown = typeof log.markdown === "string" && log.markdown.trim();
+  const contentHtml = hasMarkdown
+    ? renderMarkdownLog(log.markdown, cover || "")
     : `<p>${inlineFormat(item.summary || "")}</p>`;
 
   const page = document.getElementById("log-view");
