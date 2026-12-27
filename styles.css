@@ -392,3 +392,7 @@ body.has-bg-photo::before {
   margin: 16px 0;
 }
 .log-gallery .log-hero-img { margin: 0; max-height: 260px; }
+body.light-mode h1,
+body.light-mode .hero h1 {
+  color: #0b0d10 !important;
+}
