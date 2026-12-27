@@ -91,7 +91,11 @@
       "weight": 600,
       "italic": false,
       "color": "",
-      "typewriterMs": 42
+      "typewriterMs": 42,
+      "typeMs": 42,
+      "deleteMs": 30,
+      "holdMs": 900,
+      "nextDelayMs": 260
     }
   },
   "hwStrip": "Current Compute: i5-8400 \u00b7 GTX 1060 6GB \u00b7 16GB RAM \u00b7 Bench: IdeaPad 3 15ITL6",
@@ -154,6 +158,17 @@
   },
   "showGrid": true,
   "bgFadeMaxScroll": 900,
-  "themeEgg": {},
-  "footer": {}
+  "themeEgg": {
+    "chance": 1,
+    "durationMs": 1800
+  },
+  "footer": {
+    "mark": "\u00a9 2026",
+    "title": "Sahand Haeri",
+    "tagline": "1",
+    "note": "2",
+    "links": [
+      3
+    ]
+  }
 }
