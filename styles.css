@@ -40,7 +40,7 @@ body.crt-phosphor {
   --mat-major: rgba(125, 255, 158, 0.18);
 }
 
-*, *::before, *::after { box-sizing: border-box; }
+* { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
 body {
@@ -56,8 +56,6 @@ body.has-bg-photo::before {
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  opacity: var(--bg-dim, 1);
-  transition: opacity 180ms ease;
   background:
     linear-gradient(to bottom, rgba(13, 15, 18, 0.82), rgba(13, 15, 18, 0.94)),
     var(--bg-photo) center / cover no-repeat;
@@ -85,10 +83,6 @@ body.light-mode.has-bg-photo::before {
   -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.35) 65%, transparent 100%);
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.35) 65%, transparent 100%);
   transition: opacity 180ms ease, background-color 180ms ease;
-}
-
-body.no-grid .mat-header-grid {
-  display: none;
 }
 
 body.crt-phosphor::after {
@@ -196,7 +190,7 @@ h1 {
   font-size: var(--hero-size);
   font-weight: var(--hero-weight);
   font-style: var(--hero-style);
-  color: var(--hero-color, var(--ink));
+  color: var(--hero-color);
 }
 
 .eyebrow { margin: 0 0 8px; color: var(--accent); font-size: 0.9rem; font-weight: 600; }
@@ -357,16 +351,6 @@ body.game-focus .footer {
 .log-hero-img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); margin: 14px 0; }
 .log-steps { margin: 12px 0; padding-left: 20px; }
 
-.log-figure { margin: 14px 0; }
-.log-figure figcaption { margin-top: 6px; text-align: center; }
-.log-gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  margin: 16px 0;
-}
-.log-gallery .log-hero-img { margin: 0; max-height: 260px; }
-
 .game-credit {
   display: flex;
   flex-wrap: wrap;
@@ -391,7 +375,20 @@ a { color: var(--accent); }
   .shell { margin: 8px auto 0; padding: 0 14px 64px; }
   .jump-bar { border-radius: 12px; flex-wrap: wrap; }
 }
-
-body.light-mode h1 {
-  color: #0b0d10 !important;
+body.no-grid .mat-header-grid {
+  display: none;
 }
+
+body.has-bg-photo::before {
+  opacity: var(--bg-dim, 1);
+  transition: opacity 180ms ease;
+}
+.log-figure { margin: 14px 0; }
+.log-figure figcaption { margin-top: 6px; text-align: center; }
+.log-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.log-gallery .log-hero-img { margin: 0; max-height: 260px; }
