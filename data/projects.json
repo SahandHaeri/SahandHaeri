@@ -35,7 +35,8 @@
           "details": "Escalates routine alerts through clinician -> family -> baseline mode.",
           "repoUrl": "https://github.com/SahandHaeri/Elderly-Companion"
         }
-      ]
+      ],
+      "overflow": "scroll"
     },
     {
       "id": "projects",

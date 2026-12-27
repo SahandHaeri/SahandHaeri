@@ -204,14 +204,15 @@
   "favicon": "./assets/projects/misc/favicon.png",
   "defaultTheme": "dark",
   "topbarTicker": {
+    "enabled": true,
     "rotate": false,
     "intervalMs": 5500,
     "items": [
       "heeeeyyy"
-    ],
-    "style": {
-      "color": "#3f9938",
-      "fontSize": "0.86rem"
-    }
+    ]
+  },
+  "scrollSpy": {
+    "enabled": false,
+    "side": "right"
   }
 }

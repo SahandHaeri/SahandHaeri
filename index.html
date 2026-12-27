@@ -7,18 +7,12 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div id="bg-photo-layer" aria-hidden="true"></div>
-  <div id="pattern-layer" class="mat-header-grid" aria-hidden="true"></div>
-  <div id="bg-dim-layer" aria-hidden="true"></div>
+  <div class="mat-header-grid" aria-hidden="true"></div>
 
   <div class="shell">
-    <div class="jump-bar topbar-sticky" id="jump-bar">
-      <div class="ticker-wrap" id="topbar-ticker" title="Click to cycle quote / note">
-        <span class="ticker-dot" aria-hidden="true"></span>
-        <span class="ticker-text" id="topbar-ticker-text"></span>
-      </div>
+    <div class="jump-bar" id="jump-bar">
       <nav class="jump-links" id="jump-links" aria-label="Page sections"></nav>
-      <div class="bar-actions topbar-actions">
+      <div class="bar-actions">
         <span class="theme-egg hidden" id="theme-egg" role="status" aria-live="polite"></span>
         <button id="theme-toggle" class="theme-pill" type="button" aria-pressed="false">
           Light Mode
@@ -30,21 +24,17 @@
     </div>
 
     <div id="site-chrome">
-      <header class="hero" id="hero-box">
-        <div class="hero-art-slot" id="hero-art-slot" aria-label="Interactive hero artwork"></div>
-        <div class="hero-main hero-copy">
+      <header class="hero" id="hero">
+        <div class="hero-main">
           <h1 id="owner-name"></h1>
-          <div class="hero-meta-row">
-            <p class="eyebrow" id="owner-role"></p>
-            <p class="typewriter-line"><span id="typewriter"></span><span class="cursor" aria-hidden="true">_</span></p>
-          </div>
+          <p class="eyebrow" id="owner-role"></p>
+          <p class="typewriter-line"><span id="typewriter"></span><span class="cursor" aria-hidden="true">_</span></p>
           <p class="bio" id="owner-bio"></p>
           <div class="socials" id="socials"></div>
-          <div id="hero-corner-slot"></div>
         </div>
       </header>
 
-      <p class="hw-strip hw-strip-bar" id="hw-strip"></p>
+      <p class="hw-strip" id="hw-strip"></p>
 
       <section id="game-stage" class="game-stage hidden" aria-label="Game Mode">
         <div class="game-credit" id="game-credit"></div>

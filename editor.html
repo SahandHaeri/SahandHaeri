@@ -6,7 +6,7 @@
   <title>Site Studio Editor</title>
   <link rel="stylesheet" href="./styles.css" />
   <style>
-    .studio { max-width: 1240px; margin: 18px auto; padding: 0 14px 88px; display: grid; gap: 14px; }
+    .studio { max-width: 1220px; margin: 18px auto; padding: 0 14px 84px; display: grid; gap: 14px; }
     .topbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     .studio-panel.grid2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; align-items: start; }
@@ -17,10 +17,10 @@
     .field label { font-size: 0.78rem; color: var(--muted); }
     input, select, textarea { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; font-size: 0.85rem; }
     input[type="color"] { height: 36px; padding: 2px; cursor: pointer; }
-    textarea { min-height: 105px; }
+    textarea { min-height: 110px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
     .preview-box { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--panel); }
-    .log-console { background: #07090c; color: #9ef7b5; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 0.78rem; white-space: pre-wrap; max-height: 380px; overflow: auto; }
+    .log-console { background: #07090c; color: #9ef7b5; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 0.78rem; white-space: pre-wrap; max-height: 360px; overflow: auto; }
     .item-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 6px; align-items: center; }
     .seg-row { display: grid; grid-template-columns: 1fr 74px auto; gap: 6px; margin-bottom: 6px; align-items: center; }
     .rule-row { display: grid; grid-template-columns: 120px 80px 80px 1fr auto; gap: 6px; margin-bottom: 6px; align-items: center; }
@@ -34,7 +34,7 @@
 </head>
 <body>
   <div class="studio">
-    <input id="file-picker" type="file" accept="image/*,.svg,.ico,.png,.webp,.gif" class="hidden" />
+    <input id="file-picker" type="file" accept="image/*,.svg,.ico,.png,.webp" class="hidden" />
 
     <div class="card topbar">
       <div class="tabs" id="studio-tabs">
@@ -131,35 +131,18 @@
       </div>
 
       <div class="field">
-        <label>Hero Box Style & Name Segments</label>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:8px;">
-          <select id="cfg-hero-mode">
-            <option value="frameless">Frameless (cleanly open, no box)</option>
-            <option value="frosted">Frosted glass</option>
-            <option value="card">Bordered card</option>
-          </select>
+        <label>Hero Layout & Name Segments</label>
+        <div class="toolbar">
+          <label style="display:flex;gap:6px;align-items:center;font-size:0.84rem;"><input id="cfg-hero-frameless" type="checkbox" style="width:auto;" /> Frameless / Borderless Hero Header (no outer card box)</label>
         </div>
         <div id="name-segments-list"></div>
         <button class="btn" id="add-segment-btn" type="button">+ Add Name Segment</button>
       </div>
 
-      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;" />
-      <h3>Sticky Top Bar Quotes / Ticker</h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
-        <select id="ticker-rotate"><option value="true">Rotate quotes</option><option value="false">Static first line</option></select>
-        <input id="ticker-ms" type="number" min="1500" step="250" placeholder="Interval ms" />
-        <input id="ticker-color" type="color" value="#9fb0c2" />
-        <input id="ticker-size" placeholder="Font size (e.g. 0.86rem)" />
-      </div>
-      <div class="field" style="margin-top:8px;">
-        <label>Quotes / Lines (one per line; falls back to tbdname.json quotes)</label>
-        <textarea id="ticker-items" style="min-height:76px;"></textarea>
-      </div>
-
       <div class="field"><label>Hero Bio</label><textarea id="cfg-bio" style="min-height:74px;"></textarea></div>
 
       <div class="field"><label>Typewriter Sentences (one per line)</label>
-        <textarea id="cfg-greetings" style="min-height:92px;"></textarea>
+        <textarea id="cfg-greetings" style="min-height:96px;"></textarea>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:8px;margin-top:6px;">
           <div><label class="meta">Type ms</label><input id="cfg-type-ms" type="number" min="16" max="300" /></div>
           <div><label class="meta">Delete ms</label><input id="cfg-delete-ms" type="number" min="12" max="200" /></div>
@@ -194,7 +177,7 @@
       </div>
       <div class="field">
         <label>Optional Custom JS Event Hook (receives <code>eventName, el, state</code>; return <code>{ glyph, color, scale }</code>)</label>
-        <textarea id="cur-hook" style="min-height:70px;font-family:monospace;"></textarea>
+        <textarea id="cur-hook" style="min-height:70px;font-family:monospace;" placeholder="if (eventName === 'crt-on') return { glyph: '◉', color: '#7CFF9B', scale: 1.35 };"></textarea>
       </div>
 
       <div class="field"><label>Hero-Style Footer</label>
@@ -231,7 +214,7 @@
         <div style="display:grid;grid-template-columns:1fr auto;gap:8px;"><input id="vis-bg" /><button class="btn" id="pick-bg-img" type="button">Choose Wallpaper</button></div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-        <div class="field"><label>Dim (0.0–0.96)</label><input id="vis-dim" type="number" step="0.04" min="0" max="0.96" /></div>
+        <div class="field"><label>Dim (0.1–1.0)</label><input id="vis-dim" type="number" step="0.05" min="0.1" max="1" /></div>
         <div class="field"><label>Fade Scroll</label><input id="vis-fade" type="number" step="50" /></div>
         <div class="field"><label>Procedural Pattern</label><select id="vis-pattern"></select></div>
       </div>
@@ -248,14 +231,12 @@
       <button class="btn" id="pat-add-btn" type="button" style="margin-top:6px;">+ Add / Save Pattern Preset</button>
 
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;" />
-      <h3>Reserved Hero Art Slot (Gazi-style particles, ASCII, image, or GIF)</h3>
+      <h3>Interactive Corner Widget (ASCII / Swirl Bench)</h3>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-        <label style="display:flex;gap:6px;align-items:center;"><input id="corner-enabled" type="checkbox" style="width:auto;" /> Enable Art Slot</label>
-        <select id="corner-media-type">
-          <option value="particles">Interactive Dotted Portrait</option>
-          <option value="ascii">ASCII Art</option>
-          <option value="image">Static Image</option>
-          <option value="gif">Animated GIF</option>
+        <label style="display:flex;gap:6px;align-items:center;"><input id="corner-enabled" type="checkbox" style="width:auto;" /> Enable Widget</label>
+        <select id="corner-placement">
+          <option value="header">Inside Hero Header (void space)</option>
+          <option value="floating">Floating Bottom-Right</option>
         </select>
         <select id="corner-preset">
           <option value="portrait">ASCII Portrait Swirl</option>
@@ -263,19 +244,11 @@
           <option value="hex">Hex Dump Vortex</option>
         </select>
       </div>
-      <div class="field" style="margin-top:8px;">
-        <label>Image / GIF URL & Title</label>
-        <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;">
-          <input id="corner-media-url" placeholder="./assets/art/loop.gif" />
-          <button class="btn" id="pick-art-img" type="button">Upload Media</button>
-          <input id="corner-title" placeholder="BENCH // SWIRL" />
-        </div>
-      </div>
-      <div class="field">
-        <label>Custom ASCII Art (auto-adapts size)</label>
+      <div class="field" style="margin-top:8px;"><label>Corner Title & Custom ASCII Art (auto-adapts size)</label>
+        <input id="corner-title" placeholder="BENCH // SWIRL" style="margin-bottom:6px;" />
         <textarea id="corner-ascii" style="min-height:95px;font-family:monospace;"></textarea>
       </div>
-      <button class="btn primary" id="apply-visual" type="button">Apply Visuals, Patterns & Art Slot</button>
+      <button class="btn primary" id="apply-visual" type="button">Apply Visuals, Patterns & Corner</button>
     </section>
 
     <section id="panel-resume" class="studio-panel card hidden">
@@ -476,17 +449,12 @@
 
     function syncForms() {
       const c = DB.config;
-      c.hero = c.hero || {}; c.hero.style = c.hero.style || {}; c.themeEgg = c.themeEgg || {}; c.footer = c.footer || {}; c.cornerWidget = c.cornerWidget || {}; c.cursorTrail = c.cursorTrail || {}; c.topbarTicker = c.topbarTicker || {};
+      c.hero = c.hero || {}; c.hero.style = c.hero.style || {}; c.themeEgg = c.themeEgg || {}; c.footer = c.footer || {}; c.cornerWidget = c.cornerWidget || {}; c.cursorTrail = c.cursorTrail || {};
       document.getElementById("cfg-site-title").value = c.siteTitle || (c.owner ? `${c.owner} — Portfolio` : "");
       document.getElementById("cfg-favicon").value = c.favicon || "";
       document.getElementById("cfg-owner").value = c.owner || "";
       document.getElementById("cfg-role").value = c.role || "";
-      document.getElementById("cfg-hero-mode").value = c.hero.mode || (c.hero.frameless ? "frameless" : "card");
-      document.getElementById("ticker-rotate").value = String(c.topbarTicker.rotate !== false);
-      document.getElementById("ticker-ms").value = c.topbarTicker.intervalMs ?? 5500;
-      document.getElementById("ticker-color").value = /^#[0-9a-fA-F]{6}$/.test(c.topbarTicker.style?.color || "") ? c.topbarTicker.style.color : "#9fb0c2";
-      document.getElementById("ticker-size").value = c.topbarTicker.style?.fontSize || "0.86rem";
-      document.getElementById("ticker-items").value = (c.topbarTicker.items || []).join("\n");
+      document.getElementById("cfg-hero-frameless").checked = Boolean(c.hero.frameless);
       document.getElementById("cfg-bio").value = c.hero.bio || "";
       document.getElementById("cfg-greetings").value = (c.hero.greetings || []).join("\n");
       document.getElementById("cfg-type-ms").value = c.hero.style.typeMs ?? 45;
@@ -515,11 +483,10 @@
       document.getElementById("cfg-links").value = JSON.stringify(c.sectionLinks || {}, null, 2);
 
       document.getElementById("vis-bg").value = c.bgImage || "./assets/bg/current.jpg";
-      document.getElementById("vis-dim").value = c.bgDim ?? 0.72;
+      document.getElementById("vis-dim").value = c.bgDim ?? 0.85;
       document.getElementById("vis-fade").value = c.bgFadeMaxScroll ?? 900;
       document.getElementById("corner-enabled").checked = c.cornerWidget.enabled !== false;
-      document.getElementById("corner-media-type").value = c.cornerWidget.mediaType || "particles";
-      document.getElementById("corner-media-url").value = c.cornerWidget.mediaUrl || "";
+      document.getElementById("corner-placement").value = c.cornerWidget.placement || "header";
       document.getElementById("corner-preset").value = c.cornerWidget.preset || "portrait";
       document.getElementById("corner-title").value = c.cornerWidget.title || "BENCH // SWIRL";
       document.getElementById("corner-ascii").value = c.cornerWidget.ascii || CORNER_PRESETS.portrait;
@@ -541,14 +508,13 @@
         if (serverMode) {
           const res = await fetch("/api/upload", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ target: pendingSlot === "favicon" ? "root" : pendingSlot === "bg" ? "bg" : pendingSlot === "art" ? "art" : "project", slug: pendingSlot === "favicon" ? "" : (itemId.value.trim() || "misc"), filename: pendingSlot === "favicon" ? "favicon" + ext : file.name, dataBase64: dataUrl })
+            body: JSON.stringify({ target: pendingSlot === "favicon" ? "root" : pendingSlot === "bg" ? "bg" : "project", slug: pendingSlot === "favicon" ? "" : (itemId.value.trim() || "misc"), filename: pendingSlot === "favicon" ? "favicon" + ext : file.name, dataBase64: dataUrl })
           });
           const data = await res.json();
           if (data.ok && data.path) finalPath = data.path;
         }
         if (pendingSlot === "favicon") { document.getElementById("cfg-favicon").value = finalPath; notify("Uploaded tab icon: " + finalPath, "ok"); }
         else if (pendingSlot === "bg") { document.getElementById("vis-bg").value = finalPath; notify("Uploaded wallpaper", "ok"); }
-        else if (pendingSlot === "art") { document.getElementById("corner-media-url").value = finalPath; notify("Uploaded hero slot media", "ok"); }
         else { itemMd.value = `${itemMd.value}\n![${pendingSlot}](${finalPath})\n`; renderPreview(); }
       };
       reader.readAsDataURL(file);
@@ -571,15 +537,7 @@
         c.favicon = document.getElementById("cfg-favicon").value.trim();
         c.owner = document.getElementById("cfg-owner").value.trim();
         c.role = document.getElementById("cfg-role").value.trim();
-        const heroMode = document.getElementById("cfg-hero-mode").value;
-        c.hero.mode = heroMode;
-        c.hero.frameless = heroMode === "frameless";
-        c.topbarTicker = {
-          rotate: document.getElementById("ticker-rotate").value === "true",
-          intervalMs: Math.max(1500, Number(document.getElementById("ticker-ms").value) || 5500),
-          items: document.getElementById("ticker-items").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
-          style: { color: document.getElementById("ticker-color").value, fontSize: document.getElementById("ticker-size").value.trim() || "0.86rem" },
-        };
+        c.hero.frameless = document.getElementById("cfg-hero-frameless").checked;
         c.hwStrip = document.getElementById("cfg-hw-strip").value;
         c.defaultTheme = document.getElementById("cfg-default-theme").value;
         c.hero.bio = document.getElementById("cfg-bio").value;
@@ -593,7 +551,7 @@
         const mode = document.getElementById("cfg-palette-mode").value;
         c.theme = c.theme || {}; c.theme[mode] = c.theme[mode] || {}; c.theme[mode].textColors = c.theme[mode].textColors || {};
         for (const k of TC_KEYS) c.theme[mode].textColors[k] = document.getElementById("tc-" + k).value;
-        log("CFG", "Applied identity, topbar ticker, hero & cursor config");
+        log("CFG", "Applied identity, hero & cursor config");
         notify("Applied identity, hero & cursor settings", "ok");
       } catch (err) { log("ERR", err.message); notify("Invalid JSON: " + err.message, "err"); }
     });
@@ -613,19 +571,12 @@
     document.getElementById("apply-visual").addEventListener("click", () => {
       const c = DB.config;
       c.bgImage = document.getElementById("vis-bg").value.trim();
-      c.bgDim = Math.max(0, Math.min(0.96, Number(document.getElementById("vis-dim").value) || 0.72));
+      c.bgDim = Number(document.getElementById("vis-dim").value) || 0.85;
       c.bgFadeMaxScroll = Number(document.getElementById("vis-fade").value) || 900;
       c.bgPattern = document.getElementById("vis-pattern").value;
       c.showGrid = c.bgPattern === "grid";
-      c.cornerWidget = {
-        enabled: document.getElementById("corner-enabled").checked,
-        mediaType: document.getElementById("corner-media-type").value,
-        mediaUrl: document.getElementById("corner-media-url").value.trim(),
-        preset: document.getElementById("corner-preset").value,
-        title: document.getElementById("corner-title").value.trim() || "BENCH // SWIRL",
-        ascii: document.getElementById("corner-ascii").value,
-      };
-      notify("Applied visuals, pattern & art slot", "ok");
+      c.cornerWidget = { enabled: document.getElementById("corner-enabled").checked, placement: document.getElementById("corner-placement").value, preset: document.getElementById("corner-preset").value, title: document.getElementById("corner-title").value.trim() || "BENCH // SWIRL", ascii: document.getElementById("corner-ascii").value };
+      notify("Applied visuals, pattern & corner placement", "ok");
     });
 
     secCap.addEventListener("change", () => { const sec = currentSectionObj(), v = Math.max(1, Number(secCap.value) || 4); if (sec) sec.cap = v; else DB.tbd.cap = v; });
@@ -633,7 +584,6 @@
     sectionSelect.addEventListener("change", () => { activeIndex = -1; syncSectionCapInputs(); renderItemsList(); });
     document.getElementById("pick-favicon").addEventListener("click", () => openPicker("favicon"));
     document.getElementById("pick-bg-img").addEventListener("click", () => openPicker("bg"));
-    document.getElementById("pick-art-img").addEventListener("click", () => openPicker("art"));
     document.getElementById("pick-cover-img").addEventListener("click", () => openPicker("cover"));
     document.getElementById("pick-mid-img").addEventListener("click", () => openPicker("middle"));
     document.getElementById("pick-bot-img").addEventListener("click", () => openPicker("bottom"));
@@ -670,7 +620,7 @@
         await saveFile("projects.json", DB.projects, snapId);
         await saveFile("tbdname.json", DB.tbd, snapId);
         await saveFile("resume.json", DB.resume, snapId);
-        notify("Saved all 4 JSON files", "ok");
+        notify("Saved all 4 JSON files ✓", "ok");
       } catch (err) { log("SAVE_ERR", err.message); notify("Save failed: " + err.message, "err", 5000); }
       finally { btn.classList.remove("is-busy"); btn.textContent = "Save All JSON"; }
     });
@@ -693,7 +643,7 @@
         let data = {};
         try { data = JSON.parse(rawText); } catch (_) { data = { ok: res.ok, code: res.status, log: rawText }; }
         log("PUSH", data.ok ? "OK" : `exit ${data.code}`, "\n" + (data.log || ""));
-        notify(data.ok ? "Stage 3/3: Committed & pushed to GitHub" : `Push returned code ${data.code} (check Debug Log)`, data.ok ? "ok" : "warn", 6000);
+        notify(data.ok ? "Stage 3/3: Committed & pushed to GitHub ✓" : `Push returned code ${data.code} (check Debug Log)`, data.ok ? "ok" : "warn", 6000);
       } catch (err) {
         log("PUSH_WARN", `Fetch closed after push: ${err.message}`);
         notify("Push request dropped connection — verify GitHub repo (commit often still lands)", "warn", 6500);
