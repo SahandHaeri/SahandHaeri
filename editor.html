@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Log Composer</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .wrap { max-width: 920px; margin: 24px auto; padding: 0 16px; display: grid; gap: 14px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    textarea { width: 100%; min-height: 240px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font: inherit; }
+    input { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <input id="id" placeholder="id (e.g. my-new-log)" />
+        <input id="title" placeholder="Title" />
+      </div>
+      <div class="toolbar">
+        <button class="btn" type="button" data-wrap="**|**">Bold</button>
+        <button class="btn" type="button" data-wrap="*|*">Italic</button>
+        <button class="btn" type="button" data-line="## ">Heading</button>
+        <button class="btn" type="button" data-line="### ">Subheading</button>
+        <button class="btn primary" type="button" id="copy-json">Copy JSON Entry</button>
+        <button class="btn" type="button" id="download-json">Download JSON</button>
+      </div>
+      <textarea id="md" placeholder="## Overview&#10;### Details&#10;Write **bold** and *italic* notes here..."></textarea>
+    </div>
+    <article class="log-page" id="preview"></article>
+  </div>
+  <script>
+    const mdEl = document.getElementById("md");
+    const preview = document.getElementById("preview");
+    const esc = (s) => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+    const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*(?!\*)([^*]+?)\*(?!\*)/g,"$1<em>$2</em>");
+    const render = () => {
+      const t = document.getElementById("title").value || "Untitled Log";
+      const html = mdEl.value.split(/\r?\n/).map((l) => {
+        if (l.startsWith("### ")) return `<h3>${fmt(l.slice(4))}</h3>`;
+        if (l.startsWith("## ")) return `<h2>${fmt(l.slice(3))}</h2>`;
+        return l.trim() ? `<p>${fmt(l)}</p>` : "";
+      }).join("");
+      preview.innerHTML = `<h1>${esc(t)}</h1>${html}`;
+    };
+    document.querySelectorAll("[data-wrap]").forEach((b) => b.addEventListener("click", () => {
+      const [a, z] = b.dataset.wrap.split("|");
+      const s = mdEl.selectionStart, e = mdEl.selectionEnd;
+      mdEl.value = mdEl.value.slice(0, s) + a + mdEl.value.slice(s, e) + z + mdEl.value.slice(e);
+      render();
+    }));
+    document.querySelectorAll("[data-line]").forEach((b) => b.addEventListener("click", () => {
+      const p = b.dataset.line, s = mdEl.selectionStart;
+      const lineStart = mdEl.value.lastIndexOf("\n", s - 1) + 1;
+      mdEl.value = mdEl.value.slice(0, lineStart) + p + mdEl.value.slice(lineStart);
+      render();
+    }));
+    const buildEntry = () => ({
+      id: document.getElementById("id").value.trim() || "new-log",
+      kind: "log",
+      title: document.getElementById("title").value.trim() || "Untitled Log",
+      status: "Draft",
+      summary: "",
+      log: { markdown: mdEl.value }
+    });
+    document.getElementById("copy-json").addEventListener("click", () => navigator.clipboard?.writeText(JSON.stringify(buildEntry(), null, 2)));
+    document.getElementById("download-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(buildEntry(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${buildEntry().id}.json`; a.click();
+    });
+    [mdEl, document.getElementById("title")].forEach((el) => el.addEventListener("input", render));
+    render();
+  </script>
+</body>
+</html>
