@@ -8,11 +8,21 @@
   "entries": [
     {
       "id": "note-1",
+      "slug": "note",
       "kind": "expand",
+      "showCover": true,
       "title": "Quiet Field Note",
       "status": "Draft",
       "summary": "Short observation paired with a photo or quote.",
-      "details": "Swap this tab's content freely without touching academic project cards."
+      "cardStyle": {
+        "color": "#eef2f6",
+        "borderColor": "#2a3340"
+      },
+      "details": "Swap this tab's content freely without touching academic project cards.",
+      "log": {
+        "subtitle": "",
+        "markdown": "\n![cover](./assets/projects/note-1/cover.jpg)\n"
+      }
     },
     {
       "id": "baby-log",
