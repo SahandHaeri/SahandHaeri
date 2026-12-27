@@ -1,6 +1,6 @@
 {
   "owner": "Amir(Sahand)sahand Haeri",
-  "role": "B.Sc. Computer Science · Systems, Local AI & CE",
+  "role": "B.Sc. Computer Science \u00b7 Systems, Local AI & CE",
   "location": "Tehran, Iran",
   "links": {
     "github": "https://github.com/SahandHaeri",
@@ -15,12 +15,12 @@
     "resume": "./assets/resume/cv.pdf"
   },
   "labels": {
-    "exploreAll": "Explore all →",
+    "exploreAll": "Explore all \u2192",
     "openLog": "Open project log",
     "details": "Details",
     "repo": "Repo",
-    "backToSite": "← Back to portfolio",
-    "openRepo": "Open repository →"
+    "backToSite": "\u2190 Back to portfolio",
+    "openRepo": "Open repository \u2192"
   },
   "theme": {
     "dark": {
@@ -94,12 +94,28 @@
       "typewriterMs": 42
     }
   },
-  "hwStrip": "Current Compute: i5-8400 · GTX 1060 6GB · 16GB RAM · Bench: IdeaPad 3 15ITL6",
+  "hwStrip": "Current Compute: i5-8400 \u00b7 GTX 1060 6GB \u00b7 16GB RAM \u00b7 Bench: IdeaPad 3 15ITL6",
   "socials": [
-    { "label": "GitHub", "icon": "GH", "url": "https://github.com/SahandHaeri" },
-    { "label": "Email", "icon": "✉", "url": "mailto:SahandHaeri@gmail.com" },
-    { "label": "LinkedIn", "icon": "IN", "url": "https://www.linkedin.com/in/sahandhaeri/" },
-    { "label": "VSCO", "icon": "VS", "url": "https://vsco.co/lyrallei" }
+    {
+      "label": "GitHub",
+      "icon": "GH",
+      "url": "https://github.com/SahandHaeri"
+    },
+    {
+      "label": "Email",
+      "icon": "\u2709",
+      "url": "mailto:SahandHaeri@gmail.com"
+    },
+    {
+      "label": "LinkedIn",
+      "icon": "IN",
+      "url": "https://www.linkedin.com/in/sahandhaeri/"
+    },
+    {
+      "label": "VSCO",
+      "icon": "VS",
+      "url": "https://vsco.co/lyrallei"
+    }
   ],
   "tbdTab": {
     "id": "tbd",
@@ -108,10 +124,26 @@
     "subtitle": "Things that I like, Which you may like too."
   },
   "tabs": [
-    { "id": "academic", "label": "Academic", "enabled": true },
-    { "id": "projects", "label": "Bench & CE", "enabled": true },
-    { "id": "tbd", "label": "Art & Misc", "enabled": true },
-    { "id": "resume", "label": "Resume", "enabled": true }
+    {
+      "id": "academic",
+      "label": "Academic",
+      "enabled": true
+    },
+    {
+      "id": "projects",
+      "label": "Bench & CE",
+      "enabled": true
+    },
+    {
+      "id": "tbd",
+      "label": "Art & Misc",
+      "enabled": true
+    },
+    {
+      "id": "resume",
+      "label": "Resume",
+      "enabled": true
+    }
   ],
   "gameCredit": {
     "badge": "Computer Graphics",
