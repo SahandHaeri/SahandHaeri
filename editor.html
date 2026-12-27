@@ -23,6 +23,8 @@
 </head>
 <body>
   <div class="studio">
+    <input id="file-picker" type="file" accept="image/*" class="hidden" />
+
     <div class="card topbar">
       <div class="tabs" id="studio-tabs">
         <button class="btn primary" data-tab="boxes">Boxes & Sections</button>
@@ -41,7 +43,7 @@
     <section id="panel-boxes" class="grid2">
       <div class="card">
         <div class="field">
-          <label>Target Section (Live from projects.json + tbdname.json)</label>
+          <label>Target Section</label>
           <select id="section-select"></select>
         </div>
         <div class="toolbar">
@@ -68,7 +70,7 @@
             <input id="item-status" placeholder="Status" /><input id="item-repo" placeholder="https://..." />
           </div>
         </div>
-        <div class="field"><label>Card Accent / Text Color</label>
+        <div class="field"><label>Card Text Color & Border Color</label>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <input id="item-color" type="color" value="#eef2f6" /><input id="item-border" type="color" value="#2a3340" />
           </div>
@@ -78,15 +80,15 @@
           <button class="btn" data-wrap="*|*" type="button">Italic</button>
           <button class="btn" data-line="## " type="button">Heading</button>
           <button class="btn" data-line="### " type="button">Subheading</button>
-          <button class="btn" id="add-cover-img" type="button">+ Cover Picture</button>
-          <button class="btn" id="add-mid-img" type="button">+ Middle Picture</button>
-          <button class="btn" id="add-bot-img" type="button">+ Bottom Picture</button>
+          <button class="btn" id="pick-cover-img" type="button">Choose Cover Picture</button>
+          <button class="btn" id="pick-mid-img" type="button">Choose Middle Picture</button>
+          <button class="btn" id="pick-bot-img" type="button">Choose Bottom Picture</button>
         </div>
-        <div class="field"><label>Summary / Details (for Static & Detail boxes)</label>
+        <div class="field"><label>Summary & Details</label>
           <textarea id="item-summary" style="min-height:80px;"></textarea>
           <input id="item-details" placeholder="Expandable details text" style="margin-top:6px;" />
         </div>
-        <div class="field"><label>Blog / Log Body (Markdown: ##, ###, **bold**, *italic*, ![alt](src))</label>
+        <div class="field"><label>Blog / Log Body (##, ###, **bold**, *italic*, ![alt](src))</label>
           <textarea id="item-md"></textarea>
         </div>
         <div class="toolbar">
@@ -108,17 +110,18 @@
       <div class="field"><label>Art & Misc / TBD Label & Subtitle</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="cfg-tbd-label" /><input id="cfg-tbd-sub" /></div>
       </div>
-      <div class="field"><label>sectionLinks JSON (academic, projects, tbd, resume)</label>
-        <textarea id="cfg-links"></textarea>
-      </div>
-      <div class="field"><label>theme JSON (dark, light, crt + textColors)</label>
-        <textarea id="cfg-theme" style="min-height:220px;"></textarea>
-      </div>
+      <div class="field"><label>sectionLinks JSON</label><textarea id="cfg-links"></textarea></div>
+      <div class="field"><label>theme JSON</label><textarea id="cfg-theme" style="min-height:220px;"></textarea></div>
       <button class="btn primary" id="apply-config" type="button">Apply Config</button>
     </section>
 
     <section id="panel-visual" class="card hidden">
-      <div class="field"><label>Wallpaper Path (e.g. ./assets/bg/current.jpg)</label><input id="vis-bg" /></div>
+      <div class="field"><label>Wallpaper Path</label>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+          <input id="vis-bg" />
+          <button class="btn" id="pick-bg-img" type="button">Choose Wallpaper</button>
+        </div>
+      </div>
       <div class="field"><label>Background Dim (0.1 - 1.0)</label><input id="vis-dim" type="number" step="0.05" min="0.1" max="1" /></div>
       <div class="field"><label>bgFadeMaxScroll</label><input id="vis-fade" type="number" step="50" /></div>
       <div class="field"><label>Show Grid</label><select id="vis-grid"><option value="true">true</option><option value="false">false</option></select></div>
@@ -144,6 +147,7 @@
     const DEBUG = [];
     let serverMode = false;
     let activeIndex = -1;
+    let pendingSlot = null;
 
     const log = (tag, msg, extra = "") => {
       const line = `[${new Date().toISOString().slice(11,19)}] [${tag}] ${msg}${extra ? " " + extra : ""}`;
@@ -153,15 +157,13 @@
     };
 
     const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
-    const fmt = (s) => esc(s)
-      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/(^|[^*])\*(?!\*)([^*]+?)\*(?!\*)/g, "$1<em>$2</em>");
+    const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*(?!\*)([^*]+?)\*(?!\*)/g, "$1<em>$2</em>");
 
     function renderMdPreview(md = "") {
       return String(md).split(/\r?\n/).map((line) => {
         const t = line.trim();
-        const imgMatch = t.match(/^!\[(.*?)\]\((.*?)\)$/);
-        if (imgMatch) return `<figure class="log-figure"><img class="log-hero-img" src="${esc(imgMatch[2])}" alt="${esc(imgMatch[1])}" />${imgMatch[1] ? `<figcaption class="meta">${esc(imgMatch[1])}</figcaption>` : ""}</figure>`;
+        const m = t.match(/^!\[(.*?)\]\((.*?)\)$/);
+        if (m) return `<figure class="log-figure"><img class="log-hero-img" src="${esc(m[2])}" alt="${esc(m[1])}" />${m[1] ? `<figcaption class="meta">${esc(m[1])}</figcaption>` : ""}</figure>`;
         if (t.startsWith("### ")) return `<h3>${fmt(t.slice(4))}</h3>`;
         if (t.startsWith("## ")) return `<h2>${fmt(t.slice(3))}</h2>`;
         return t ? `<p>${fmt(t)}</p>` : "";
@@ -171,8 +173,7 @@
     function currentList() {
       const v = document.getElementById("section-select").value;
       if (v === "__tbd__") return DB.tbd.entries;
-      const sec = DB.projects.sections.find((s) => s.id === v);
-      return sec ? sec.items : [];
+      return DB.projects.sections.find((s) => s.id === v)?.items || [];
     }
 
     function rebuildSections() {
@@ -197,13 +198,9 @@
           </div>
         </div>
       `).join("") || `<p class="meta">No boxes in this section yet.</p>`;
-
       wrap.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => loadItem(Number(b.dataset.edit))));
       wrap.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
-        list.splice(Number(b.dataset.del), 1);
-        activeIndex = -1;
-        log("BOX", `Deleted item at index ${b.dataset.del}`);
-        renderItemsList();
+        list.splice(Number(b.dataset.del), 1); activeIndex = -1; renderItemsList();
       }));
     }
 
@@ -219,17 +216,17 @@
       document.getElementById("item-border").value = it.cardStyle?.borderColor || "#2a3340";
       document.getElementById("item-summary").value = it.summary || "";
       document.getElementById("item-details").value = it.details || "";
-      const md = it.log?.markdown ?? (it.log?.sections || []).map((s) => `${s.heading ? "## " + s.heading + "\n" : ""}${s.body || ""}${s.image ? "\n![" + (s.heading||"") + "](" + s.image + ")" : ""}`).join("\n\n");
-      document.getElementById("item-md").value = md;
+      document.getElementById("item-md").value = it.log?.markdown || "";
       renderPreview();
     }
 
     function draftItem() {
       const md = document.getElementById("item-md").value;
       const kind = document.getElementById("item-kind").value;
+      const id = document.getElementById("item-id").value.trim() || "box-" + Date.now();
       const item = {
-        id: document.getElementById("item-id").value.trim() || "box-" + Date.now(),
-        slug: (document.getElementById("item-id").value.trim() || "box").split("-")[0],
+        id,
+        slug: id.split("-")[0],
         kind,
         showCover: true,
         title: document.getElementById("item-title").value.trim() || "Untitled Box",
@@ -241,8 +238,8 @@
         }
       };
       const repo = document.getElementById("item-repo").value.trim();
-      if (repo) item.repoUrl = repo;
       const details = document.getElementById("item-details").value.trim();
+      if (repo) item.repoUrl = repo;
       if (details) item.details = details;
       if (kind === "log" || md.trim()) item.log = { subtitle: "", markdown: md };
       return item;
@@ -250,8 +247,7 @@
 
     function renderPreview() {
       const it = draftItem();
-      const coverMatch = (it.log?.markdown || "").match(/!\[.*?\]\((.*?)\)/);
-      const cover = coverMatch ? coverMatch[1] : "";
+      const cover = it.featuredImage || (it.log?.markdown || "").match(/!\[.*?\]\((.*?)\)/)?.[1] || "";
       document.getElementById("live-preview").innerHTML = `
         <article class="card" style="border-color:${esc(it.cardStyle.borderColor)};color:${esc(it.cardStyle.color)};">
           ${cover ? `<img class="card-cover" src="${esc(cover)}" alt="" />` : ""}
@@ -270,19 +266,66 @@
       renderPreview();
     }
 
+    function openPicker(slot) {
+      pendingSlot = slot;
+      const picker = document.getElementById("file-picker");
+      picker.value = "";
+      picker.click();
+    }
+
+    document.getElementById("file-picker").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !pendingSlot) return;
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = String(reader.result || "");
+        let finalPath = dataUrl;
+
+        if (serverMode) {
+          const slug = document.getElementById("item-id").value.trim() || "misc";
+          const res = await fetch("/api/upload", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              target: pendingSlot === "bg" ? "bg" : "project",
+              slug,
+              filename: pendingSlot === "cover" ? "cover" + (file.name.match(/\.[^.]+$/)?.[0] || ".png") : file.name,
+              dataBase64: dataUrl
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) return log("ERR", "Upload failed", data.error);
+          finalPath = data.path;
+          log("IMG", `Saved ${file.name} -> ${finalPath}`);
+        } else {
+          log("IMG", `Previewing local file ${file.name} (run studio-server.py to save to disk)`);
+        }
+
+        if (pendingSlot === "bg") {
+          document.getElementById("vis-bg").value = finalPath;
+        } else {
+          const mdEl = document.getElementById("item-md");
+          const tag = `\n![${pendingSlot}](${finalPath})\n`;
+          if (pendingSlot === "cover") mdEl.value = tag + mdEl.value;
+          else if (pendingSlot === "bottom") mdEl.value = mdEl.value + tag;
+          else insertAtCursor(mdEl, tag);
+        }
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+    });
+
     async function saveFile(key, obj) {
-      if (serverMode) {
-        const res = await fetch("/api/save", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ file: key, content: obj })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
-        log("SAVE", `Wrote ${data.saved}`);
-      } else {
-        log("EXPORT", `Static mode: copy/download ${key} (no disk write on GitHub Pages)`);
-      }
+      if (!serverMode) return log("EXPORT", `Static mode: copy/download ${key}`);
+      const res = await fetch("/api/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ file: key, content: obj })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      log("SAVE", `Wrote ${data.saved}`);
     }
 
     async function init() {
@@ -301,8 +344,6 @@
       } catch (_) { serverMode = false; }
 
       document.getElementById("mode-badge").textContent = serverMode ? "Local Disk Mode" : "Export Mode (GitHub Pages)";
-      log("INIT", `Loaded live layout (${DB.projects.sections.length} project sections, ${DB.tbd.entries.length} tbd items)`);
-
       rebuildSections();
       syncForms();
       renderPreview();
@@ -350,18 +391,10 @@
       renderPreview();
     }));
 
-    const addImg = (pos) => {
-      const src = prompt("Image path (e.g. ./assets/projects/slug/1.png):");
-      if (!src) return;
-      const el = document.getElementById("item-md");
-      const tag = `\n![${pos}](${src})\n`;
-      if (pos === "cover") el.value = tag + el.value;
-      else if (pos === "bottom") el.value = el.value + tag;
-      else insertAtCursor(el, tag);
-    };
-    document.getElementById("add-cover-img").addEventListener("click", () => addImg("cover"));
-    document.getElementById("add-mid-img").addEventListener("click", () => addImg("middle"));
-    document.getElementById("add-bot-img").addEventListener("click", () => addImg("bottom"));
+    document.getElementById("pick-cover-img").addEventListener("click", () => openPicker("cover"));
+    document.getElementById("pick-mid-img").addEventListener("click", () => openPicker("middle"));
+    document.getElementById("pick-bot-img").addEventListener("click", () => openPicker("bottom"));
+    document.getElementById("pick-bg-img").addEventListener("click", () => openPicker("bg"));
 
     document.getElementById("apply-item").addEventListener("click", () => {
       const list = currentList();
@@ -378,7 +411,6 @@
       if (!title) return;
       const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "sec-" + Date.now();
       DB.projects.sections.push({ id, title, items: [] });
-      log("SEC", `Added section ${id}`);
       rebuildSections();
     });
 
@@ -386,7 +418,6 @@
       const id = document.getElementById("section-select").value;
       if (id === "__tbd__") return;
       DB.projects.sections = DB.projects.sections.filter((s) => s.id !== id);
-      log("SEC", `Removed section ${id}`);
       rebuildSections();
     });
 

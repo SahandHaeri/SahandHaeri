@@ -18,11 +18,17 @@ const esc = (v = "") =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-// Supports **bold** and *italic*
 const inlineFormat = (txt = "") =>
   esc(txt)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[^*])\*(?!\*)([^*]+?)\*(?!\*)/g, "$1<em>$2</em>");
+
+const normalizeAssetPath = (src) => {
+  if (!src) return null;
+  const trimmed = String(src).trim();
+  if (/^[a-zA-Z]:\\/.test(trimmed) || trimmed.startsWith("file://")) return null;
+  return trimmed.replaceAll("\\", "/");
+};
 
 const renderMarkdownLog = (md = "") => {
   const lines = String(md).split(/\r?\n/);
@@ -39,7 +45,13 @@ const renderMarkdownLog = (md = "") => {
     if (imgMatch) {
       if (inList) { out.push("</ol>"); inList = false; }
       const src = normalizeAssetPath(imgMatch[2]);
-      if (src) out.push(`<figure class="log-figure"><img class="log-hero-img" src="${esc(src)}" alt="${esc(imgMatch[1] || "")}" />${imgMatch[1] ? `<figcaption class="meta">${esc(imgMatch[1])}</figcaption>` : ""}</figure>`);
+      if (src) {
+        out.push(
+          `<figure class="log-figure"><img class="log-hero-img" src="${esc(src)}" alt="${esc(imgMatch[1] || "")}" />${
+            imgMatch[1] ? `<figcaption class="meta">${esc(imgMatch[1])}</figcaption>` : ""
+          }</figure>`
+        );
+      }
       continue;
     }
     if (line.startsWith("### ")) {
@@ -68,22 +80,13 @@ const ICONS = {
   vsco: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><circle cx="8" cy="8" r="2.1"/></svg>`,
 };
 
-function normalizeAssetPath(src) {
-  if (!src) return null;
-  const trimmed = String(src).trim();
-  if (/^[a-zA-Z]:\\/.test(trimmed) || trimmed.startsWith("file://")) return null;
-  return trimmed.replaceAll("\\", "/");
-}
-
 async function loadJson(path, fallback = null) {
-  try {
-    const res = await fetch(path, { cache: "no-store" });
-    if (!res.ok) return fallback !== null ? fallback : Promise.reject(new Error(`Failed ${path} (${res.status})`));
-    return await res.json();
-  } catch (err) {
+  const res = await fetch(path, { cache: "no-store" });
+  if (!res.ok) {
     if (fallback !== null) return fallback;
-    throw err;
+    throw new Error(`Failed ${path} (${res.status})`);
   }
+  return res.json();
 }
 
 function probeImage(src) {
@@ -100,7 +103,7 @@ function probeImage(src) {
 async function resolveCover(item) {
   if (item.showCover === false) return null;
   const slugs = [...new Set([item.slug, item.id, item.id?.split("-")[0]].filter(Boolean))];
-  const files = ["cover.jpg", "cover.png", "cover.webp", "1.png", "1.jpg", "1.webp", "01.png", "01.jpg", "01.webp"];
+  const files = ["cover.jpg", "cover.png", "cover.webp", "1.png", "1.jpg", "1.webp"];
   for (const slug of slugs) {
     for (const file of files) {
       const hit = await probeImage(`./assets/projects/${slug}/${file}`);
@@ -174,12 +177,7 @@ function renderHeader() {
   applyHeroStyle(c.hero?.style);
   startTypewriter(c.hero?.greetings, c.hero?.style?.typewriterMs || 45);
 
-  const defaults = [
-    { key: "github", label: "GitHub", url: c.links?.github || "" },
-    { key: "linkedin", label: "LinkedIn", url: c.links?.linkedin || "" },
-    { key: "vsco", label: "VSCO", url: c.links?.vsco || "" },
-  ];
-  const socials = (Array.isArray(c.socials) && c.socials.length ? c.socials : defaults).filter((s) => s?.url);
+  const socials = (Array.isArray(c.socials) ? c.socials : []).filter((s) => s?.url);
   const socialsEl = document.getElementById("socials");
   if (socialsEl) {
     socialsEl.innerHTML = socials.map((s) => {
@@ -193,7 +191,6 @@ function renderHeader() {
   const seen = new Set();
   const uniqueAnchors = [...anchors, { id: "experience", label: "Work Experience" }, { id: "resume", label: "Resume" }, { id: "tbd", label: tbdLabel }]
     .filter((a) => a?.id && !seen.has(a.id) && seen.add(a.id));
-
   const jumpEl = document.getElementById("jump-links");
   if (jumpEl) jumpEl.innerHTML = uniqueAnchors.map((a) => `<a href="#${esc(a.id)}">${esc(a.label)}</a>`).join("");
 
@@ -226,33 +223,9 @@ async function openLogPage(itemId, updateHash = true) {
   const cover = await resolveCover(item);
   const log = item.log || {};
   const labels = cfgLabels();
-  let contentHtml = "";
-
-  if (typeof log.markdown === "string" && log.markdown.trim()) {
-    contentHtml = renderMarkdownLog(log.markdown);
-  } else if (Array.isArray(log.blocks) && log.blocks.length) {
-    contentHtml = (await Promise.all(log.blocks.map(async (b) => {
-      if (b.type === "heading") return b.text ? `<h2>${inlineFormat(b.text)}</h2>` : "";
-      if (b.type === "subheading") return b.text ? `<h3>${inlineFormat(b.text)}</h3>` : "";
-      if (b.type === "text") return b.text ? `<p>${inlineFormat(b.text)}</p>` : "";
-      if (b.type === "image") {
-        const img = await probeImage(b.src);
-        return img ? `<figure class="log-figure"><img class="log-hero-img" src="${esc(img)}" alt="${esc(b.caption || item.title)}" />${b.caption ? `<figcaption class="meta">${esc(b.caption)}</figcaption>` : ""}</figure>` : "";
-      }
-      if (b.type === "steps" && Array.isArray(b.items)) return `<ol class="log-steps">${b.items.map((st) => `<li>${inlineFormat(st)}</li>`).join("")}</ol>`;
-      if (b.type === "gallery" && Array.isArray(b.images)) {
-        const imgs = (await Promise.all(b.images.map(probeImage))).filter(Boolean);
-        return imgs.length ? `<div class="log-gallery">${imgs.map((img) => `<img class="log-hero-img" src="${esc(img)}" alt="${esc(item.title)}" />`).join("")}</div>` : "";
-      }
-      return "";
-    }))).join("");
-  } else {
-    contentHtml = (await Promise.all((log.sections || []).map(async (s) => {
-      const img = s.image ? await probeImage(s.image) : null;
-      const steps = Array.isArray(s.steps) && s.steps.length ? `<ol class="log-steps">${s.steps.map((st) => `<li>${inlineFormat(st)}</li>`).join("")}</ol>` : "";
-      return `${s.heading ? `<h2>${inlineFormat(s.heading)}</h2>` : ""}${s.subheading ? `<h3>${inlineFormat(s.subheading)}</h3>` : ""}${s.body ? `<p>${inlineFormat(s.body)}</p>` : ""}${img ? `<img class="log-hero-img" src="${esc(img)}" alt="${esc(s.heading || item.title)}" />` : ""}${s.bodyAfter ? `<p>${inlineFormat(s.bodyAfter)}</p>` : ""}${steps}`;
-    }))).join("");
-  }
+  const contentHtml = typeof log.markdown === "string" && log.markdown.trim()
+    ? renderMarkdownLog(log.markdown)
+    : `<p>${inlineFormat(item.summary || "")}</p>`;
 
   const page = document.getElementById("log-view");
   const chrome = document.getElementById("site-chrome");
@@ -266,7 +239,7 @@ async function openLogPage(itemId, updateHash = true) {
     <h1>${esc(item.title)}</h1>
     ${log.subtitle ? `<p class="bio">${inlineFormat(log.subtitle)}</p>` : ""}
     ${cover ? `<img class="log-hero-img" src="${esc(cover)}" alt="${esc(item.title)}" />` : ""}
-    ${contentHtml || `<p>${inlineFormat(item.summary || "")}</p>`}
+    ${contentHtml}
     ${item.repoUrl ? `<p style="margin-top:20px;"><a class="btn primary" href="${esc(item.repoUrl)}" target="_blank" rel="noreferrer">${esc(labels.openRepo || "Open repository →")}</a></p>` : ""}
   `;
   document.getElementById("back-to-site")?.addEventListener("click", closeLogPage);
@@ -290,7 +263,6 @@ async function renderCards(items) {
     const style = item.cardStyle || {};
     const hasPeek = Boolean(item.details || item.log?.subtitle);
     const canPeek = kind === "expand" && hasPeek;
-    const summaryHtml = style.boldSummary ? `<strong>${esc(item.summary || "")}</strong>` : inlineFormat(item.summary || "");
     const btns = [
       canPeek && `<button class="btn" data-expand="${esc(item.id)}" type="button">${esc(labels.details || "Details")}</button>`,
       kind === "log" && `<button class="btn primary" data-log="${esc(item.id)}" type="button">${esc(labels.openLog || "Open project log")}</button>`,
@@ -298,25 +270,38 @@ async function renderCards(items) {
     ].filter(Boolean).join("");
     const customStyle = [
       style.borderColor && `--card-border:${esc(style.borderColor)};`,
-      style.font && `font-family:${esc(style.font)};`,
       style.color && `color:${esc(style.color)};`,
     ].filter(Boolean).join("");
 
-    return `<article class="card" data-can-peek="${canPeek ? "1" : "0"}" style="${customStyle}">${cover ? `<img class="card-cover" src="${esc(cover)}" alt="${esc(item.title)}" />` : ""}<div class="card-head"><h3>${esc(item.title)}</h3><span class="badge">${esc(item.status || "")}</span></div>${item.summary ? `<p>${summaryHtml}</p>` : ""}${canPeek ? `<div class="card-peek">${inlineFormat(item.details)}</div>` : ""}${btns ? `<div class="card-actions">${btns}</div>` : ""}</article>`;
+    return `<article class="card" data-can-peek="${canPeek ? "1" : "0"}" style="${customStyle}">${
+      cover ? `<img class="card-cover" src="${esc(cover)}" alt="${esc(item.title)}" />` : ""
+    }<div class="card-head"><h3>${esc(item.title)}</h3><span class="badge">${esc(item.status || "")}</span></div>${
+      item.summary ? `<p>${inlineFormat(item.summary)}</p>` : ""
+    }${canPeek ? `<div class="card-peek">${inlineFormat(item.details)}</div>` : ""}${
+      btns ? `<div class="card-actions">${btns}</div>` : ""
+    }</article>`;
   }));
   return `<div class="cards-grid">${cards.join("")}</div>`;
 }
 
 function renderExperienceSection() {
-  const rows = (state.resume?.experience || []).map((e) => `<div class="exp-row"><span class="exp-period">${esc(e.period || "TBD")}</span><div><h3 class="exp-role">${esc(e.role || "")}</h3><div class="exp-org">${esc(e.org || "")}</div><p class="meta">${esc(e.notes || "")}</p></div><span class="badge">${esc(e.tag || "Entry")}</span></div>`).join("");
+  const rows = (state.resume?.experience || []).map((e) =>
+    `<div class="exp-row"><span class="exp-period">${esc(e.period || "TBD")}</span><div><h3 class="exp-role">${esc(e.role || "")}</h3><div class="exp-org">${esc(e.org || "")}</div><p class="meta">${esc(e.notes || "")}</p></div><span class="badge">${esc(e.tag || "Entry")}</span></div>`
+  ).join("");
   return `<div class="sec-head" id="experience"><h2>Work Experience</h2><span class="meta">data/resume.json</span></div><div class="exp-list">${rows}</div>`;
 }
 
 function renderResumeSection() {
   const r = state.resume || {};
   const resumeHref = state.config?.sectionLinks?.resume || r.pdfUrl || "";
-  const edu = (r.education || []).map((e) => `<p><strong>${esc(e.school)}</strong> — ${esc(e.degree)} <span class="meta">(${esc(e.period)})</span><br />${esc(e.notes || "")}</p>`).join("");
-  return `<div class="sec-head" id="resume"><h2>Resume & Details</h2>${resumeHref ? `<a class="sec-action" href="${esc(resumeHref)}" download>Download PDF →</a>` : ""}</div><div class="cards-grid"><article class="card"><h3>Summary</h3><p>${esc(r.summary || "")}</p></article><article class="card"><h3>Education</h3>${edu || `<p class="meta">Add entries in data/resume.json.</p>`}</article></div>`;
+  const edu = (r.education || []).map((e) =>
+    `<p><strong>${esc(e.school)}</strong> — ${esc(e.degree)} <span class="meta">(${esc(e.period)})</span><br />${esc(e.notes || "")}</p>`
+  ).join("");
+  return `<div class="sec-head" id="resume"><h2>Resume & Details</h2>${
+    resumeHref ? `<a class="sec-action" href="${esc(resumeHref)}" download>Download PDF →</a>` : ""
+  }</div><div class="cards-grid"><article class="card"><h3>Summary</h3><p>${esc(r.summary || "")}</p></article><article class="card"><h3>Education</h3>${
+    edu || `<p class="meta">Add entries in data/resume.json.</p>`
+  }</article></div>`;
 }
 
 async function renderSinglePage() {
@@ -327,13 +312,19 @@ async function renderSinglePage() {
 
   const projectBlocks = (await Promise.all((state.projects?.sections || []).map(async (sec) => {
     const href = links[sec.id] || "";
-    return `<div class="sec-head" id="${esc(sec.id)}"><h2>${esc(sec.title)}</h2>${href ? `<a class="sec-action" href="${esc(href)}" target="_blank" rel="noreferrer">${esc(exploreLabel)}</a>` : ""}</div>${await renderCards(sec.items)}`;
+    return `<div class="sec-head" id="${esc(sec.id)}"><h2>${esc(sec.title)}</h2>${
+      href ? `<a class="sec-action" href="${esc(href)}" target="_blank" rel="noreferrer">${esc(exploreLabel)}</a>` : ""
+    }</div>${await renderCards(sec.items)}`;
   }))).join("");
 
   const tbd = state.tbd || {};
   const tbdLabel = state.config?.tbdTab?.label || "Art & Misc";
-  const quotes = (tbd.quotes || []).map((q) => `<blockquote class="quote-box">“${esc(q.text)}” <span class="meta">— ${esc(q.context || "")}</span></blockquote>`).join("");
-  const tbdBlock = `<div class="sec-head" id="tbd"><h2>${esc(tbdLabel)}</h2>${links.tbd ? `<a class="sec-action" href="${esc(links.tbd)}" target="_blank" rel="noreferrer">${esc(exploreLabel)}</a>` : `<span class="meta">${esc(state.config?.tbdTab?.subtitle || "")}</span>`}</div>${quotes}${await renderCards(tbd.entries || [])}`;
+  const quotes = (tbd.quotes || []).map((q) =>
+    `<blockquote class="quote-box">“${esc(q.text)}” <span class="meta">— ${esc(q.context || "")}</span></blockquote>`
+  ).join("");
+  const tbdBlock = `<div class="sec-head" id="tbd"><h2>${esc(tbdLabel)}</h2>${
+    links.tbd ? `<a class="sec-action" href="${esc(links.tbd)}" target="_blank" rel="noreferrer">${esc(exploreLabel)}</a>` : ""
+  }</div>${quotes}${await renderCards(tbd.entries || [])}`;
 
   view.innerHTML = `${projectBlocks}${renderExperienceSection()}${renderResumeSection()}${tbdBlock}`;
   view.querySelectorAll("[data-expand]").forEach((b) => b.addEventListener("click", () => b.closest(".card")?.classList.toggle("peek-open")));
@@ -411,14 +402,13 @@ function setLightMode(on, showEgg = false) {
 }
 
 function updateMatDimming() {
+  const ratio = Math.max(0, 1 - window.scrollY / (Number(state.config?.bgFadeMaxScroll) || 900));
   if (state.config?.bgDim != null) {
     document.documentElement.style.setProperty("--bg-dim", String(state.config.bgDim));
   } else {
-    const ratio = Math.max(0, 1 - window.scrollY / (Number(state.config?.bgFadeMaxScroll) || 900));
     const bgFloor = state.gameActive ? 0.25 : 0.45;
     document.documentElement.style.setProperty("--bg-dim", (bgFloor + (1 - bgFloor) * ratio).toFixed(3));
   }
-  const ratio = Math.max(0, 1 - window.scrollY / (Number(state.config?.bgFadeMaxScroll) || 900));
   const mat = document.querySelector(".mat-header-grid");
   if (!mat || state.config?.showGrid === false) return;
   const floor = state.gameActive ? 0.1 : 0.28;
@@ -426,21 +416,11 @@ function updateMatDimming() {
   mat.style.opacity = String(floor + (ceil - floor) * ratio);
 }
 
-let lastWheelPeek = 0;
 window.addEventListener("scroll", updateMatDimming, { passive: true });
 window.addEventListener("hashchange", () => {
   if (location.hash.startsWith("#log=")) openLogPage(decodeURIComponent(location.hash.slice(5)), false);
   else if (state.activeLogId) closeLogPage();
 });
-
-document.getElementById("view")?.addEventListener("wheel", (e) => {
-  const now = Date.now();
-  if (now - lastWheelPeek < 160) return;
-  const card = e.target.closest(".card[data-can-peek='1']");
-  if (!card) return;
-  if (e.deltaY > 14) { card.classList.add("peek-open"); lastWheelPeek = now; }
-  if (e.deltaY < -20) { card.classList.remove("peek-open"); lastWheelPeek = now; }
-}, { passive: true });
 
 async function applyDropInBackground() {
   const cfgBg = normalizeAssetPath(state.config?.bgImage);
@@ -491,4 +471,3 @@ init().catch((err) => {
   const view = document.getElementById("view");
   if (view) view.innerHTML = `<article class="card"><h3>Load Error</h3><p class="meta">${esc(err.message)}</p></article>`;
 });
-```[cite: 11]
