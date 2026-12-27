@@ -169,18 +169,55 @@ function applyHeroStyle(s = {}) {
   root.setProperty("--hero-style", s.italic ? "italic" : "normal");
 }
 
-function startTypewriter(phrases = [], ms = 45) {
+function startTypewriter(phrases = [], styleCfg = {}) {
   const el = document.getElementById("typewriter");
   if (!el || !Array.isArray(phrases) || !phrases.length) return;
-  clearInterval(state.typewriterTimer);
-  let pi = 0, ci = 0, deleting = false;
-  state.typewriterTimer = setInterval(() => {
+  clearTimeout(state.typewriterTimer);
+
+  const typeMs = Math.max(16, Number(styleCfg.typeMs ?? styleCfg.typewriterMs) || 45);
+  const deleteMs = Math.max(12, Number(styleCfg.deleteMs) || Math.round(typeMs * 0.65));
+  const holdMs = Math.max(100, Number(styleCfg.holdMs) || 900);
+  const nextDelayMs = Math.max(50, Number(styleCfg.nextDelayMs) || 260);
+
+  // Reserve a stable height on mobile/desktop so boxes below never bounce
+  const probe = document.createElement("div");
+  probe.style.cssText = `position:fixed;left:-9999px;top:-9999px;visibility:hidden;width:${el.clientWidth || 320}px;font:${getComputedStyle(el).font};line-height:${getComputedStyle(el).lineHeight};`;
+  probe.textContent = phrases.reduce((a, b) => (b.length > a.length ? b : a), "");
+  document.body.appendChild(probe);
+  const reservedH = Math.max(28, Math.ceil(probe.getBoundingClientRect().height));
+  probe.remove();
+  el.style.minHeight = `${reservedH}px`;
+  el.style.overflow = "hidden";
+
+  let pi = 0;
+  let ci = 0;
+  let deleting = false;
+
+  const step = () => {
     const phrase = phrases[pi] || "";
-    ci += deleting ? -1 : 1;
-    el.textContent = phrase.slice(0, Math.max(0, ci));
-    if (!deleting && ci >= phrase.length + 18) deleting = true;
-    if (deleting && ci <= 0) { deleting = false; pi = (pi + 1) % phrases.length; }
-  }, Math.max(18, Number(ms) || 45));
+    if (!deleting) {
+      ci += 1;
+      el.textContent = phrase.slice(0, ci);
+      if (ci >= phrase.length) {
+        deleting = true;
+        state.typewriterTimer = setTimeout(step, holdMs);
+        return;
+      }
+      state.typewriterTimer = setTimeout(step, typeMs);
+    } else {
+      ci -= 1;
+      el.textContent = phrase.slice(0, Math.max(0, ci));
+      if (ci <= 0) {
+        deleting = false;
+        pi = (pi + 1) % phrases.length;
+        state.typewriterTimer = setTimeout(step, nextDelayMs);
+        return;
+      }
+      state.typewriterTimer = setTimeout(step, deleteMs);
+    }
+  };
+
+  state.typewriterTimer = setTimeout(step, typeMs);
 }
 
 function allItems() {
@@ -199,7 +236,7 @@ function renderHeader() {
 
   applyThemeConfig();
   applyHeroStyle(c.hero?.style);
-  startTypewriter(c.hero?.greetings, c.hero?.style?.typewriterMs || 45);
+  startTypewriter(c.hero?.greetings, c.hero?.style || {});
 
   const socials = (Array.isArray(c.socials) ? c.socials : []).filter((s) => s?.url);
   const socialsEl = document.getElementById("socials");
@@ -231,12 +268,24 @@ function renderHeader() {
 
   const footerEl = document.getElementById("footer");
   if (footerEl) {
-    footerEl.innerHTML = [
-      c.links?.github && `<a href="${esc(c.links.github)}" target="_blank" rel="noreferrer">GitHub</a>`,
-      c.links?.linkedin && `<a href="${esc(c.links.linkedin)}" target="_blank" rel="noreferrer">LinkedIn</a>`,
-      c.links?.vsco && `<a href="${esc(c.links.vsco)}" target="_blank" rel="noreferrer">VSCO</a>`,
-      c.links?.email && `<a href="mailto:${esc(c.links.email)}">${esc(c.links.email)}</a>`,
-    ].filter(Boolean).join(" · ");
+    const f = c.footer || {};
+    const mark = f.mark || "© 2026";
+    const title = f.title || c.owner || "Portfolio";
+    const tagline = f.tagline || c.role || "";
+    const note = f.note || "";
+    const links = Array.isArray(f.links) ? f.links.filter((l) => l?.label && l?.url) : [];
+    const linksHtml = links.length
+      ? `<div class="footer-links">${links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)}</a>`).join(" · ")}</div>`
+      : "";
+    footerEl.innerHTML = `
+      <div class="footer-hero">
+        <span class="badge">${esc(mark)}</span>
+        <strong class="footer-title">${esc(title)}</strong>
+        ${tagline ? `<p class="footer-tagline">${esc(tagline)}</p>` : ""}
+        ${note ? `<p class="meta footer-note">${esc(note)}</p>` : ""}
+        ${linksHtml}
+      </div>
+    `;
   }
 }
 
@@ -358,25 +407,79 @@ async function renderSinglePage() {
   view.querySelectorAll("[data-log]").forEach((b) => b.addEventListener("click", () => openLogPage(b.dataset.log)));
 }
 
+function ensureTouchControls(stage, canvas) {
+  if (!stage || stage.querySelector(".game-touch-bar")) return;
+  const bar = document.createElement("div");
+  bar.className = "game-touch-bar";
+  bar.style.cssText = "display:flex;gap:10px;margin-top:10px;justify-content:center;";
+  bar.innerHTML = `
+    <button class="btn" id="game-left-btn" type="button" style="flex:1;max-width:160px;padding:12px;">◀ Left</button>
+    <button class="btn" id="game-right-btn" type="button" style="flex:1;max-width:160px;padding:12px;">Right ▶</button>
+  `;
+  canvas.insertAdjacentElement("afterend", bar);
+}
+
 function startMiniGame() {
   const canvas = document.getElementById("game-canvas");
   const scoreEl = document.getElementById("game-score");
+  const stage = document.getElementById("game-stage");
   if (!canvas || !scoreEl) return;
+  ensureTouchControls(stage, canvas);
+  canvas.style.touchAction = "none";
+
   const ctx = canvas.getContext("2d");
   const keys = new Set();
+  let touchDir = 0;
+
   const down = (e) => keys.add(e.key.toLowerCase());
   const up = (e) => keys.delete(e.key.toLowerCase());
   window.addEventListener("keydown", down);
   window.addEventListener("keyup", up);
 
+  const leftBtn = document.getElementById("game-left-btn");
+  const rightBtn = document.getElementById("game-right-btn");
+  const setLeftOn = () => { touchDir = -1; };
+  const setRightOn = () => { touchDir = 1; };
+  const clearDir = () => { touchDir = 0; };
+  leftBtn?.addEventListener("pointerdown", setLeftOn);
+  rightBtn?.addEventListener("pointerdown", setRightOn);
+  window.addEventListener("pointerup", clearDir);
+  window.addEventListener("pointercancel", clearDir);
+
+  let touchTargetX = null;
+  const onTouchMove = (e) => {
+    const t = e.touches?.[0];
+    if (!t) return;
+    const rect = canvas.getBoundingClientRect();
+    touchTargetX = ((t.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
+  };
+  const onTouchEnd = () => { touchTargetX = null; };
+  canvas.addEventListener("touchstart", onTouchMove, { passive: true });
+  canvas.addEventListener("touchmove", onTouchMove, { passive: true });
+  canvas.addEventListener("touchend", onTouchEnd, { passive: true });
+
   let px = canvas.width / 2, score = 0, frame = 0;
   const drops = [];
+  const cleanup = () => {
+    window.removeEventListener("keydown", down);
+    window.removeEventListener("keyup", up);
+    leftBtn?.removeEventListener("pointerdown", setLeftOn);
+    rightBtn?.removeEventListener("pointerdown", setRightOn);
+    window.removeEventListener("pointerup", clearDir);
+    window.removeEventListener("pointercancel", clearDir);
+    canvas.removeEventListener("touchstart", onTouchMove);
+    canvas.removeEventListener("touchmove", onTouchMove);
+    canvas.removeEventListener("touchend", onTouchEnd);
+  };
+
   const tick = () => {
-    if (!state.gameActive) { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); return; }
+    if (!state.gameActive) { cleanup(); return; }
     frame += 1;
-    if (keys.has("arrowleft") || keys.has("a")) px -= 6;
-    if (keys.has("arrowright") || keys.has("d")) px += 6;
+    if (keys.has("arrowleft") || keys.has("a") || touchDir < 0) px -= 6.5;
+    if (keys.has("arrowright") || keys.has("d") || touchDir > 0) px += 6.5;
+    if (touchTargetX !== null) px += (touchTargetX - px) * 0.28;
     px = Math.max(18, Math.min(canvas.width - 18, px));
+
     if (frame % 24 === 0) drops.push({ x: 20 + Math.random() * (canvas.width - 40), y: -8, v: 2.5 + Math.min(4, score * 0.08) });
 
     ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--bg").trim() || "#0d0f12";
@@ -387,12 +490,29 @@ function startMiniGame() {
     for (let i = drops.length - 1; i >= 0; i -= 1) {
       const d = drops[i]; d.y += d.v;
       ctx.fillRect(d.x - 5, d.y - 5, 10, 10);
-      if (Math.abs(d.x - px) < 20 && d.y > canvas.height - 32 && d.y < canvas.height - 12) { score = 0; drops.length = 0; scoreEl.textContent = "Score: 0 (reset)"; break; }
+      if (Math.abs(d.x - px) < 20 && d.y > canvas.height - 32 && d.y < canvas.height - 12) {
+        score = 0; drops.length = 0; scoreEl.textContent = "Score: 0 (reset)"; break;
+      }
       if (d.y > canvas.height + 12) { drops.splice(i, 1); score += 1; scoreEl.textContent = `Score: ${score}`; }
     }
     state.gameLoopId = requestAnimationFrame(tick);
   };
   state.gameLoopId = requestAnimationFrame(tick);
+}
+
+function centerGameStage() {
+  const stage = document.getElementById("game-stage");
+  if (!stage) return;
+  requestAnimationFrame(() => {
+    stage.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => {
+      const rect = stage.getBoundingClientRect();
+      const idealTop = window.scrollY + rect.top - Math.max(16, (window.innerHeight - rect.height) / 2);
+      if (Math.abs(window.scrollY - idealTop) > 48) {
+        window.scrollTo({ top: Math.max(0, idealTop), behavior: "smooth" });
+      }
+    }, 260);
+  });
 }
 
 function setGameMode(on) {
@@ -405,17 +525,22 @@ function setGameMode(on) {
   if (btn) btn.setAttribute("aria-pressed", String(on));
   if (stage) stage.classList.toggle("hidden", !on);
   cancelAnimationFrame(state.gameLoopId);
-  if (on) { stage?.scrollIntoView({ behavior: "smooth", block: "nearest" }); startMiniGame(); }
+  if (on) { centerGameStage(); startMiniGame(); }
   updateMatDimming();
 }
 
 function showThemeEgg(text) {
   const el = document.getElementById("theme-egg");
   if (!el) return;
+  const eggCfg = state.config?.themeEgg || {};
+  const chance = Math.max(0, Math.min(1, Number(eggCfg.chance ?? 1)));
+  const durationMs = Math.max(300, Number(eggCfg.durationMs ?? 1800));
+  if (Math.random() > chance) return;
+
   el.textContent = text;
   el.classList.remove("hidden");
   clearTimeout(state.eggTimer);
-  state.eggTimer = setTimeout(() => el.classList.add("hidden"), 1800);
+  state.eggTimer = setTimeout(() => el.classList.add("hidden"), durationMs);
 }
 
 function setLightMode(on, showEgg = false) {

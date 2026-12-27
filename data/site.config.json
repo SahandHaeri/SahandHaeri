@@ -153,5 +153,7 @@
     "repoLabel": "Repo"
   },
   "showGrid": true,
-  "bgFadeMaxScroll": 900
+  "bgFadeMaxScroll": 900,
+  "themeEgg": {},
+  "footer": {}
 }
