@@ -617,3 +617,17 @@ window.addEventListener("DOMContentLoaded", () => {
   syncNameColor();
   new MutationObserver(syncNameColor).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 });
+<<<<<<< HEAD
+=======
+window.addEventListener("DOMContentLoaded", () => {
+  const TARGET_URL = "https://github.com/SahandHaeri";
+  const fixLinks = () => {
+    document.querySelectorAll("a.sec-action").forEach((a) => {
+      if (/explore/i.test(a.textContent || "")) a.href = TARGET_URL;
+    });
+  };
+  fixLinks();
+  const view = document.getElementById("view");
+  if (view) new MutationObserver(fixLinks).observe(view, { childList: true, subtree: true });
+});
+>>>>>>> 0c283e9 (site update)
