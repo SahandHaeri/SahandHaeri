@@ -22,6 +22,35 @@
     "backToSite": "← Back to portfolio",
     "openRepo": "Open repository →"
   },
+  "theme": {
+    "dark": {
+      "nameColor": "#eef2f6",
+      "text": "#eef2f6",
+      "muted": "#a4b0c0",
+      "accent": "#dce2d5",
+      "bg": "#0d0f12",
+      "panel": "rgba(20, 24, 30, 0.93)",
+      "line": "#2a3340"
+    },
+    "light": {
+      "nameColor": "#0b0d10",
+      "text": "#11151a",
+      "muted": "#3d4754",
+      "accent": "#165b40",
+      "bg": "#f3f5f2",
+      "panel": "rgba(255, 255, 255, 0.96)",
+      "line": "#c7d0ca"
+    },
+    "crt": {
+      "nameColor": "#c6f9d2",
+      "text": "#c6f9d2",
+      "muted": "#76c78b",
+      "accent": "#7dff9e",
+      "bg": "#07110b",
+      "panel": "rgba(11, 26, 17, 0.96)",
+      "line": "#1f5433"
+    }
+  },
   "hero": {
     "greetings": [
       "heyy! that's 2 Ys btw.",

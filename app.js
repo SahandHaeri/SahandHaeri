@@ -80,6 +80,31 @@ async function resolveCover(item) {
   }
   return item.featuredImage ? await probeImage(item.featuredImage) : null;
 }
+function applyThemeConfig() {
+  const cfg = state.config || {};
+  const themeMap = cfg.theme || {};
+  const mode = state.gameActive ? "crt" : state.lightMode ? "light" : "dark";
+  const pal = themeMap[mode] || {};
+  const root = document.documentElement.style;
+
+  const vars = {
+    "--bg": pal.bg,
+    "--panel": pal.panel,
+    "--ink": pal.text,
+    "--muted": pal.muted,
+    "--line": pal.line,
+    "--accent": pal.accent,
+  };
+  for (const [prop, val] of Object.entries(vars)) {
+    if (val) root.setProperty(prop, val);
+    else root.removeProperty(prop);
+  }
+
+  const fixedName = cfg.hero?.style?.color;
+  const heroColor = fixedName || pal.nameColor || pal.text || "";
+  if (heroColor) root.setProperty("--hero-color", heroColor);
+  else root.removeProperty("--hero-color");
+}
 
 function applyHeroStyle(s = {}) {
   const root = document.documentElement.style;
