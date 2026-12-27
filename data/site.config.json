@@ -1,11 +1,12 @@
 {
+  
   "owner": "Amir(Sahand)sahand Haeri",
   "role": "B.Sc. Computer Science · Systems, Local AI & CE",
   "location": "Tehran, Iran",
   "hero": {
     "greetings": [
-      "heyy! thats 2 ys btw.",
-      "I'm trying my best here!",
+      "hello. systems, safety, and bench notes.",
+      "l'm trying my best!",
       "notes from the lab and the cutting mat."
     ],
     "bio": "CS graduate working across empirical LLM chain behavior, system design, and hands-on hardware.",
@@ -37,15 +38,6 @@
     { "id": "tbd", "label": "TBDNAME", "enabled": true },
     { "id": "resume", "label": "Resume", "enabled": true }
   ],
-  "sectionLinks": {
-    "academic": "https://github.com/SahandHaeri",
-    "projects": "https://github.com/SahandHaeri?tab=repositories",
-    "tbd": "https://vsco.co/lyrallei",
-    "resume": "https://www.linkedin.com/in/sahandhaeri/"
-  },
-  "labels": {
-    "exploreAll": "Explore all →"
-  },
   "gameCredit": {
     "badge": "Computer Graphics",
     "title": "Adapted from my 2D avoider game",
@@ -54,4 +46,6 @@
   },
   "showGrid": true,
   "bgFadeMaxScroll": 900
+  
+  
 }

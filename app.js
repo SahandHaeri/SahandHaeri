@@ -628,28 +628,4 @@ window.addEventListener("DOMContentLoaded", () => {
   const view = document.getElementById("view");
   if (view) new MutationObserver(fixLinks).observe(view, { childList: true, subtree: true });
 });
-window.addEventListener("DOMContentLoaded", async () => {
-  try {
-    const res = await fetch("./data/site.config.json", { cache: "no-store" });
-    if (!res.ok) return;
-    const cfg = await res.json();
-    const links = cfg.sectionLinks || {};
-    const label = (cfg.labels && cfg.labels.exploreAll) || "";
 
-    const applyConfigLinks = () => {
-      document.querySelectorAll("section[id], div[id]").forEach((sec) => {
-        const action = sec.querySelector("a.sec-action");
-        if (!action) return;
-        const key = sec.id.replace(/^sec-/, "");
-        if (links[key]) action.href = links[key];
-        if (label) action.textContent = label;
-      });
-    };
-
-    applyConfigLinks();
-    const view = document.getElementById("view");
-    if (view) {
-      new MutationObserver(applyConfigLinks).observe(view, { childList: true, subtree: true });
-    }
-  } catch (_) {}
-});
