@@ -35,6 +35,13 @@ const renderMarkdownLog = (md = "") => {
       if (inList) { out.push("</ol>"); inList = false; }
       continue;
     }
+    const imgMatch = line.match(/^!\[(.*?)\]\((.*?)\)$/);
+    if (imgMatch) {
+      if (inList) { out.push("</ol>"); inList = false; }
+      const src = normalizeAssetPath(imgMatch[2]);
+      if (src) out.push(`<figure class="log-figure"><img class="log-hero-img" src="${esc(src)}" alt="${esc(imgMatch[1] || "")}" />${imgMatch[1] ? `<figcaption class="meta">${esc(imgMatch[1])}</figcaption>` : ""}</figure>`);
+      continue;
+    }
     if (line.startsWith("### ")) {
       if (inList) { out.push("</ol>"); inList = false; }
       out.push(`<h3>${inlineFormat(line.slice(4))}</h3>`);
@@ -404,9 +411,14 @@ function setLightMode(on, showEgg = false) {
 }
 
 function updateMatDimming() {
+  if (state.config?.bgDim != null) {
+    document.documentElement.style.setProperty("--bg-dim", String(state.config.bgDim));
+  } else {
+    const ratio = Math.max(0, 1 - window.scrollY / (Number(state.config?.bgFadeMaxScroll) || 900));
+    const bgFloor = state.gameActive ? 0.25 : 0.45;
+    document.documentElement.style.setProperty("--bg-dim", (bgFloor + (1 - bgFloor) * ratio).toFixed(3));
+  }
   const ratio = Math.max(0, 1 - window.scrollY / (Number(state.config?.bgFadeMaxScroll) || 900));
-  const bgFloor = state.gameActive ? 0.25 : 0.45;
-  document.documentElement.style.setProperty("--bg-dim", (bgFloor + (1 - bgFloor) * ratio).toFixed(3));
   const mat = document.querySelector(".mat-header-grid");
   if (!mat || state.config?.showGrid === false) return;
   const floor = state.gameActive ? 0.1 : 0.28;
@@ -431,6 +443,18 @@ document.getElementById("view")?.addEventListener("wheel", (e) => {
 }, { passive: true });
 
 async function applyDropInBackground() {
+  const cfgBg = normalizeAssetPath(state.config?.bgImage);
+  if (state.config?.bgDim != null) {
+    document.documentElement.style.setProperty("--bg-dim", String(state.config.bgDim));
+  }
+  if (cfgBg) {
+    const hit = await probeImage(cfgBg);
+    if (hit) {
+      document.documentElement.style.setProperty("--bg-photo", `url("${hit}")`);
+      document.body.classList.add("has-bg-photo");
+      return;
+    }
+  }
   for (const ext of ["jpg", "png", "webp"]) {
     const hit = await probeImage(`./assets/bg/current.${ext}`);
     if (hit) {
@@ -467,3 +491,4 @@ init().catch((err) => {
   const view = document.getElementById("view");
   if (view) view.innerHTML = `<article class="card"><h3>Load Error</h3><p class="meta">${esc(err.message)}</p></article>`;
 });
+```[cite: 11]

@@ -3,76 +3,445 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Log Composer</title>
+  <title>Site Studio Editor</title>
   <link rel="stylesheet" href="./styles.css" />
   <style>
-    .wrap { max-width: 920px; margin: 24px auto; padding: 0 16px; display: grid; gap: 14px; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-    textarea { width: 100%; min-height: 240px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font: inherit; }
-    input { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .studio { max-width: 1180px; margin: 18px auto; padding: 0 16px 64px; display: grid; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .grid2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; align-items: start; }
+    .field { display: grid; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 0.78rem; color: var(--muted); }
+    input, select, textarea { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; font-size: 0.85rem; }
+    textarea { min-height: 150px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .preview-box { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--panel); }
+    .log-console { background: #07090c; color: #9ef7b5; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 0.78rem; white-space: pre-wrap; max-height: 360px; overflow: auto; }
+    .item-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 6px; align-items: center; }
+    @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <div class="row">
-        <input id="id" placeholder="id (e.g. my-new-log)" />
-        <input id="title" placeholder="Title" />
+  <div class="studio">
+    <div class="card topbar">
+      <div class="tabs" id="studio-tabs">
+        <button class="btn primary" data-tab="boxes">Boxes & Sections</button>
+        <button class="btn" data-tab="config">Config & Colors</button>
+        <button class="btn" data-tab="visual">Wallpaper & Dim</button>
+        <button class="btn" data-tab="resume">Resume</button>
+        <button class="btn" data-tab="debug">Debug Log</button>
       </div>
-      <div class="toolbar">
-        <button class="btn" type="button" data-wrap="**|**">Bold</button>
-        <button class="btn" type="button" data-wrap="*|*">Italic</button>
-        <button class="btn" type="button" data-line="## ">Heading</button>
-        <button class="btn" type="button" data-line="### ">Subheading</button>
-        <button class="btn primary" type="button" id="copy-json">Copy JSON Entry</button>
-        <button class="btn" type="button" id="download-json">Download JSON</button>
+      <div class="toolbar" style="margin:0;">
+        <span class="badge" id="mode-badge">Checking mode...</span>
+        <button class="btn primary" id="save-all" type="button">Save All JSON</button>
+        <button class="btn" id="push-btn" type="button">Fix & Push GitHub</button>
       </div>
-      <textarea id="md" placeholder="## Overview&#10;### Details&#10;Write **bold** and *italic* notes here..."></textarea>
     </div>
-    <article class="log-page" id="preview"></article>
+
+    <section id="panel-boxes" class="grid2">
+      <div class="card">
+        <div class="field">
+          <label>Target Section (Live from projects.json + tbdname.json)</label>
+          <select id="section-select"></select>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="add-section-btn" type="button">+ New Section</button>
+          <button class="btn" id="del-section-btn" type="button">Remove Section</button>
+        </div>
+        <div id="items-list"></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:12px 0;" />
+        <div class="toolbar">
+          <button class="btn primary" data-new-kind="static" type="button">+ Static Box</button>
+          <button class="btn primary" data-new-kind="expand" type="button">+ Detail Box</button>
+          <button class="btn primary" data-new-kind="log" type="button">+ Log Box</button>
+        </div>
+        <div class="field"><label>Box Type</label>
+          <select id="item-kind"><option value="static">static</option><option value="expand">expand (Detail Box)</option><option value="log">log (Blog/Log Box)</option></select>
+        </div>
+        <div class="field"><label>ID & Title</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input id="item-id" placeholder="id" /><input id="item-title" placeholder="Title" />
+          </div>
+        </div>
+        <div class="field"><label>Status & Repo URL</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input id="item-status" placeholder="Status" /><input id="item-repo" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="field"><label>Card Accent / Text Color</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input id="item-color" type="color" value="#eef2f6" /><input id="item-border" type="color" value="#2a3340" />
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="btn" data-wrap="**|**" type="button">Bold</button>
+          <button class="btn" data-wrap="*|*" type="button">Italic</button>
+          <button class="btn" data-line="## " type="button">Heading</button>
+          <button class="btn" data-line="### " type="button">Subheading</button>
+          <button class="btn" id="add-cover-img" type="button">+ Cover Picture</button>
+          <button class="btn" id="add-mid-img" type="button">+ Middle Picture</button>
+          <button class="btn" id="add-bot-img" type="button">+ Bottom Picture</button>
+        </div>
+        <div class="field"><label>Summary / Details (for Static & Detail boxes)</label>
+          <textarea id="item-summary" style="min-height:80px;"></textarea>
+          <input id="item-details" placeholder="Expandable details text" style="margin-top:6px;" />
+        </div>
+        <div class="field"><label>Blog / Log Body (Markdown: ##, ###, **bold**, *italic*, ![alt](src))</label>
+          <textarea id="item-md"></textarea>
+        </div>
+        <div class="toolbar">
+          <button class="btn primary" id="apply-item" type="button">Apply to Section</button>
+          <button class="btn" id="copy-entry" type="button">Copy JSON</button>
+        </div>
+      </div>
+
+      <div class="preview-box">
+        <div class="meta" style="margin-bottom:8px;">Live Box & Log Preview</div>
+        <div id="live-preview"></div>
+      </div>
+    </section>
+
+    <section id="panel-config" class="card hidden">
+      <div class="field"><label>Owner & Role</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="cfg-owner" /><input id="cfg-role" /></div>
+      </div>
+      <div class="field"><label>Art & Misc / TBD Label & Subtitle</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="cfg-tbd-label" /><input id="cfg-tbd-sub" /></div>
+      </div>
+      <div class="field"><label>sectionLinks JSON (academic, projects, tbd, resume)</label>
+        <textarea id="cfg-links"></textarea>
+      </div>
+      <div class="field"><label>theme JSON (dark, light, crt + textColors)</label>
+        <textarea id="cfg-theme" style="min-height:220px;"></textarea>
+      </div>
+      <button class="btn primary" id="apply-config" type="button">Apply Config</button>
+    </section>
+
+    <section id="panel-visual" class="card hidden">
+      <div class="field"><label>Wallpaper Path (e.g. ./assets/bg/current.jpg)</label><input id="vis-bg" /></div>
+      <div class="field"><label>Background Dim (0.1 - 1.0)</label><input id="vis-dim" type="number" step="0.05" min="0.1" max="1" /></div>
+      <div class="field"><label>bgFadeMaxScroll</label><input id="vis-fade" type="number" step="50" /></div>
+      <div class="field"><label>Show Grid</label><select id="vis-grid"><option value="true">true</option><option value="false">false</option></select></div>
+      <button class="btn primary" id="apply-visual" type="button">Apply Visuals</button>
+    </section>
+
+    <section id="panel-resume" class="card hidden">
+      <div class="field"><label>resume.json</label><textarea id="resume-json" style="min-height:300px;"></textarea></div>
+      <button class="btn primary" id="apply-resume" type="button">Apply Resume</button>
+    </section>
+
+    <section id="panel-debug" class="card hidden">
+      <div class="toolbar">
+        <button class="btn" id="copy-debug" type="button">Copy Debug Log for Chat</button>
+        <button class="btn" id="clear-debug" type="button">Clear</button>
+      </div>
+      <div class="log-console" id="debug-log"></div>
+    </section>
   </div>
+
   <script>
-    const mdEl = document.getElementById("md");
-    const preview = document.getElementById("preview");
-    const esc = (s) => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-    const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*(?!\*)([^*]+?)\*(?!\*)/g,"$1<em>$2</em>");
-    const render = () => {
-      const t = document.getElementById("title").value || "Untitled Log";
-      const html = mdEl.value.split(/\r?\n/).map((l) => {
-        if (l.startsWith("### ")) return `<h3>${fmt(l.slice(4))}</h3>`;
-        if (l.startsWith("## ")) return `<h2>${fmt(l.slice(3))}</h2>`;
-        return l.trim() ? `<p>${fmt(l)}</p>` : "";
-      }).join("");
-      preview.innerHTML = `<h1>${esc(t)}</h1>${html}`;
+    const DB = { config: null, projects: { sections: [] }, tbd: { quotes: [], entries: [] }, resume: {} };
+    const DEBUG = [];
+    let serverMode = false;
+    let activeIndex = -1;
+
+    const log = (tag, msg, extra = "") => {
+      const line = `[${new Date().toISOString().slice(11,19)}] [${tag}] ${msg}${extra ? " " + extra : ""}`;
+      DEBUG.push(line);
+      const el = document.getElementById("debug-log");
+      if (el) { el.textContent = DEBUG.join("\n"); el.scrollTop = el.scrollHeight; }
     };
+
+    const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    const fmt = (s) => esc(s)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*(?!\*)([^*]+?)\*(?!\*)/g, "$1<em>$2</em>");
+
+    function renderMdPreview(md = "") {
+      return String(md).split(/\r?\n/).map((line) => {
+        const t = line.trim();
+        const imgMatch = t.match(/^!\[(.*?)\]\((.*?)\)$/);
+        if (imgMatch) return `<figure class="log-figure"><img class="log-hero-img" src="${esc(imgMatch[2])}" alt="${esc(imgMatch[1])}" />${imgMatch[1] ? `<figcaption class="meta">${esc(imgMatch[1])}</figcaption>` : ""}</figure>`;
+        if (t.startsWith("### ")) return `<h3>${fmt(t.slice(4))}</h3>`;
+        if (t.startsWith("## ")) return `<h2>${fmt(t.slice(3))}</h2>`;
+        return t ? `<p>${fmt(t)}</p>` : "";
+      }).join("");
+    }
+
+    function currentList() {
+      const v = document.getElementById("section-select").value;
+      if (v === "__tbd__") return DB.tbd.entries;
+      const sec = DB.projects.sections.find((s) => s.id === v);
+      return sec ? sec.items : [];
+    }
+
+    function rebuildSections() {
+      const sel = document.getElementById("section-select");
+      const prev = sel.value;
+      const opts = DB.projects.sections.map((s) => `<option value="${esc(s.id)}">${esc(s.title)} (${s.id})</option>`);
+      opts.push(`<option value="__tbd__">${esc(DB.config?.tbdTab?.label || "Art & Misc")} (tbd)</option>`);
+      sel.innerHTML = opts.join("");
+      if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+      renderItemsList();
+    }
+
+    function renderItemsList() {
+      const list = currentList();
+      const wrap = document.getElementById("items-list");
+      wrap.innerHTML = list.map((it, i) => `
+        <div class="item-row">
+          <div><strong>${esc(it.title || it.id)}</strong> <span class="meta">[${esc(it.kind || "static")}]</span></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" data-edit="${i}" type="button">Edit</button>
+            <button class="btn" data-del="${i}" type="button">Del</button>
+          </div>
+        </div>
+      `).join("") || `<p class="meta">No boxes in this section yet.</p>`;
+
+      wrap.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => loadItem(Number(b.dataset.edit))));
+      wrap.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
+        list.splice(Number(b.dataset.del), 1);
+        activeIndex = -1;
+        log("BOX", `Deleted item at index ${b.dataset.del}`);
+        renderItemsList();
+      }));
+    }
+
+    function loadItem(idx) {
+      activeIndex = idx;
+      const it = currentList()[idx] || {};
+      document.getElementById("item-kind").value = it.kind || "static";
+      document.getElementById("item-id").value = it.id || "";
+      document.getElementById("item-title").value = it.title || "";
+      document.getElementById("item-status").value = it.status || "";
+      document.getElementById("item-repo").value = it.repoUrl || "";
+      document.getElementById("item-color").value = it.cardStyle?.color || "#eef2f6";
+      document.getElementById("item-border").value = it.cardStyle?.borderColor || "#2a3340";
+      document.getElementById("item-summary").value = it.summary || "";
+      document.getElementById("item-details").value = it.details || "";
+      const md = it.log?.markdown ?? (it.log?.sections || []).map((s) => `${s.heading ? "## " + s.heading + "\n" : ""}${s.body || ""}${s.image ? "\n![" + (s.heading||"") + "](" + s.image + ")" : ""}`).join("\n\n");
+      document.getElementById("item-md").value = md;
+      renderPreview();
+    }
+
+    function draftItem() {
+      const md = document.getElementById("item-md").value;
+      const kind = document.getElementById("item-kind").value;
+      const item = {
+        id: document.getElementById("item-id").value.trim() || "box-" + Date.now(),
+        slug: (document.getElementById("item-id").value.trim() || "box").split("-")[0],
+        kind,
+        showCover: true,
+        title: document.getElementById("item-title").value.trim() || "Untitled Box",
+        status: document.getElementById("item-status").value.trim() || "Active",
+        summary: document.getElementById("item-summary").value,
+        cardStyle: {
+          color: document.getElementById("item-color").value,
+          borderColor: document.getElementById("item-border").value
+        }
+      };
+      const repo = document.getElementById("item-repo").value.trim();
+      if (repo) item.repoUrl = repo;
+      const details = document.getElementById("item-details").value.trim();
+      if (details) item.details = details;
+      if (kind === "log" || md.trim()) item.log = { subtitle: "", markdown: md };
+      return item;
+    }
+
+    function renderPreview() {
+      const it = draftItem();
+      const coverMatch = (it.log?.markdown || "").match(/!\[.*?\]\((.*?)\)/);
+      const cover = coverMatch ? coverMatch[1] : "";
+      document.getElementById("live-preview").innerHTML = `
+        <article class="card" style="border-color:${esc(it.cardStyle.borderColor)};color:${esc(it.cardStyle.color)};">
+          ${cover ? `<img class="card-cover" src="${esc(cover)}" alt="" />` : ""}
+          <div class="card-head"><h3>${esc(it.title)}</h3><span class="badge">${esc(it.status)}</span></div>
+          <p>${fmt(it.summary)}</p>
+          ${it.kind === "expand" ? `<div class="card-peek" style="max-height:260px;opacity:1;padding-top:10px;border-top:1px dashed var(--line);">${fmt(it.details || "")}</div>` : ""}
+        </article>
+        ${it.kind === "log" ? `<article class="log-page" style="margin-top:12px;"><h1>${esc(it.title)}</h1>${renderMdPreview(it.log?.markdown || "")}</article>` : ""}
+      `;
+    }
+
+    function insertAtCursor(el, before, after = "") {
+      const s = el.selectionStart ?? el.value.length;
+      const e = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, s) + before + el.value.slice(s, e) + after + el.value.slice(e);
+      renderPreview();
+    }
+
+    async function saveFile(key, obj) {
+      if (serverMode) {
+        const res = await fetch("/api/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file: key, content: obj })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        log("SAVE", `Wrote ${data.saved}`);
+      } else {
+        log("EXPORT", `Static mode: copy/download ${key} (no disk write on GitHub Pages)`);
+      }
+    }
+
+    async function init() {
+      const load = async (p, fb) => {
+        try { const r = await fetch(p, { cache: "no-store" }); return r.ok ? await r.json() : fb; }
+        catch (e) { log("WARN", `Failed ${p}`, e.message); return fb; }
+      };
+      DB.config = await load("./data/site.config.json", {});
+      DB.projects = await load("./data/projects.json", { sections: [] });
+      DB.tbd = await load("./data/tbdname.json", { quotes: [], entries: [] });
+      DB.resume = await load("./data/resume.json", {});
+
+      try {
+        const probe = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        serverMode = probe.status === 400;
+      } catch (_) { serverMode = false; }
+
+      document.getElementById("mode-badge").textContent = serverMode ? "Local Disk Mode" : "Export Mode (GitHub Pages)";
+      log("INIT", `Loaded live layout (${DB.projects.sections.length} project sections, ${DB.tbd.entries.length} tbd items)`);
+
+      rebuildSections();
+      syncForms();
+      renderPreview();
+    }
+
+    function syncForms() {
+      document.getElementById("cfg-owner").value = DB.config.owner || "";
+      document.getElementById("cfg-role").value = DB.config.role || "";
+      document.getElementById("cfg-tbd-label").value = DB.config.tbdTab?.label || "Art & Misc";
+      document.getElementById("cfg-tbd-sub").value = DB.config.tbdTab?.subtitle || "";
+      document.getElementById("cfg-links").value = JSON.stringify(DB.config.sectionLinks || {}, null, 2);
+      document.getElementById("cfg-theme").value = JSON.stringify(DB.config.theme || {}, null, 2);
+      document.getElementById("vis-bg").value = DB.config.bgImage || "./assets/bg/current.jpg";
+      document.getElementById("vis-dim").value = DB.config.bgDim ?? 0.85;
+      document.getElementById("vis-fade").value = DB.config.bgFadeMaxScroll ?? 900;
+      document.getElementById("vis-grid").value = String(DB.config.showGrid !== false);
+      document.getElementById("resume-json").value = JSON.stringify(DB.resume, null, 2);
+    }
+
+    document.querySelectorAll("#studio-tabs [data-tab]").forEach((btn) => btn.addEventListener("click", () => {
+      document.querySelectorAll("#studio-tabs [data-tab]").forEach((b) => b.classList.remove("primary"));
+      btn.classList.add("primary");
+      ["boxes","config","visual","resume","debug"].forEach((t) => document.getElementById("panel-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
+    }));
+
+    document.getElementById("section-select").addEventListener("change", () => { activeIndex = -1; renderItemsList(); });
+    document.querySelectorAll("[data-new-kind]").forEach((b) => b.addEventListener("click", () => {
+      activeIndex = -1;
+      document.getElementById("item-kind").value = b.dataset.newKind;
+      document.getElementById("item-id").value = "";
+      document.getElementById("item-title").value = "";
+      document.getElementById("item-md").value = b.dataset.newKind === "log" ? "## Overview\n### Notes\nWrite **bold** and *italic*." : "";
+      renderPreview();
+    }));
+
     document.querySelectorAll("[data-wrap]").forEach((b) => b.addEventListener("click", () => {
       const [a, z] = b.dataset.wrap.split("|");
-      const s = mdEl.selectionStart, e = mdEl.selectionEnd;
-      mdEl.value = mdEl.value.slice(0, s) + a + mdEl.value.slice(s, e) + z + mdEl.value.slice(e);
-      render();
+      insertAtCursor(document.getElementById("item-md"), a, z);
     }));
     document.querySelectorAll("[data-line]").forEach((b) => b.addEventListener("click", () => {
-      const p = b.dataset.line, s = mdEl.selectionStart;
-      const lineStart = mdEl.value.lastIndexOf("\n", s - 1) + 1;
-      mdEl.value = mdEl.value.slice(0, lineStart) + p + mdEl.value.slice(lineStart);
-      render();
+      const el = document.getElementById("item-md");
+      const s = el.selectionStart ?? 0;
+      const lineStart = el.value.lastIndexOf("\n", s - 1) + 1;
+      el.value = el.value.slice(0, lineStart) + b.dataset.line + el.value.slice(lineStart);
+      renderPreview();
     }));
-    const buildEntry = () => ({
-      id: document.getElementById("id").value.trim() || "new-log",
-      kind: "log",
-      title: document.getElementById("title").value.trim() || "Untitled Log",
-      status: "Draft",
-      summary: "",
-      log: { markdown: mdEl.value }
+
+    const addImg = (pos) => {
+      const src = prompt("Image path (e.g. ./assets/projects/slug/1.png):");
+      if (!src) return;
+      const el = document.getElementById("item-md");
+      const tag = `\n![${pos}](${src})\n`;
+      if (pos === "cover") el.value = tag + el.value;
+      else if (pos === "bottom") el.value = el.value + tag;
+      else insertAtCursor(el, tag);
+    };
+    document.getElementById("add-cover-img").addEventListener("click", () => addImg("cover"));
+    document.getElementById("add-mid-img").addEventListener("click", () => addImg("middle"));
+    document.getElementById("add-bot-img").addEventListener("click", () => addImg("bottom"));
+
+    document.getElementById("apply-item").addEventListener("click", () => {
+      const list = currentList();
+      const item = draftItem();
+      if (activeIndex >= 0 && list[activeIndex]) list[activeIndex] = item;
+      else { list.push(item); activeIndex = list.length - 1; }
+      log("BOX", `Applied "${item.title}" (${item.kind})`);
+      renderItemsList();
+      renderPreview();
     });
-    document.getElementById("copy-json").addEventListener("click", () => navigator.clipboard?.writeText(JSON.stringify(buildEntry(), null, 2)));
-    document.getElementById("download-json").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(buildEntry(), null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${buildEntry().id}.json`; a.click();
+
+    document.getElementById("add-section-btn").addEventListener("click", () => {
+      const title = prompt("New section title:");
+      if (!title) return;
+      const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "sec-" + Date.now();
+      DB.projects.sections.push({ id, title, items: [] });
+      log("SEC", `Added section ${id}`);
+      rebuildSections();
     });
-    [mdEl, document.getElementById("title")].forEach((el) => el.addEventListener("input", render));
-    render();
+
+    document.getElementById("del-section-btn").addEventListener("click", () => {
+      const id = document.getElementById("section-select").value;
+      if (id === "__tbd__") return;
+      DB.projects.sections = DB.projects.sections.filter((s) => s.id !== id);
+      log("SEC", `Removed section ${id}`);
+      rebuildSections();
+    });
+
+    document.getElementById("apply-config").addEventListener("click", () => {
+      try {
+        DB.config.owner = document.getElementById("cfg-owner").value;
+        DB.config.role = document.getElementById("cfg-role").value;
+        DB.config.tbdTab = { ...(DB.config.tbdTab || {}), label: document.getElementById("cfg-tbd-label").value, subtitle: document.getElementById("cfg-tbd-sub").value };
+        DB.config.sectionLinks = JSON.parse(document.getElementById("cfg-links").value);
+        DB.config.theme = JSON.parse(document.getElementById("cfg-theme").value);
+        log("CFG", "Applied config changes");
+        rebuildSections();
+      } catch (e) { log("ERR", "Invalid config JSON", e.message); }
+    });
+
+    document.getElementById("apply-visual").addEventListener("click", () => {
+      DB.config.bgImage = document.getElementById("vis-bg").value.trim();
+      DB.config.bgDim = Number(document.getElementById("vis-dim").value) || 0.85;
+      DB.config.bgFadeMaxScroll = Number(document.getElementById("vis-fade").value) || 900;
+      DB.config.showGrid = document.getElementById("vis-grid").value === "true";
+      log("VIS", "Updated wallpaper & dim settings");
+    });
+
+    document.getElementById("apply-resume").addEventListener("click", () => {
+      try { DB.resume = JSON.parse(document.getElementById("resume-json").value); log("RES", "Applied resume.json"); }
+      catch (e) { log("ERR", "Invalid resume JSON", e.message); }
+    });
+
+    document.getElementById("save-all").addEventListener("click", async () => {
+      try {
+        await saveFile("site.config.json", DB.config);
+        await saveFile("projects.json", DB.projects);
+        await saveFile("tbdname.json", DB.tbd);
+        await saveFile("resume.json", DB.resume);
+        if (!serverMode) navigator.clipboard?.writeText(JSON.stringify({ config: DB.config, projects: DB.projects, tbd: DB.tbd, resume: DB.resume }, null, 2));
+      } catch (e) { log("ERR", "Save failed", e.message); }
+    });
+
+    document.getElementById("push-btn").addEventListener("click", async () => {
+      if (!serverMode) return log("PUSH", "Requires studio-server.py running locally");
+      log("PUSH", "Running fix-and-push...");
+      const res = await fetch("/api/push", { method: "POST" });
+      const data = await res.json();
+      log("PUSH", data.ok ? "Push succeeded" : `Push exited ${data.code}`, "\n" + data.log);
+      document.querySelector('[data-tab="debug"]').click();
+    });
+
+    document.getElementById("copy-entry").addEventListener("click", () => navigator.clipboard?.writeText(JSON.stringify(draftItem(), null, 2)));
+    document.getElementById("copy-debug").addEventListener("click", () => navigator.clipboard?.writeText(DEBUG.join("\n")));
+    document.getElementById("clear-debug").addEventListener("click", () => { DEBUG.length = 0; document.getElementById("debug-log").textContent = ""; });
+    ["item-kind","item-id","item-title","item-status","item-repo","item-color","item-border","item-summary","item-details","item-md"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", renderPreview)
+    );
+
+    init();
   </script>
 </body>
 </html>
