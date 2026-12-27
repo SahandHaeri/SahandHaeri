@@ -103,7 +103,8 @@
         "color": "#eef2f6"
       }
     ],
-    "frameless": true
+    "frameless": true,
+    "mode": "frameless"
   },
   "hwStrip": "Current Compute: i5-8400 \u00b7 GTX 1060 6GB \u00b7 16GB RAM \u00b7 Bench: IdeaPad 3 15ITL6",
   "socials": [
@@ -182,7 +183,8 @@
   },
   "cornerWidget": {
     "enabled": true,
-    "placement": "header",
+    "mediaType": "particles",
+    "mediaUrl": "",
     "preset": "hex",
     "title": "BENCH // SWIRL",
     "ascii": "0x7F 0x1A\n0xC4 0x9E\n0x08 0xFF\n0x52 0x3B"
@@ -198,7 +200,18 @@
     "defaultColor": "#9ef7b5",
     "hookCode": ""
   },
-  "siteTitle": "Amir(Sahand)sahand Haeri \u2014 Portfolio",
-  "favicon": "",
-  "defaultTheme": "dark"
+  "siteTitle": "Sahand's Cave",
+  "favicon": "./assets/projects/misc/favicon.png",
+  "defaultTheme": "dark",
+  "topbarTicker": {
+    "rotate": false,
+    "intervalMs": 5500,
+    "items": [
+      "heeeeyyy"
+    ],
+    "style": {
+      "color": "#3f9938",
+      "fontSize": "0.86rem"
+    }
+  }
 }
