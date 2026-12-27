@@ -183,11 +183,10 @@
   },
   "cornerWidget": {
     "enabled": true,
-    "mediaType": "particles",
-    "mediaUrl": "",
-    "preset": "hex",
+    "placement": "header",
+    "preset": "radar",
     "title": "BENCH // SWIRL",
-    "ascii": "0x7F 0x1A\n0xC4 0x9E\n0x08 0xFF\n0x52 0x3B"
+    "ascii": "  .-^-.  \n /  |  \\ \n|--(*)--|\n \\  |  / \n  `-v-'  "
   },
   "bgImage": "./assets/bg/current.jpg",
   "bgDim": 0.85,
@@ -201,7 +200,7 @@
     "hookCode": ""
   },
   "siteTitle": "Sahand's Cave",
-  "favicon": "./assets/projects/misc/favicon.png",
+  "favicon": "./assets/projects/misc/favicon.jpg",
   "defaultTheme": "dark",
   "topbarTicker": {
     "enabled": true,
