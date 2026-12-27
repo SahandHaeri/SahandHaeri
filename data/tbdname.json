@@ -46,25 +46,6 @@
           }
         ]
       }
-    },
-    {
-      "id": "TEST",
-      "slug": "TEST",
-      "kind": "log",
-      "showCover": true,
-      "title": "TEST HTML",
-      "status": "TEST IN PROGRESS",
-      "summary": "THIS IS  TEST TO SEE IF THE EDITOR WORKS.",
-      "cardStyle": {
-        "color": "#eef2f6",
-        "borderColor": "#2a3340"
-      },
-      "repoUrl": "TEST.COM",
-      "details": "PLS WORK",
-      "log": {
-        "subtitle": "",
-        "markdown": "\n![cover](./assets/projects/TEST/cover.png)\n## THIS IS MY HEADER\nSADASDSADASDASD \n![middle](./assets/projects/TEST/Goat.jpg)\n### SADSAASD\n\n"
-      }
     }
   ]
 }

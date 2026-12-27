@@ -15,7 +15,7 @@
     .field label { font-size: 0.78rem; color: var(--muted); }
     input, select, textarea { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; font-size: 0.85rem; }
     input[type="color"] { height: 36px; padding: 2px; cursor: pointer; }
-    textarea { min-height: 140px; }
+    textarea { min-height: 120px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .preview-box { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--panel); }
     .log-console { background: #07090c; color: #9ef7b5; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 0.78rem; white-space: pre-wrap; max-height: 360px; overflow: auto; }
@@ -31,9 +31,9 @@
     <div class="card topbar">
       <div class="tabs" id="studio-tabs">
         <button class="btn primary" data-tab="boxes">Boxes & Sections</button>
-        <button class="btn" data-tab="config">Config, Colors & Socials</button>
+        <button class="btn" data-tab="config">Hero, Colors & Socials</button>
         <button class="btn" data-tab="visual">Wallpaper & Dim</button>
-        <button class="btn" data-tab="resume">Resume</button>
+        <button class="btn" data-tab="resume">Resume & Experience</button>
         <button class="btn" data-tab="recovery">Recovery & Rollback</button>
         <button class="btn" data-tab="debug">Debug Log</button>
       </div>
@@ -101,6 +101,17 @@
       <div class="field"><label>Owner & Role</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="cfg-owner" /><input id="cfg-role" /></div>
       </div>
+      <div class="field"><label>Hero Bio</label>
+        <textarea id="cfg-bio" style="min-height:80px;"></textarea>
+      </div>
+      <div class="field"><label>Typewriter Sentences (one per line)</label>
+        <textarea id="cfg-greetings" style="min-height:110px;" placeholder="First sentence&#10;Second sentence&#10;Third sentence"></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+          <input id="cfg-typewriter-ms" type="number" min="18" max="200" placeholder="Typewriter speed ms (e.g. 45)" />
+          <input id="cfg-hw-strip" placeholder="Hardware strip text" />
+        </div>
+      </div>
+
       <div class="field"><label>Hero & Section Text Color Bar (Active Palette)</label>
         <select id="cfg-palette-mode" style="margin-bottom:8px;">
           <option value="dark">dark</option>
@@ -138,7 +149,7 @@
 
       <div class="field" style="margin-top:12px;"><label>Socials JSON (label, url, svg)</label><textarea id="cfg-socials"></textarea></div>
       <div class="field"><label>sectionLinks JSON</label><textarea id="cfg-links"></textarea></div>
-      <button class="btn primary" id="apply-config" type="button">Apply Config & Colors</button>
+      <button class="btn primary" id="apply-config" type="button">Apply Config, Bio, Typewriter & Colors</button>
     </section>
 
     <section id="panel-visual" class="card hidden">
@@ -152,8 +163,43 @@
     </section>
 
     <section id="panel-resume" class="card hidden">
-      <div class="field"><label>resume.json</label><textarea id="resume-json" style="min-height:280px;"></textarea></div>
-      <button class="btn primary" id="apply-resume" type="button">Apply Resume</button>
+      <div class="field"><label>Resume Summary</label><textarea id="res-summary" style="min-height:80px;"></textarea></div>
+      <div class="field"><label>PDF URL</label><input id="res-pdf" placeholder="./assets/resume.pdf" /></div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0;" />
+      <h3>Work Experience</h3>
+      <div id="exp-list"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <input id="exp-period" placeholder="Period (e.g. 2025 - Present)" />
+        <input id="exp-tag" placeholder="Tag (e.g. Engineering / PPF)" />
+        <input id="exp-role" placeholder="Role / Title" />
+        <input id="exp-org" placeholder="Company / Organization" />
+      </div>
+      <textarea id="exp-notes" placeholder="Responsibilities, stack, outcomes..." style="min-height:75px;margin-top:6px;"></textarea>
+      <div class="toolbar" style="margin-top:8px;">
+        <button class="btn primary" id="exp-save-btn" type="button">Add / Update Experience</button>
+        <button class="btn" id="exp-clear-btn" type="button">Clear Form</button>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0;" />
+      <h3>Education</h3>
+      <div id="edu-list"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <input id="edu-school" placeholder="University / School" />
+        <input id="edu-period" placeholder="Period (e.g. 2022 - 2026)" />
+      </div>
+      <input id="edu-degree" placeholder="Degree (e.g. B.Sc. Computer Science)" style="margin-top:6px;" />
+      <input id="edu-notes" placeholder="Notes / GPA / Thesis" style="margin-top:6px;" />
+      <div class="toolbar" style="margin-top:8px;">
+        <button class="btn primary" id="edu-save-btn" type="button">Add / Update Education</button>
+        <button class="btn" id="edu-clear-btn" type="button">Clear Form</button>
+      </div>
+
+      <details style="margin-top:12px;">
+        <summary class="meta">Raw resume.json (advanced)</summary>
+        <textarea id="resume-json" style="min-height:200px;margin-top:6px;"></textarea>
+        <button class="btn" id="apply-resume-raw" type="button" style="margin-top:6px;">Apply Raw JSON</button>
+      </details>
     </section>
 
     <section id="panel-recovery" class="card hidden">
@@ -175,9 +221,10 @@
   </div>
 
   <script>
-    const DB = { config: null, projects: { sections: [] }, tbd: { quotes: [], entries: [] }, resume: {} };
+    const DB = { config: null, projects: { sections: [] }, tbd: { quotes: [], entries: [] }, resume: { summary: "", pdfUrl: "", experience: [], education: [] } };
     const DEBUG = [];
     let serverMode = false, activeIndex = -1, pendingSlot = null;
+    let editExpIndex = -1, editEduIndex = -1;
     const TC_KEYS = ["name","role","bio","typewriter","hwStrip","headings","body","accent"];
 
     const log = (tag, msg, extra = "") => {
@@ -195,10 +242,9 @@
       const trimmed = String(svg || "").trim();
       if (!trimmed.startsWith("<svg") || /<script|on\w+=/i.test(trimmed)) return "";
       const hasViewBox = /viewBox=/i.test(trimmed);
-      let out = trimmed
+      return trimmed
         .replace(/\s+(width|height)="[^"]*"/gi, "")
         .replace("<svg", `<svg width="${size}" height="${size}" fill="currentColor" aria-hidden="true"${hasViewBox ? "" : ` viewBox="0 0 ${size} ${size}"`}`);
-      return out;
     }
 
     function renderMdPreview(md = "") {
@@ -304,16 +350,81 @@
       }
     }
 
+    function renderResumeLists() {
+      DB.resume.experience = Array.isArray(DB.resume.experience) ? DB.resume.experience : [];
+      DB.resume.education = Array.isArray(DB.resume.education) ? DB.resume.education : [];
+
+      document.getElementById("exp-list").innerHTML = DB.resume.experience.map((e, i) => `
+        <div class="item-row">
+          <div><strong>${esc(e.role || "")}</strong> — ${esc(e.org || "")} <span class="meta">(${esc(e.period || "")})</span></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" data-exp-edit="${i}" type="button">Edit</button>
+            <button class="btn" data-exp-del="${i}" type="button">Del</button>
+          </div>
+        </div>
+      `).join("") || `<p class="meta">No experience entries yet.</p>`;
+
+      document.getElementById("edu-list").innerHTML = DB.resume.education.map((e, i) => `
+        <div class="item-row">
+          <div><strong>${esc(e.school || "")}</strong> — ${esc(e.degree || "")} <span class="meta">(${esc(e.period || "")})</span></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" data-edu-edit="${i}" type="button">Edit</button>
+            <button class="btn" data-edu-del="${i}" type="button">Del</button>
+          </div>
+        </div>
+      `).join("") || `<p class="meta">No education entries yet.</p>`;
+
+      document.querySelectorAll("[data-exp-edit]").forEach((b) => b.addEventListener("click", () => {
+        editExpIndex = Number(b.dataset.expEdit);
+        const e = DB.resume.experience[editExpIndex];
+        document.getElementById("exp-period").value = e.period || "";
+        document.getElementById("exp-tag").value = e.tag || "";
+        document.getElementById("exp-role").value = e.role || "";
+        document.getElementById("exp-org").value = e.org || "";
+        document.getElementById("exp-notes").value = e.notes || "";
+      }));
+      document.querySelectorAll("[data-exp-del]").forEach((b) => b.addEventListener("click", () => {
+        DB.resume.experience.splice(Number(b.dataset.expDel), 1);
+        renderResumeLists(); syncResumeRaw();
+      }));
+
+      document.querySelectorAll("[data-edu-edit]").forEach((b) => b.addEventListener("click", () => {
+        editEduIndex = Number(b.dataset.eduEdit);
+        const e = DB.resume.education[editEduIndex];
+        document.getElementById("edu-school").value = e.school || "";
+        document.getElementById("edu-period").value = e.period || "";
+        document.getElementById("edu-degree").value = e.degree || "";
+        document.getElementById("edu-notes").value = e.notes || "";
+      }));
+      document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("click", () => {
+        DB.resume.education.splice(Number(b.dataset.eduDel), 1);
+        renderResumeLists(); syncResumeRaw();
+      }));
+    }
+
+    function syncResumeRaw() {
+      document.getElementById("resume-json").value = JSON.stringify(DB.resume, null, 2);
+    }
+
     function syncForms() {
+      DB.config.hero = DB.config.hero || {};
       document.getElementById("cfg-owner").value = DB.config.owner || "";
       document.getElementById("cfg-role").value = DB.config.role || "";
+      document.getElementById("cfg-bio").value = DB.config.hero.bio || "";
+      document.getElementById("cfg-greetings").value = (DB.config.hero.greetings || []).join("\n");
+      document.getElementById("cfg-typewriter-ms").value = DB.config.hero.style?.typewriterMs || 45;
+      document.getElementById("cfg-hw-strip").value = DB.config.hwStrip || "";
       document.getElementById("cfg-socials").value = JSON.stringify(DB.config.socials || [], null, 2);
       document.getElementById("cfg-links").value = JSON.stringify(DB.config.sectionLinks || {}, null, 2);
       document.getElementById("vis-bg").value = DB.config.bgImage || "./assets/bg/current.jpg";
       document.getElementById("vis-dim").value = DB.config.bgDim ?? 0.85;
       document.getElementById("vis-fade").value = DB.config.bgFadeMaxScroll ?? 900;
       document.getElementById("vis-grid").value = String(DB.config.showGrid !== false);
-      document.getElementById("resume-json").value = JSON.stringify(DB.resume, null, 2);
+
+      document.getElementById("res-summary").value = DB.resume.summary || "";
+      document.getElementById("res-pdf").value = DB.resume.pdfUrl || "";
+      renderResumeLists();
+      syncResumeRaw();
       syncPaletteInputs();
     }
 
@@ -394,6 +505,13 @@
       try {
         DB.config.owner = document.getElementById("cfg-owner").value;
         DB.config.role = document.getElementById("cfg-role").value;
+        DB.config.hwStrip = document.getElementById("cfg-hw-strip").value;
+        DB.config.hero = DB.config.hero || {};
+        DB.config.hero.bio = document.getElementById("cfg-bio").value;
+        DB.config.hero.greetings = document.getElementById("cfg-greetings").value
+          .split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        DB.config.hero.style = DB.config.hero.style || {};
+        DB.config.hero.style.typewriterMs = Number(document.getElementById("cfg-typewriter-ms").value) || 45;
         DB.config.socials = JSON.parse(document.getElementById("cfg-socials").value);
         DB.config.sectionLinks = JSON.parse(document.getElementById("cfg-links").value);
         const mode = document.getElementById("cfg-palette-mode").value;
@@ -401,8 +519,63 @@
         DB.config.theme[mode] = DB.config.theme[mode] || {};
         DB.config.theme[mode].textColors = DB.config.theme[mode].textColors || {};
         for (const k of TC_KEYS) DB.config.theme[mode].textColors[k] = document.getElementById("tc-" + k).value;
-        log("CFG", `Applied config & ${mode} palette`);
+        log("CFG", `Applied hero bio, ${DB.config.hero.greetings.length} typewriter lines & ${mode} palette`);
       } catch (err) { log("ERR", "Invalid config JSON", err.message); }
+    });
+
+    document.getElementById("exp-save-btn").addEventListener("click", () => {
+      DB.resume.summary = document.getElementById("res-summary").value;
+      DB.resume.pdfUrl = document.getElementById("res-pdf").value.trim();
+      const entry = {
+        period: document.getElementById("exp-period").value.trim(),
+        tag: document.getElementById("exp-tag").value.trim() || "Experience",
+        role: document.getElementById("exp-role").value.trim(),
+        org: document.getElementById("exp-org").value.trim(),
+        notes: document.getElementById("exp-notes").value.trim()
+      };
+      if (!entry.role && !entry.org) return;
+      if (editExpIndex >= 0) DB.resume.experience[editExpIndex] = entry;
+      else DB.resume.experience.push(entry);
+      editExpIndex = -1;
+      ["exp-period","exp-tag","exp-role","exp-org","exp-notes"].forEach((id) => (document.getElementById(id).value = ""));
+      renderResumeLists(); syncResumeRaw();
+      log("RES", "Saved experience entry");
+    });
+    document.getElementById("exp-clear-btn").addEventListener("click", () => {
+      editExpIndex = -1;
+      ["exp-period","exp-tag","exp-role","exp-org","exp-notes"].forEach((id) => (document.getElementById(id).value = ""));
+    });
+
+    document.getElementById("edu-save-btn").addEventListener("click", () => {
+      DB.resume.summary = document.getElementById("res-summary").value;
+      DB.resume.pdfUrl = document.getElementById("res-pdf").value.trim();
+      const entry = {
+        school: document.getElementById("edu-school").value.trim(),
+        period: document.getElementById("edu-period").value.trim(),
+        degree: document.getElementById("edu-degree").value.trim(),
+        notes: document.getElementById("edu-notes").value.trim()
+      };
+      if (!entry.school && !entry.degree) return;
+      if (editEduIndex >= 0) DB.resume.education[editEduIndex] = entry;
+      else DB.resume.education.push(entry);
+      editEduIndex = -1;
+      ["edu-school","edu-period","edu-degree","edu-notes"].forEach((id) => (document.getElementById(id).value = ""));
+      renderResumeLists(); syncResumeRaw();
+      log("RES", "Saved education entry");
+    });
+    document.getElementById("edu-clear-btn").addEventListener("click", () => {
+      editEduIndex = -1;
+      ["edu-school","edu-period","edu-degree","edu-notes"].forEach((id) => (document.getElementById(id).value = ""));
+    });
+
+    document.getElementById("apply-resume-raw").addEventListener("click", () => {
+      try {
+        DB.resume = JSON.parse(document.getElementById("resume-json").value);
+        document.getElementById("res-summary").value = DB.resume.summary || "";
+        document.getElementById("res-pdf").value = DB.resume.pdfUrl || "";
+        renderResumeLists();
+        log("RES", "Applied raw resume.json");
+      } catch (err) { log("ERR", "Invalid resume JSON", err.message); }
     });
 
     document.getElementById("restore-backup").addEventListener("click", async () => {
@@ -427,8 +600,9 @@
     document.getElementById("add-section-btn").addEventListener("click", () => { const t = prompt("Section title:"); if (!t) return; DB.projects.sections.push({ id: t.toLowerCase().replace(/[^a-z0-9]+/g,"-"), title: t, items: [] }); rebuildSections(); });
     document.getElementById("del-section-btn").addEventListener("click", () => { const id = document.getElementById("section-select").value; if (id === "__tbd__") return; DB.projects.sections = DB.projects.sections.filter((s) => s.id !== id); rebuildSections(); });
     document.getElementById("apply-visual").addEventListener("click", () => { DB.config.bgImage = document.getElementById("vis-bg").value.trim(); DB.config.bgDim = Number(document.getElementById("vis-dim").value) || 0.85; DB.config.bgFadeMaxScroll = Number(document.getElementById("vis-fade").value) || 900; DB.config.showGrid = document.getElementById("vis-grid").value === "true"; });
-    document.getElementById("apply-resume").addEventListener("click", () => { DB.resume = JSON.parse(document.getElementById("resume-json").value); });
     document.getElementById("save-all").addEventListener("click", async () => {
+      DB.resume.summary = document.getElementById("res-summary").value;
+      DB.resume.pdfUrl = document.getElementById("res-pdf").value.trim();
       const snapId = new Date().toISOString().replace(/[-:T]/g,"").slice(0,14);
       document.getElementById("diff-view").textContent = "";
       await saveFile("site.config.json", DB.config, snapId);
@@ -452,7 +626,7 @@
       DB.config = await load("./data/site.config.json", {});
       DB.projects = await load("./data/projects.json", { sections: [] });
       DB.tbd = await load("./data/tbdname.json", { quotes: [], entries: [] });
-      DB.resume = await load("./data/resume.json", {});
+      DB.resume = await load("./data/resume.json", { summary: "", pdfUrl: "", experience: [], education: [] });
       try { const p = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); serverMode = p.status === 400; } catch (_) { serverMode = false; }
       document.getElementById("mode-badge").textContent = serverMode ? "Local Disk Mode" : "Export Mode";
       rebuildSections(); syncForms(); renderPreview();

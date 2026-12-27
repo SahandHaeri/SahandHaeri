@@ -27,7 +27,12 @@ const normalizeAssetPath = (src) => {
   if (!src) return null;
   const trimmed = String(src).trim();
   if (/^[a-zA-Z]:\\/.test(trimmed) || trimmed.startsWith("file://")) return null;
-  return trimmed.replaceAll("\\", "/");
+  return trimmed.replaceAll("\\", "/").split("?")[0].replace(/^\.\//, "");
+};
+
+const toWebPath = (src) => {
+  const norm = normalizeAssetPath(src);
+  return norm ? `./${norm}` : null;
 };
 
 const sanitizeSvg = (svg = "") => {
@@ -38,11 +43,13 @@ const sanitizeSvg = (svg = "") => {
     .replace("<svg", '<svg width="16" height="16" fill="currentColor" aria-hidden="true"');
 };
 
-const renderMarkdownLog = (md = "", skipLeadingSrc = "") => {
+const renderMarkdownLog = (md = "", heroSrc = "") => {
   const lines = String(md).split(/\r?\n/);
   const out = [];
   let inList = false;
-  let skippedFirstImg = false;
+  let skippedCoverLine = false;
+  const heroKey = normalizeAssetPath(heroSrc);
+  const seenImgs = new Set(heroKey ? [heroKey] : []);
 
   for (const raw of lines) {
     const line = raw.trim();
@@ -53,15 +60,18 @@ const renderMarkdownLog = (md = "", skipLeadingSrc = "") => {
     const imgMatch = line.match(/^!\[(.*?)\]\((.*?)\)$/);
     if (imgMatch) {
       if (inList) { out.push("</ol>"); inList = false; }
-      const src = normalizeAssetPath(imgMatch[2]);
-      if (!skippedFirstImg && skipLeadingSrc && src === skipLeadingSrc) {
-        skippedFirstImg = true;
+      const alt = (imgMatch[1] || "").trim().toLowerCase();
+      const norm = normalizeAssetPath(imgMatch[2]);
+      const web = toWebPath(imgMatch[2]);
+      if (!skippedCoverLine && heroKey && (alt === "cover" || norm === heroKey)) {
+        skippedCoverLine = true;
         continue;
       }
-      skippedFirstImg = true;
-      if (src) {
+      if (norm && seenImgs.has(norm)) continue;
+      if (norm) seenImgs.add(norm);
+      if (web) {
         out.push(
-          `<figure class="log-figure"><img class="log-hero-img" src="${esc(src)}" alt="${esc(imgMatch[1] || "")}" />${
+          `<figure class="log-figure"><img class="log-hero-img" src="${esc(web)}" alt="${esc(imgMatch[1] || "")}" />${
             imgMatch[1] ? `<figcaption class="meta">${esc(imgMatch[1])}</figcaption>` : ""
           }</figure>`
         );
@@ -104,13 +114,13 @@ async function loadJson(path, fallback = null) {
 }
 
 function probeImage(src) {
-  const clean = normalizeAssetPath(src);
+  const clean = toWebPath(src);
   if (!clean) return Promise.resolve(null);
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve(clean);
     img.onerror = () => resolve(null);
-    img.src = `${clean}${clean.includes("?") ? "&" : "?"}v=${Date.now()}`;
+    img.src = `${clean}?v=${Date.now()}`;
   });
 }
 
@@ -440,7 +450,7 @@ window.addEventListener("hashchange", () => {
 });
 
 async function applyDropInBackground() {
-  const cfgBg = normalizeAssetPath(state.config?.bgImage);
+  const cfgBg = toWebPath(state.config?.bgImage);
   if (state.config?.bgDim != null) {
     document.documentElement.style.setProperty("--bg-dim", String(state.config.bgDim));
   }
@@ -468,7 +478,7 @@ async function init() {
     loadJson("./data/site.config.json"),
     loadJson("./data/projects.json"),
     loadJson("./data/tbdname.json", { quotes: [], entries: [] }),
-    loadJson("./data/resume.json", {}),
+    loadJson("./data/resume.json", { summary: "", pdfUrl: "", experience: [], education: [] }),
   ]);
   state.config = config; state.projects = projects; state.tbd = tbd; state.resume = resume;
 
