@@ -96,7 +96,13 @@
       "deleteMs": 30,
       "holdMs": 900,
       "nextDelayMs": 260
-    }
+    },
+    "nameSegments": [
+      {
+        "text": "Amir(Sahand)sahand Haeri",
+        "color": "#eef2f6"
+      }
+    ]
   },
   "hwStrip": "Current Compute: i5-8400 \u00b7 GTX 1060 6GB \u00b7 16GB RAM \u00b7 Bench: IdeaPad 3 15ITL6",
   "socials": [
@@ -170,5 +176,6 @@
     "links": [
       3
     ]
-  }
+  },
+  "cornerWidget": {}
 }

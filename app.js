@@ -3,12 +3,14 @@ const state = {
   projects: null,
   tbd: null,
   resume: null,
-  lightMode: localStorage.getItem("theme") === "light",
+  lightMode: false,
   activeLogId: null,
   gameActive: false,
   gameLoopId: null,
+  cornerLoopId: null,
   eggTimer: null,
   typewriterTimer: null,
+  coverCache: new Map(),
 };
 
 const esc = (v = "") =>
@@ -33,14 +35,6 @@ const normalizeAssetPath = (src) => {
 const toWebPath = (src) => {
   const norm = normalizeAssetPath(src);
   return norm ? `./${norm}` : null;
-};
-
-const sanitizeSvg = (svg = "") => {
-  const raw = String(svg).trim();
-  if (!raw.startsWith("<svg") || /<script|on\w+=/i.test(raw)) return "";
-  return raw
-    .replace(/\s+(width|height)="[^"]*"/gi, "")
-    .replace("<svg", '<svg width="16" height="16" fill="currentColor" aria-hidden="true"');
 };
 
 const renderMarkdownLog = (md = "", heroSrc = "") => {
@@ -70,21 +64,13 @@ const renderMarkdownLog = (md = "", heroSrc = "") => {
       if (norm && seenImgs.has(norm)) continue;
       if (norm) seenImgs.add(norm);
       if (web) {
-        out.push(
-          `<figure class="log-figure"><img class="log-hero-img" src="${esc(web)}" alt="${esc(imgMatch[1] || "")}" />${
-            imgMatch[1] ? `<figcaption class="meta">${esc(imgMatch[1])}</figcaption>` : ""
-          }</figure>`
-        );
+        out.push(`<figure class="log-figure"><img class="log-hero-img" src="${esc(web)}" alt="${esc(imgMatch[1] || "")}" />${imgMatch[1] ? `<figcaption class="meta">${esc(imgMatch[1])}</figcaption>` : ""}</figure>`);
       }
       continue;
     }
-    if (line.startsWith("### ")) {
-      if (inList) { out.push("</ol>"); inList = false; }
-      out.push(`<h3>${inlineFormat(line.slice(4))}</h3>`);
-    } else if (line.startsWith("## ")) {
-      if (inList) { out.push("</ol>"); inList = false; }
-      out.push(`<h2>${inlineFormat(line.slice(3))}</h2>`);
-    } else if (/^\d+\.\s+/.test(line)) {
+    if (line.startsWith("### ")) { out.push(`<h3>${inlineFormat(line.slice(4))}</h3>`); }
+    else if (line.startsWith("## ")) { out.push(`<h2>${inlineFormat(line.slice(3))}</h2>`); }
+    else if (/^\d+\.\s+/.test(line)) {
       if (!inList) { out.push('<ol class="log-steps">'); inList = true; }
       out.push(`<li>${inlineFormat(line.replace(/^\d+\.\s+/, ""))}</li>`);
     } else {
@@ -106,21 +92,19 @@ const ICONS = {
 
 async function loadJson(path, fallback = null) {
   const res = await fetch(path, { cache: "no-store" });
-  if (!res.ok) {
-    if (fallback !== null) return fallback;
-    throw new Error(`Failed ${path} (${res.status})`);
-  }
+  if (!res.ok) { if (fallback !== null) return fallback; throw new Error(`Failed ${path}`); }
   return res.json();
 }
 
 function probeImage(src) {
   const clean = toWebPath(src);
   if (!clean) return Promise.resolve(null);
+  if (state.coverCache.has(clean)) return Promise.resolve(state.coverCache.get(clean));
   return new Promise((resolve) => {
     const img = new Image();
-    img.onload = () => resolve(clean);
-    img.onerror = () => resolve(null);
-    img.src = `${clean}?v=${Date.now()}`;
+    img.onload = () => { state.coverCache.set(clean, clean); resolve(clean); };
+    img.onerror = () => { state.coverCache.set(clean, null); resolve(null); };
+    img.src = clean;
   });
 }
 
@@ -137,87 +121,157 @@ async function resolveCover(item) {
   return item.featuredImage ? await probeImage(item.featuredImage) : null;
 }
 
+function applyFavicon() {
+  const fav = (state.config?.favicon || "").trim();
+  if (!fav) return;
+  let link = document.querySelector('link[rel="icon"]');
+  if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+  if (fav.startsWith("<svg")) {
+    link.type = "image/svg+xml";
+    link.href = "data:image/svg+xml," + encodeURIComponent(fav);
+  } else {
+    link.href = fav;
+  }
+}
+
 function applyThemeConfig() {
   const cfg = state.config || {};
   const mode = state.gameActive ? "crt" : state.lightMode ? "light" : "dark";
   const pal = cfg.theme?.[mode] || {};
   const tc = pal.textColors || {};
   const root = document.documentElement.style;
-
   const setVar = (k, v) => (v ? root.setProperty(k, v) : root.removeProperty(k));
-  setVar("--bg", pal.bg);
-  setVar("--panel", pal.panel);
-  setVar("--line", pal.line);
-  setVar("--ink", tc.body || pal.text);
-  setVar("--muted", tc.muted || pal.muted);
-  setVar("--accent", tc.accent || pal.accent);
-  setVar("--color-name", cfg.hero?.style?.color || tc.name || pal.nameColor || tc.body);
-  setVar("--color-role", tc.role || tc.accent);
-  setVar("--color-bio", tc.bio || tc.muted);
-  setVar("--color-typewriter", tc.typewriter || tc.body);
-  setVar("--color-hw", tc.hwStrip || tc.muted);
+  setVar("--bg", pal.bg); setVar("--panel", pal.panel); setVar("--line", pal.line);
+  setVar("--ink", tc.body || pal.text); setVar("--muted", tc.muted || pal.muted); setVar("--accent", tc.accent || pal.accent);
+  setVar("--color-name", cfg.hero?.style?.color || tc.name || tc.body);
+  setVar("--color-role", tc.role || tc.accent); setVar("--color-bio", tc.bio || tc.muted);
+  setVar("--color-typewriter", tc.typewriter || tc.body); setVar("--color-hw", tc.hwStrip || tc.muted);
   setVar("--color-headings", tc.headings || tc.body);
-  setVar("--color-nav", tc.nav || tc.muted);
-  setVar("--color-nav-active", tc.navActive || tc.accent);
 }
 
-function applyHeroStyle(s = {}) {
-  const root = document.documentElement.style;
-  if (s.font) root.setProperty("--hero-font", s.font);
-  if (s.sizeRem) root.setProperty("--hero-size", `${s.sizeRem}rem`);
-  if (s.weight) root.setProperty("--hero-weight", String(s.weight));
-  root.setProperty("--hero-style", s.italic ? "italic" : "normal");
+function applyProceduralPattern() {
+  const cfg = state.config || {};
+  const patId = cfg.bgPattern || (cfg.showGrid === false ? "none" : "grid");
+  let layer = document.getElementById("pattern-layer");
+  if (!layer) {
+    layer = document.createElement("div");
+    layer.id = "pattern-layer";
+    layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.22;";
+    document.body.prepend(layer);
+  }
+  const custom = (cfg.patterns || []).find((p) => p.id === patId);
+  if (patId === "none") { layer.style.backgroundImage = "none"; return; }
+  if (custom?.type === "svg" && custom.code) {
+    layer.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(custom.code)}")`;
+    layer.style.backgroundSize = "96px 96px";
+    return;
+  }
+  if (custom?.type === "ascii" && custom.code) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="140" height="90"><text x="4" y="16" fill="currentColor" font-family="monospace" font-size="11">${esc(custom.code.slice(0, 64))}</text></svg>`;
+    layer.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    layer.style.backgroundSize = "140px 90px";
+    return;
+  }
+  if (patId === "scanlines") {
+    layer.style.backgroundImage = "repeating-linear-gradient(to bottom, rgba(255,255,255,0.08) 0 1px, transparent 1px 4px)";
+    layer.style.backgroundSize = "100% 4px";
+  } else if (patId === "topography") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" fill="none" stroke="rgba(160,180,200,0.35)" stroke-width="1"><path d="M0 40 Q 45 0 90 40 T 180 40 M0 110 Q 60 70 120 110 T 180 110"/></svg>`;
+    layer.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    layer.style.backgroundSize = "180px 180px";
+  } else if (patId === "circuit-dots") {
+    layer.style.backgroundImage = "radial-gradient(rgba(160,180,200,0.45) 1px, transparent 1px)";
+    layer.style.backgroundSize = "20px 20px";
+  } else {
+    layer.style.backgroundImage = "linear-gradient(to right, rgba(160,180,200,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(160,180,200,0.12) 1px, transparent 1px)";
+    layer.style.backgroundSize = "32px 32px";
+  }
 }
 
 function startTypewriter(phrases = [], styleCfg = {}) {
   const el = document.getElementById("typewriter");
   if (!el || !Array.isArray(phrases) || !phrases.length) return;
   clearTimeout(state.typewriterTimer);
-
   const typeMs = Math.max(16, Number(styleCfg.typeMs ?? styleCfg.typewriterMs) || 45);
   const deleteMs = Math.max(12, Number(styleCfg.deleteMs) || Math.round(typeMs * 0.65));
   const holdMs = Math.max(100, Number(styleCfg.holdMs) || 900);
   const nextDelayMs = Math.max(50, Number(styleCfg.nextDelayMs) || 260);
 
-  // Reserve a stable height on mobile/desktop so boxes below never bounce
   const probe = document.createElement("div");
-  probe.style.cssText = `position:fixed;left:-9999px;top:-9999px;visibility:hidden;width:${el.clientWidth || 320}px;font:${getComputedStyle(el).font};line-height:${getComputedStyle(el).lineHeight};`;
+  probe.style.cssText = `position:fixed;left:-9999px;visibility:hidden;width:${el.clientWidth || 300}px;font:${getComputedStyle(el).font};line-height:${getComputedStyle(el).lineHeight};`;
   probe.textContent = phrases.reduce((a, b) => (b.length > a.length ? b : a), "");
   document.body.appendChild(probe);
-  const reservedH = Math.max(28, Math.ceil(probe.getBoundingClientRect().height));
-  probe.remove();
-  el.style.minHeight = `${reservedH}px`;
+  el.style.minHeight = `${Math.max(28, Math.ceil(probe.getBoundingClientRect().height))}px`;
   el.style.overflow = "hidden";
+  probe.remove();
 
-  let pi = 0;
-  let ci = 0;
-  let deleting = false;
-
+  let pi = 0, ci = 0, deleting = false;
   const step = () => {
     const phrase = phrases[pi] || "";
     if (!deleting) {
-      ci += 1;
-      el.textContent = phrase.slice(0, ci);
-      if (ci >= phrase.length) {
-        deleting = true;
-        state.typewriterTimer = setTimeout(step, holdMs);
-        return;
-      }
+      ci += 1; el.textContent = phrase.slice(0, ci);
+      if (ci >= phrase.length) { deleting = true; state.typewriterTimer = setTimeout(step, holdMs); return; }
       state.typewriterTimer = setTimeout(step, typeMs);
     } else {
-      ci -= 1;
-      el.textContent = phrase.slice(0, Math.max(0, ci));
-      if (ci <= 0) {
-        deleting = false;
-        pi = (pi + 1) % phrases.length;
-        state.typewriterTimer = setTimeout(step, nextDelayMs);
-        return;
-      }
+      ci -= 1; el.textContent = phrase.slice(0, Math.max(0, ci));
+      if (ci <= 0) { deleting = false; pi = (pi + 1) % phrases.length; state.typewriterTimer = setTimeout(step, nextDelayMs); return; }
       state.typewriterTimer = setTimeout(step, deleteMs);
     }
   };
-
   state.typewriterTimer = setTimeout(step, typeMs);
+}
+
+function renderHeroName() {
+  const el = document.getElementById("owner-name");
+  if (!el) return;
+  const segs = state.config?.hero?.nameSegments;
+  if (Array.isArray(segs) && segs.length) {
+    el.innerHTML = segs.map((s) => `<span style="${s.color ? `color:${esc(s.color)};` : ""}">${esc(s.text || "")}</span>`).join("");
+  } else {
+    el.textContent = state.config?.owner || "";
+  }
+}
+
+function renderCornerWidget() {
+  const cfg = state.config?.cornerWidget || {};
+  document.getElementById("bench-corner")?.remove();
+  cancelAnimationFrame(state.cornerLoopId);
+  if (cfg.enabled === false) return;
+
+  const box = document.createElement("aside");
+  box.id = "bench-corner";
+  box.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:40;max-width:min(220px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35);";
+  const baseArt = String(cfg.ascii || " .::.:.. \n :*#%#*:\n #%@@@%#\n *%@%@#*\n  :*#*:  ");
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:0.7rem;color:var(--muted);"><span>${esc(cfg.title || "BENCH // SWIRL")}</span><button id="corner-toggle" type="button" style="background:none;border:0;color:inherit;cursor:pointer;">_</button></div><pre id="corner-art" style="margin:6px 0 0;font-size:0.62rem;line-height:1.05;overflow:hidden;touch-action:none;user-select:none;"></pre>`;
+  document.body.appendChild(box);
+
+  const pre = document.getElementById("corner-art");
+  let mx = 0.5, my = 0.5, swirl = 0, collapsed = false;
+  const setPt = (clientX, clientY) => {
+    const r = box.getBoundingClientRect();
+    mx = (clientX - r.left) / Math.max(1, r.width);
+    my = (clientY - r.top) / Math.max(1, r.height);
+    swirl = 1;
+  };
+  box.addEventListener("pointermove", (e) => setPt(e.clientX, e.clientY));
+  box.addEventListener("touchmove", (e) => { const t = e.touches?.[0]; if (t) setPt(t.clientX, t.clientY); }, { passive: true });
+  document.getElementById("corner-toggle")?.addEventListener("click", () => { collapsed = !collapsed; pre.classList.toggle("hidden", collapsed); });
+
+  const lines = baseArt.split(/\r?\n/);
+  const tick = () => {
+    if (!collapsed && pre) {
+      swirl = Math.max(0, swirl - 0.015);
+      const t = performance.now() * 0.002;
+      const shift = Math.round(Math.sin(t + mx * 6) * (1 + swirl * 3));
+      pre.textContent = lines.map((line, i) => {
+        if (!line.length) return "";
+        const n = ((i % 2 === 0 ? shift : -shift) % line.length + line.length) % line.length;
+        return line.slice(n) + line.slice(0, n);
+      }).join("\n");
+    }
+    state.cornerLoopId = requestAnimationFrame(tick);
+  };
+  state.cornerLoopId = requestAnimationFrame(tick);
 }
 
 function allItems() {
@@ -226,67 +280,119 @@ function allItems() {
 
 function renderHeader() {
   const c = state.config || {};
-  document.title = `${c.owner || "Portfolio"} — Portfolio`;
-  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || ""; };
+  document.title = c.siteTitle || `${c.owner || "Portfolio"} — Portfolio`;
+  applyFavicon();
+  renderHeroName();
 
-  setText("owner-name", c.owner);
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || ""; };
   setText("owner-role", c.role);
   setText("owner-bio", c.hero?.bio);
   setText("hw-strip", c.hwStrip);
 
   applyThemeConfig();
-  applyHeroStyle(c.hero?.style);
+  applyProceduralPattern();
   startTypewriter(c.hero?.greetings, c.hero?.style || {});
 
-  const socials = (Array.isArray(c.socials) ? c.socials : []).filter((s) => s?.url);
   const socialsEl = document.getElementById("socials");
   if (socialsEl) {
-    socialsEl.innerHTML = socials.map((s) => {
+    socialsEl.innerHTML = (c.socials || []).filter((s) => s?.url).map((s) => {
       const key = String(s.key || s.label || "").toLowerCase();
-      const customSvg = s.svg ? sanitizeSvg(s.svg) : "";
-      const iconHtml = customSvg || ICONS[key] || (s.icon ? `<span>${esc(s.icon)}</span>` : "");
-      return `<a class="social-link" href="${esc(s.url)}" target="_blank" rel="noreferrer">${iconHtml}<span>${esc(s.label || key)}</span></a>`;
+      return `<a class="social-link" href="${esc(s.url)}" target="_blank" rel="noreferrer">${ICONS[key] || ""}<span>${esc(s.label || key)}</span></a>`;
     }).join("");
-  }
-
-  const tbdLabel = c.tbdTab?.label || "Art & Misc";
-  const anchors = [...(c.sections || []), ...(state.projects?.sections || [])].map((s) => ({ id: s.id, label: s.title }));
-  const seen = new Set();
-  const uniqueAnchors = [...anchors, { id: "experience", label: "Work Experience" }, { id: "resume", label: "Resume" }, { id: "tbd", label: tbdLabel }]
-    .filter((a) => a?.id && !seen.has(a.id) && seen.add(a.id));
-  const jumpEl = document.getElementById("jump-links");
-  if (jumpEl) jumpEl.innerHTML = uniqueAnchors.map((a) => `<a href="#${esc(a.id)}">${esc(a.label)}</a>`).join("");
-
-  const gc = c.gameCredit || {};
-  const creditEl = document.getElementById("game-credit");
-  if (creditEl) {
-    creditEl.innerHTML =
-      `<span class="badge">${esc(gc.badge || "Computer Graphics")}</span>` +
-      `<span>${esc(gc.title || "2D Avoider Game")} — ${esc(gc.note || "")}</span>` +
-      (gc.repoUrl ? `<a href="${esc(gc.repoUrl)}" target="_blank" rel="noreferrer">${esc(gc.repoLabel || "Repo")}</a>` : "");
   }
 
   const footerEl = document.getElementById("footer");
   if (footerEl) {
     const f = c.footer || {};
-    const mark = f.mark || "© 2026";
-    const title = f.title || c.owner || "Portfolio";
-    const tagline = f.tagline || c.role || "";
-    const note = f.note || "";
-    const links = Array.isArray(f.links) ? f.links.filter((l) => l?.label && l?.url) : [];
-    const linksHtml = links.length
-      ? `<div class="footer-links">${links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)}</a>`).join(" · ")}</div>`
-      : "";
-    footerEl.innerHTML = `
-      <div class="footer-hero">
-        <span class="badge">${esc(mark)}</span>
-        <strong class="footer-title">${esc(title)}</strong>
-        ${tagline ? `<p class="footer-tagline">${esc(tagline)}</p>` : ""}
-        ${note ? `<p class="meta footer-note">${esc(note)}</p>` : ""}
-        ${linksHtml}
-      </div>
-    `;
+    const links = (f.links || []).filter((l) => l?.label && l?.url).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)}</a>`).join(" · ");
+    footerEl.innerHTML = `<div class="footer-hero"><span class="badge">${esc(f.mark || "© 2026")}</span><strong>${esc(f.title || c.owner || "")}</strong>${f.tagline ? `<p>${esc(f.tagline)}</p>` : ""}${f.note ? `<p class="meta">${esc(f.note)}</p>` : ""}${links ? `<div class="footer-links">${links}</div>` : ""}</div>`;
   }
+}
+
+function openArchiveModal(title, items) {
+  document.getElementById("archive-modal")?.remove();
+  const modal = document.createElement("div");
+  modal.id = "archive-modal";
+  modal.style.cssText = "position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px;";
+  modal.innerHTML = `
+    <div class="card" style="width:min(860px,100%);max-height:85vh;overflow:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+        <h3 style="margin:0;">${esc(title)} — All Entries (${items.length})</h3>
+        <button class="btn" id="close-archive" type="button">Close</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;">
+        ${items.map((it) => `
+          <article class="card" style="padding:10px;">
+            ${it._cover ? `<img src="${esc(it._cover)}" alt="" style="width:100%;height:96px;object-fit:cover;border-radius:6px;margin-bottom:8px;" />` : ""}
+            <div class="meta">${esc(it.date || it.status || "")}</div>
+            <strong>${esc(it.title || it.id)}</strong>
+            ${it.kind === "log" ? `<div style="margin-top:8px;"><button class="btn" data-archive-log="${esc(it.id)}" type="button">Open Log</button></div>` : ""}
+          </article>
+        `).join("")}
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  document.getElementById("close-archive")?.addEventListener("click", () => modal.remove());
+  modal.querySelectorAll("[data-archive-log]").forEach((b) => b.addEventListener("click", () => { modal.remove(); openLogPage(b.dataset.archiveLog); }));
+}
+
+async function renderCappedSection(secId, title, items, cap, overflowMode, extraPrefix = "") {
+  const ordered = [...(items || [])].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  const withCovers = await Promise.all(ordered.map(async (it) => ({ ...it, _cover: await resolveCover(it) })));
+  const shown = withCovers.slice(0, cap);
+  const extraCount = Math.max(0, withCovers.length - shown.length);
+
+  const cardsHtml = shown.map((item) => {
+    const kind = item.kind || "static";
+    const canPeek = kind === "expand" && Boolean(item.details || item.log?.subtitle);
+    const btns = [
+      canPeek && `<button class="btn" data-expand="${esc(item.id)}" type="button">Details</button>`,
+      kind === "log" && `<button class="btn primary" data-log="${esc(item.id)}" type="button">Open project log</button>`,
+      item.repoUrl && `<a class="btn" href="${esc(item.repoUrl)}" target="_blank" rel="noreferrer">Repo</a>`,
+    ].filter(Boolean).join("");
+    return `<article class="card" style="${item.cardStyle?.borderColor ? `--card-border:${esc(item.cardStyle.borderColor)};` : ""}${item.cardStyle?.color ? `color:${esc(item.cardStyle.color)};` : ""}">${item._cover ? `<img class="card-cover" src="${esc(item._cover)}" alt="${esc(item.title)}" />` : ""}<div class="card-head"><h3>${esc(item.title)}</h3><span class="badge">${item.pinned ? "Pinned · " : ""}${esc(item.status || "")}</span></div>${item.summary ? `<p>${inlineFormat(item.summary)}</p>` : ""}${canPeek ? `<div class="card-peek">${inlineFormat(item.details)}</div>` : ""}${btns ? `<div class="card-actions">${btns}</div>` : ""}</article>`;
+  }).join("");
+
+  const gridClass = overflowMode === "scroll" && extraCount > 0
+    ? 'style="display:flex;overflow-x:auto;gap:12px;padding-bottom:8px;scroll-snap-type:x mandatory;"'
+    : "";
+  const moreBtn = extraCount > 0
+    ? `<button class="btn" data-open-archive="${esc(secId)}" type="button">View all ${withCovers.length} (${overflowMode === "scroll" ? "Grid" : "+" + extraCount})</button>`
+    : "";
+
+  return {
+    html: `<div class="sec-head" id="${esc(secId)}"><h2>${esc(title)}</h2>${moreBtn}</div>${extraPrefix}<div class="cards-grid" ${gridClass}>${cardsHtml}</div>`,
+    archiveItems: withCovers,
+  };
+}
+
+async function renderSinglePage() {
+  const view = document.getElementById("view");
+  if (!view) return;
+  const defaultCap = Math.max(1, Number(state.config?.sectionCap) || 4);
+  const defaultOverflow = state.config?.sectionOverflow || "scroll";
+  const archives = {};
+
+  const secResults = await Promise.all((state.projects?.sections || []).map(async (sec) => {
+    const r = await renderCappedSection(sec.id, sec.title, sec.items, sec.cap ?? defaultCap, sec.overflow ?? defaultOverflow);
+    archives[sec.id] = r.archiveItems;
+    return r.html;
+  }));
+
+  const tbd = state.tbd || {};
+  const quotes = (tbd.quotes || []).map((q) => `<blockquote class="quote-box">“${esc(q.text)}” <span class="meta">— ${esc(q.context || "")}</span></blockquote>`).join("");
+  const tbdRes = await renderCappedSection("tbd", state.config?.tbdTab?.label || "Art & Misc", tbd.entries || [], tbd.cap ?? defaultCap, tbd.overflow ?? "grid", quotes);
+  archives.tbd = tbdRes.archiveItems;
+
+  const expRows = (state.resume?.experience || []).map((e) => `<div class="exp-row"><span class="exp-period">${esc(e.period || "")}</span><div><h3 class="exp-role">${esc(e.role || "")}</h3><div class="exp-org">${esc(e.org || "")}</div><p class="meta">${esc(e.notes || "")}</p></div><span class="badge">${esc(e.tag || "Entry")}</span></div>`).join("");
+  const eduRows = (state.resume?.education || []).map((e) => `<p><strong>${esc(e.school)}</strong> — ${esc(e.degree)} <span class="meta">(${esc(e.period)})</span><br />${esc(e.notes || "")}</p>`).join("");
+
+  view.innerHTML = `${secResults.join("")}<div class="sec-head" id="experience"><h2>Work Experience</h2></div><div class="exp-list">${expRows}</div><div class="sec-head" id="resume"><h2>Resume & Details</h2></div><div class="cards-grid"><article class="card"><h3>Summary</h3><p>${esc(state.resume?.summary || "")}</p></article><article class="card"><h3>Education</h3>${eduRows}</article></div>${tbdRes.html}`;
+
+  view.querySelectorAll("[data-expand]").forEach((b) => b.addEventListener("click", () => b.closest(".card")?.classList.toggle("peek-open")));
+  view.querySelectorAll("[data-log]").forEach((b) => b.addEventListener("click", () => openLogPage(b.dataset.log)));
+  view.querySelectorAll("[data-open-archive]").forEach((b) => b.addEventListener("click", () => openArchiveModal(b.dataset.openArchive, archives[b.dataset.openArchive] || [])));
 }
 
 async function openLogPage(itemId, updateHash = true) {
@@ -294,253 +400,26 @@ async function openLogPage(itemId, updateHash = true) {
   if (!item) return;
   state.activeLogId = itemId;
   if (updateHash) location.hash = `log=${encodeURIComponent(itemId)}`;
-
   const cover = await resolveCover(item);
   const log = item.log || {};
-  const labels = cfgLabels();
-  const hasMarkdown = typeof log.markdown === "string" && log.markdown.trim();
-  const contentHtml = hasMarkdown
-    ? renderMarkdownLog(log.markdown, cover || "")
-    : `<p>${inlineFormat(item.summary || "")}</p>`;
-
-  const page = document.getElementById("log-view");
-  const chrome = document.getElementById("site-chrome");
+  const page = document.getElementById("log-view"), chrome = document.getElementById("site-chrome");
   if (!page || !chrome) return;
-
-  chrome.classList.add("hidden");
-  page.classList.remove("hidden");
-  page.innerHTML = `
-    <button class="btn" id="back-to-site" type="button">${esc(labels.backToSite || "← Back to portfolio")}</button>
-    <p class="meta" style="margin-top:14px;">${esc(item.status || "Project Log")}</p>
-    <h1>${esc(item.title)}</h1>
-    ${log.subtitle ? `<p class="bio">${inlineFormat(log.subtitle)}</p>` : ""}
-    ${cover ? `<img class="log-hero-img" src="${esc(cover)}" alt="${esc(item.title)}" />` : ""}
-    ${contentHtml}
-    ${item.repoUrl ? `<p style="margin-top:20px;"><a class="btn primary" href="${esc(item.repoUrl)}" target="_blank" rel="noreferrer">${esc(labels.openRepo || "Open repository →")}</a></p>` : ""}
-  `;
-  document.getElementById("back-to-site")?.addEventListener("click", closeLogPage);
+  chrome.classList.add("hidden"); page.classList.remove("hidden");
+  page.innerHTML = `<button class="btn" id="back-to-site" type="button">${esc(cfgLabels().backToSite || "← Back to portfolio")}</button><p class="meta" style="margin-top:14px;">${esc(item.status || "Project Log")}</p><h1>${esc(item.title)}</h1>${cover ? `<img class="log-hero-img" src="${esc(cover)}" alt="${esc(item.title)}" />` : ""}${log.markdown ? renderMarkdownLog(log.markdown, cover || "") : `<p>${inlineFormat(item.summary || "")}</p>`}`;
+  document.getElementById("back-to-site")?.addEventListener("click", () => { state.activeLogId = null; page.classList.add("hidden"); chrome.classList.remove("hidden"); });
   window.scrollTo({ top: 0, behavior: "instant" });
-}
-
-function closeLogPage() {
-  state.activeLogId = null;
-  if (location.hash.startsWith("#log=")) history.replaceState(null, "", "#");
-  const page = document.getElementById("log-view");
-  const chrome = document.getElementById("site-chrome");
-  if (page) { page.classList.add("hidden"); page.innerHTML = ""; }
-  if (chrome) chrome.classList.remove("hidden");
-}
-
-async function renderCards(items) {
-  const labels = cfgLabels();
-  const cards = await Promise.all((items || []).map(async (item) => {
-    const cover = await resolveCover(item);
-    const kind = item.kind || "static";
-    const style = item.cardStyle || {};
-    const hasPeek = Boolean(item.details || item.log?.subtitle);
-    const canPeek = kind === "expand" && hasPeek;
-    const btns = [
-      canPeek && `<button class="btn" data-expand="${esc(item.id)}" type="button">${esc(labels.details || "Details")}</button>`,
-      kind === "log" && `<button class="btn primary" data-log="${esc(item.id)}" type="button">${esc(labels.openLog || "Open project log")}</button>`,
-      item.repoUrl && `<a class="btn" href="${esc(item.repoUrl)}" target="_blank" rel="noreferrer">${esc(labels.repo || "Repo")}</a>`,
-    ].filter(Boolean).join("");
-    const customStyle = [
-      style.borderColor && `--card-border:${esc(style.borderColor)};`,
-      style.color && `color:${esc(style.color)};`,
-    ].filter(Boolean).join("");
-
-    return `<article class="card" data-can-peek="${canPeek ? "1" : "0"}" style="${customStyle}">${
-      cover ? `<img class="card-cover" src="${esc(cover)}" alt="${esc(item.title)}" />` : ""
-    }<div class="card-head"><h3>${esc(item.title)}</h3><span class="badge">${esc(item.status || "")}</span></div>${
-      item.summary ? `<p>${inlineFormat(item.summary)}</p>` : ""
-    }${canPeek ? `<div class="card-peek">${inlineFormat(item.details)}</div>` : ""}${
-      btns ? `<div class="card-actions">${btns}</div>` : ""
-    }</article>`;
-  }));
-  return `<div class="cards-grid">${cards.join("")}</div>`;
-}
-
-function renderExperienceSection() {
-  const rows = (state.resume?.experience || []).map((e) =>
-    `<div class="exp-row"><span class="exp-period">${esc(e.period || "TBD")}</span><div><h3 class="exp-role">${esc(e.role || "")}</h3><div class="exp-org">${esc(e.org || "")}</div><p class="meta">${esc(e.notes || "")}</p></div><span class="badge">${esc(e.tag || "Entry")}</span></div>`
-  ).join("");
-  return `<div class="sec-head" id="experience"><h2>Work Experience</h2><span class="meta">data/resume.json</span></div><div class="exp-list">${rows}</div>`;
-}
-
-function renderResumeSection() {
-  const r = state.resume || {};
-  const resumeHref = state.config?.sectionLinks?.resume || r.pdfUrl || "";
-  const edu = (r.education || []).map((e) =>
-    `<p><strong>${esc(e.school)}</strong> — ${esc(e.degree)} <span class="meta">(${esc(e.period)})</span><br />${esc(e.notes || "")}</p>`
-  ).join("");
-  return `<div class="sec-head" id="resume"><h2>Resume & Details</h2>${
-    resumeHref ? `<a class="sec-action" href="${esc(resumeHref)}" download>Download PDF →</a>` : ""
-  }</div><div class="cards-grid"><article class="card"><h3>Summary</h3><p>${esc(r.summary || "")}</p></article><article class="card"><h3>Education</h3>${
-    edu || `<p class="meta">Add entries in data/resume.json.</p>`
-  }</article></div>`;
-}
-
-async function renderSinglePage() {
-  const view = document.getElementById("view");
-  if (!view) return;
-  const links = state.config?.sectionLinks || {};
-  const exploreLabel = cfgLabels().exploreAll || "Explore all →";
-
-  const projectBlocks = (await Promise.all((state.projects?.sections || []).map(async (sec) => {
-    const href = links[sec.id] || "";
-    return `<div class="sec-head" id="${esc(sec.id)}"><h2>${esc(sec.title)}</h2>${
-      href ? `<a class="sec-action" href="${esc(href)}" target="_blank" rel="noreferrer">${esc(exploreLabel)}</a>` : ""
-    }</div>${await renderCards(sec.items)}`;
-  }))).join("");
-
-  const tbd = state.tbd || {};
-  const tbdLabel = state.config?.tbdTab?.label || "Art & Misc";
-  const quotes = (tbd.quotes || []).map((q) =>
-    `<blockquote class="quote-box">“${esc(q.text)}” <span class="meta">— ${esc(q.context || "")}</span></blockquote>`
-  ).join("");
-  const tbdBlock = `<div class="sec-head" id="tbd"><h2>${esc(tbdLabel)}</h2>${
-    links.tbd ? `<a class="sec-action" href="${esc(links.tbd)}" target="_blank" rel="noreferrer">${esc(exploreLabel)}</a>` : ""
-  }</div>${quotes}${await renderCards(tbd.entries || [])}`;
-
-  view.innerHTML = `${projectBlocks}${renderExperienceSection()}${renderResumeSection()}${tbdBlock}`;
-  view.querySelectorAll("[data-expand]").forEach((b) => b.addEventListener("click", () => b.closest(".card")?.classList.toggle("peek-open")));
-  view.querySelectorAll("[data-log]").forEach((b) => b.addEventListener("click", () => openLogPage(b.dataset.log)));
-}
-
-function ensureTouchControls(stage, canvas) {
-  if (!stage || stage.querySelector(".game-touch-bar")) return;
-  const bar = document.createElement("div");
-  bar.className = "game-touch-bar";
-  bar.style.cssText = "display:flex;gap:10px;margin-top:10px;justify-content:center;";
-  bar.innerHTML = `
-    <button class="btn" id="game-left-btn" type="button" style="flex:1;max-width:160px;padding:12px;">◀ Left</button>
-    <button class="btn" id="game-right-btn" type="button" style="flex:1;max-width:160px;padding:12px;">Right ▶</button>
-  `;
-  canvas.insertAdjacentElement("afterend", bar);
-}
-
-function startMiniGame() {
-  const canvas = document.getElementById("game-canvas");
-  const scoreEl = document.getElementById("game-score");
-  const stage = document.getElementById("game-stage");
-  if (!canvas || !scoreEl) return;
-  ensureTouchControls(stage, canvas);
-  canvas.style.touchAction = "none";
-
-  const ctx = canvas.getContext("2d");
-  const keys = new Set();
-  let touchDir = 0;
-
-  const down = (e) => keys.add(e.key.toLowerCase());
-  const up = (e) => keys.delete(e.key.toLowerCase());
-  window.addEventListener("keydown", down);
-  window.addEventListener("keyup", up);
-
-  const leftBtn = document.getElementById("game-left-btn");
-  const rightBtn = document.getElementById("game-right-btn");
-  const setLeftOn = () => { touchDir = -1; };
-  const setRightOn = () => { touchDir = 1; };
-  const clearDir = () => { touchDir = 0; };
-  leftBtn?.addEventListener("pointerdown", setLeftOn);
-  rightBtn?.addEventListener("pointerdown", setRightOn);
-  window.addEventListener("pointerup", clearDir);
-  window.addEventListener("pointercancel", clearDir);
-
-  let touchTargetX = null;
-  const onTouchMove = (e) => {
-    const t = e.touches?.[0];
-    if (!t) return;
-    const rect = canvas.getBoundingClientRect();
-    touchTargetX = ((t.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
-  };
-  const onTouchEnd = () => { touchTargetX = null; };
-  canvas.addEventListener("touchstart", onTouchMove, { passive: true });
-  canvas.addEventListener("touchmove", onTouchMove, { passive: true });
-  canvas.addEventListener("touchend", onTouchEnd, { passive: true });
-
-  let px = canvas.width / 2, score = 0, frame = 0;
-  const drops = [];
-  const cleanup = () => {
-    window.removeEventListener("keydown", down);
-    window.removeEventListener("keyup", up);
-    leftBtn?.removeEventListener("pointerdown", setLeftOn);
-    rightBtn?.removeEventListener("pointerdown", setRightOn);
-    window.removeEventListener("pointerup", clearDir);
-    window.removeEventListener("pointercancel", clearDir);
-    canvas.removeEventListener("touchstart", onTouchMove);
-    canvas.removeEventListener("touchmove", onTouchMove);
-    canvas.removeEventListener("touchend", onTouchEnd);
-  };
-
-  const tick = () => {
-    if (!state.gameActive) { cleanup(); return; }
-    frame += 1;
-    if (keys.has("arrowleft") || keys.has("a") || touchDir < 0) px -= 6.5;
-    if (keys.has("arrowright") || keys.has("d") || touchDir > 0) px += 6.5;
-    if (touchTargetX !== null) px += (touchTargetX - px) * 0.28;
-    px = Math.max(18, Math.min(canvas.width - 18, px));
-
-    if (frame % 24 === 0) drops.push({ x: 20 + Math.random() * (canvas.width - 40), y: -8, v: 2.5 + Math.min(4, score * 0.08) });
-
-    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--bg").trim() || "#0d0f12";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#dce2d5";
-    ctx.fillRect(px - 16, canvas.height - 24, 32, 10);
-
-    for (let i = drops.length - 1; i >= 0; i -= 1) {
-      const d = drops[i]; d.y += d.v;
-      ctx.fillRect(d.x - 5, d.y - 5, 10, 10);
-      if (Math.abs(d.x - px) < 20 && d.y > canvas.height - 32 && d.y < canvas.height - 12) {
-        score = 0; drops.length = 0; scoreEl.textContent = "Score: 0 (reset)"; break;
-      }
-      if (d.y > canvas.height + 12) { drops.splice(i, 1); score += 1; scoreEl.textContent = `Score: ${score}`; }
-    }
-    state.gameLoopId = requestAnimationFrame(tick);
-  };
-  state.gameLoopId = requestAnimationFrame(tick);
-}
-
-function centerGameStage() {
-  const stage = document.getElementById("game-stage");
-  if (!stage) return;
-  requestAnimationFrame(() => {
-    stage.scrollIntoView({ behavior: "smooth", block: "center" });
-    setTimeout(() => {
-      const rect = stage.getBoundingClientRect();
-      const idealTop = window.scrollY + rect.top - Math.max(16, (window.innerHeight - rect.height) / 2);
-      if (Math.abs(window.scrollY - idealTop) > 48) {
-        window.scrollTo({ top: Math.max(0, idealTop), behavior: "smooth" });
-      }
-    }, 260);
-  });
-}
-
-function setGameMode(on) {
-  state.gameActive = on;
-  document.body.classList.toggle("crt-phosphor", on);
-  document.body.classList.toggle("game-focus", on);
-  applyThemeConfig();
-  const btn = document.getElementById("game-toggle");
-  const stage = document.getElementById("game-stage");
-  if (btn) btn.setAttribute("aria-pressed", String(on));
-  if (stage) stage.classList.toggle("hidden", !on);
-  cancelAnimationFrame(state.gameLoopId);
-  if (on) { centerGameStage(); startMiniGame(); }
-  updateMatDimming();
 }
 
 function showThemeEgg(text) {
   const el = document.getElementById("theme-egg");
   if (!el) return;
-  const eggCfg = state.config?.themeEgg || {};
-  const chance = Math.max(0, Math.min(1, Number(eggCfg.chance ?? 1)));
-  const durationMs = Math.max(300, Number(eggCfg.durationMs ?? 1800));
-  if (Math.random() > chance) return;
-
+  const egg = state.config?.themeEgg || {};
+  if (Math.random() > Math.max(0, Math.min(1, Number(egg.chance ?? 1)))) return;
+  el.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100vw - 24px);overflow-wrap:anywhere;z-index:95;padding:8px 14px;border-radius:8px;background:var(--panel);border:1px solid var(--line);";
   el.textContent = text;
   el.classList.remove("hidden");
   clearTimeout(state.eggTimer);
-  state.eggTimer = setTimeout(() => el.classList.add("hidden"), durationMs);
+  state.eggTimer = setTimeout(() => el.classList.add("hidden"), Math.max(300, Number(egg.durationMs ?? 1800)));
 }
 
 function setLightMode(on, showEgg = false) {
@@ -550,52 +429,92 @@ function setLightMode(on, showEgg = false) {
   applyThemeConfig();
   const btn = document.getElementById("theme-toggle");
   if (btn) { btn.setAttribute("aria-pressed", String(on)); btn.textContent = on ? "Dark Mode" : "Light Mode"; }
-  if (showEgg) showThemeEgg(on ? "Let there be light!" : "We all hate eye strain");
-}
-
-function updateMatDimming() {
-  const ratio = Math.max(0, 1 - window.scrollY / (Number(state.config?.bgFadeMaxScroll) || 900));
-  if (state.config?.bgDim != null) {
-    document.documentElement.style.setProperty("--bg-dim", String(state.config.bgDim));
-  } else {
-    const bgFloor = state.gameActive ? 0.25 : 0.45;
-    document.documentElement.style.setProperty("--bg-dim", (bgFloor + (1 - bgFloor) * ratio).toFixed(3));
+  if (showEgg) {
+    const egg = state.config?.themeEgg || {};
+    showThemeEgg(on ? (egg.lightText || "Let there be light!") : (egg.darkText || "We all hate eye strain"));
   }
-  const mat = document.querySelector(".mat-header-grid");
-  if (!mat || state.config?.showGrid === false) return;
-  const floor = state.gameActive ? 0.1 : 0.28;
-  const ceil = state.gameActive ? 0.25 : 1;
-  mat.style.opacity = String(floor + (ceil - floor) * ratio);
 }
 
-window.addEventListener("scroll", updateMatDimming, { passive: true });
-window.addEventListener("hashchange", () => {
-  if (location.hash.startsWith("#log=")) openLogPage(decodeURIComponent(location.hash.slice(5)), false);
-  else if (state.activeLogId) closeLogPage();
-});
+function startMiniGame() {
+  const canvas = document.getElementById("game-canvas"), scoreEl = document.getElementById("game-score"), stage = document.getElementById("game-stage");
+  if (!canvas || !scoreEl) return;
+  if (stage && !stage.querySelector(".game-touch-bar")) {
+    const bar = document.createElement("div");
+    bar.className = "game-touch-bar";
+    bar.style.cssText = "display:flex;gap:10px;margin-top:10px;justify-content:center;";
+    bar.innerHTML = `<button class="btn" id="game-left-btn" type="button" style="flex:1;max-width:160px;padding:12px;">◀ Left</button><button class="btn" id="game-right-btn" type="button" style="flex:1;max-width:160px;padding:12px;">Right ▶</button>`;
+    canvas.insertAdjacentElement("afterend", bar);
+  }
+  canvas.style.touchAction = "none";
+  const ctx = canvas.getContext("2d");
+  const keys = new Set();
+  let touchDir = 0, touchX = null;
+  const down = (e) => keys.add(e.key.toLowerCase()), up = (e) => keys.delete(e.key.toLowerCase());
+  window.addEventListener("keydown", down); window.addEventListener("keyup", up);
+  const leftBtn = document.getElementById("game-left-btn"), rightBtn = document.getElementById("game-right-btn");
+  const lOn = () => { touchDir = -1; }, rOn = () => { touchDir = 1; }, clr = () => { touchDir = 0; };
+  leftBtn?.addEventListener("pointerdown", lOn); rightBtn?.addEventListener("pointerdown", rOn);
+  window.addEventListener("pointerup", clr); window.addEventListener("pointercancel", clr);
+  const onTouch = (e) => { const t = e.touches?.[0]; if (!t) return; const r = canvas.getBoundingClientRect(); touchX = ((t.clientX - r.left) / Math.max(1, r.width)) * canvas.width; };
+  const onEnd = () => { touchX = null; };
+  canvas.addEventListener("touchstart", onTouch, { passive: true }); canvas.addEventListener("touchmove", onTouch, { passive: true }); canvas.addEventListener("touchend", onEnd, { passive: true });
+
+  let px = canvas.width / 2, score = 0, frame = 0;
+  const drops = [];
+  const tick = () => {
+    if (!state.gameActive) {
+      window.removeEventListener("keydown", down); window.removeEventListener("keyup", up);
+      leftBtn?.removeEventListener("pointerdown", lOn); rightBtn?.removeEventListener("pointerdown", rOn);
+      window.removeEventListener("pointerup", clr); window.removeEventListener("pointercancel", clr);
+      canvas.removeEventListener("touchstart", onTouch); canvas.removeEventListener("touchmove", onTouch); canvas.removeEventListener("touchend", onEnd);
+      return;
+    }
+    frame += 1;
+    if (keys.has("arrowleft") || keys.has("a") || touchDir < 0) px -= 6.5;
+    if (keys.has("arrowright") || keys.has("d") || touchDir > 0) px += 6.5;
+    if (touchX !== null) px += (touchX - px) * 0.28;
+    px = Math.max(18, Math.min(canvas.width - 18, px));
+    if (frame % 24 === 0) drops.push({ x: 20 + Math.random() * (canvas.width - 40), y: -8, v: 2.5 + Math.min(4, score * 0.08) });
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--bg").trim() || "#0d0f12";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#dce2d5";
+    ctx.fillRect(px - 16, canvas.height - 24, 32, 10);
+    for (let i = drops.length - 1; i >= 0; i -= 1) {
+      const d = drops[i]; d.y += d.v; ctx.fillRect(d.x - 5, d.y - 5, 10, 10);
+      if (Math.abs(d.x - px) < 20 && d.y > canvas.height - 32 && d.y < canvas.height - 12) { score = 0; drops.length = 0; scoreEl.textContent = "Score: 0 (reset)"; break; }
+      if (d.y > canvas.height + 12) { drops.splice(i, 1); score += 1; scoreEl.textContent = `Score: ${score}`; }
+    }
+    state.gameLoopId = requestAnimationFrame(tick);
+  };
+  state.gameLoopId = requestAnimationFrame(tick);
+}
+
+function setGameMode(on) {
+  state.gameActive = on;
+  document.body.classList.toggle("crt-phosphor", on);
+  applyThemeConfig();
+  const stage = document.getElementById("game-stage");
+  if (stage) stage.classList.toggle("hidden", !on);
+  cancelAnimationFrame(state.gameLoopId);
+  if (on && stage) {
+    requestAnimationFrame(() => {
+      stage.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => {
+        const r = stage.getBoundingClientRect();
+        window.scrollTo({ top: Math.max(0, window.scrollY + r.top - Math.max(16, (window.innerHeight - r.height) / 2)), behavior: "smooth" });
+      }, 260);
+    });
+    startMiniGame();
+  }
+}
 
 async function applyDropInBackground() {
   const cfgBg = toWebPath(state.config?.bgImage);
-  if (state.config?.bgDim != null) {
-    document.documentElement.style.setProperty("--bg-dim", String(state.config.bgDim));
+  if (state.config?.bgDim != null) document.documentElement.style.setProperty("--bg-dim", String(state.config.bgDim));
+  if (cfgBg && await probeImage(cfgBg)) {
+    document.documentElement.style.setProperty("--bg-photo", `url("${cfgBg}")`);
+    document.body.classList.add("has-bg-photo");
   }
-  if (cfgBg) {
-    const hit = await probeImage(cfgBg);
-    if (hit) {
-      document.documentElement.style.setProperty("--bg-photo", `url("${hit}")`);
-      document.body.classList.add("has-bg-photo");
-      return;
-    }
-  }
-  for (const ext of ["jpg", "png", "webp"]) {
-    const hit = await probeImage(`./assets/bg/current.${ext}`);
-    if (hit) {
-      document.documentElement.style.setProperty("--bg-photo", `url("${hit}")`);
-      document.body.classList.add("has-bg-photo");
-      return;
-    }
-  }
-  document.body.classList.remove("has-bg-photo");
 }
 
 async function init() {
@@ -607,12 +526,14 @@ async function init() {
   ]);
   state.config = config; state.projects = projects; state.tbd = tbd; state.resume = resume;
 
-  setLightMode(state.lightMode, false);
-  document.body.classList.toggle("no-grid", state.config?.showGrid === false);
+  const savedTheme = localStorage.getItem("theme");
+  const defaultLight = config?.defaultTheme === "light";
+  setLightMode(savedTheme ? savedTheme === "light" : defaultLight, false);
+
   renderHeader();
+  renderCornerWidget();
   await applyDropInBackground();
   await renderSinglePage();
-  updateMatDimming();
 
   if (location.hash.startsWith("#log=")) await openLogPage(decodeURIComponent(location.hash.slice(5)), false);
   document.getElementById("theme-toggle")?.addEventListener("click", () => setLightMode(!state.lightMode, true));
