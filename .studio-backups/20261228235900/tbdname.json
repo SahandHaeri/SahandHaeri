@@ -1,0 +1,25 @@
+{
+  "quotes": [],
+  "entries": [
+    {
+      "id": "TEST1",
+      "slug": "TEST1",
+      "kind": "expand",
+      "showCover": true,
+      "pinned": false,
+      "title": "My First Test Post",
+      "status": "TEST1",
+      "summary": "If this gets shown, THE TEST HAS WORKED!! \nHELLO WORLD",
+      "cardStyle": {
+        "color": "#eef2f6",
+        "borderColor": "#2a3340"
+      },
+      "details": "IF THIS ALSO GETS SHOWN THEN THE TEST WAS REEALLY GOOD!",
+      "log": {
+        "subtitle": "",
+        "markdown": "\n![cover](./assets/projects/TEST/cover.gif)\n"
+      }
+    }
+  ],
+  "description": "Things that inspire me currently."
+}
