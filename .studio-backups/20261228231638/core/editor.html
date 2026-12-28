@@ -1,0 +1,1480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfolio Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .studio-shell { max-width: 1180px; margin: 18px auto 72px; padding: 0 18px; }
+    .studio-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .studio-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .boxes-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 0.78rem; color: var(--muted); }
+    input, select, textarea { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font: inherit; font-size: 0.84rem; }
+    textarea { min-height: 110px; resize: vertical; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .color-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .char-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .char-chip { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font-size: 0.78rem; }
+    .char-chip input[type="color"] { width: 32px; height: 24px; padding: 0; border: none; background: transparent; }
+    .quote-color-row, .item-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); margin-top: 6px; font-size: 0.82rem; }
+    .fitter-box { border: 1px dashed var(--line); border-radius: 8px; padding: 10px; margin-top: 10px; background: rgba(0, 0, 0, 0.14); }
+    .preview-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--bg); }
+    .carousel-thumb { width: 42px; height: 28px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+    .log-console { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 0.78rem; white-space: pre-wrap; max-height: 320px; overflow: auto; }
+    .toast-stack { position: fixed; right: 16px; bottom: 16px; z-index: 120; display: flex; flex-direction: column; gap: 8px; }
+    .toast { background: var(--panel); color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; padding: 9px 13px; font-size: 0.82rem; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 110; background: rgba(5, 8, 12, 0.78); display: grid; place-items: center; padding: 16px; }
+    .modal-card { width: min(560px, 100%); }
+    @media (max-width: 900px) { .boxes-layout, .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="mat-header-grid"></div>
+  <div class="studio-shell">
+    <div class="studio-top">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong>Portfolio Studio</strong>
+        <span class="badge" id="mode-badge">Checking...</span>
+      </div>
+      <div class="toolbar" style="margin:0;">
+        <a class="btn" href="./index.html" target="_blank" rel="noreferrer">Site</a>
+        <a class="btn" href="./preview.html" target="_blank" rel="noreferrer">Preview</a>
+        <button class="btn primary" id="save-all" type="button">Save All JSON</button>
+        <button class="btn" id="push-btn" type="button">Fix &amp; Push to GitHub</button>
+      </div>
+    </div>
+
+    <div class="studio-tabs" id="studio-tabs">
+      <button class="btn primary" data-tab="boxes" type="button">Boxes &amp; Sections</button>
+      <button class="btn" data-tab="order" type="button">Section Order</button>
+      <button class="btn" data-tab="config" type="button">Hero &amp; Config</button>
+      <button class="btn" data-tab="visual" type="button">Visuals</button>
+      <button class="btn" data-tab="resume" type="button">Resume</button>
+      <button class="btn" data-tab="recovery" type="button">Snapshots</button>
+      <button class="btn" data-tab="debug" type="button">Debug</button>
+    </div>
+
+    <input type="file" id="file-picker" class="hidden" accept="image/*" />
+    <input type="file" id="social-icon-picker" class="hidden" accept="image/*,.svg" />
+    <input type="file" id="favicon-picker" class="hidden" accept="image/*,.ico,.svg" />
+    <input type="file" id="docs-picker" class="hidden" multiple />
+
+    <section id="panel-boxes" class="boxes-layout">
+      <div class="card">
+        <div class="field">
+          <label>Section</label>
+          <div style="display:grid;grid-template-columns:1fr auto auto auto;gap:6px;">
+            <select id="section-select"></select>
+            <button class="btn" id="add-section-btn" type="button">+ Section</button>
+            <button class="btn" id="rename-section-btn" type="button">Rename</button>
+            <button class="btn" id="del-section-btn" type="button">Delete</button>
+          </div>
+        </div>
+
+        <div id="tbd-quotes-box" class="fitter-box hidden">
+          <div class="meta" style="margin-bottom:6px;"><strong>Bench / Art &amp; Misc Quotes</strong></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;">
+            <input id="tbd-quote-text" placeholder="Quote text" />
+            <input id="tbd-quote-context" placeholder="Context / source" />
+            <button class="btn" id="add-tbd-quote-btn" type="button">+ Quote</button>
+          </div>
+          <div id="tbd-quotes-list"></div>
+          <div class="toolbar" style="margin-top:6px;"><button class="btn" id="clear-tbd-quotes-btn" type="button">Clear Quotes</button></div>
+        </div>
+
+        <details open class="fitter-box">
+          <summary class="meta"><strong>Section Note, Action Button &amp; Carousel</strong></summary>
+          <div class="field" style="margin-top:8px;"><label>Section Note / Description</label><textarea id="sec-description" style="min-height:64px;"></textarea></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+            <div class="field" style="margin:0;"><label>Button Text</label><input id="sec-act-label" placeholder="e.g. Explore more / My other works" /></div>
+            <div class="field" style="margin:0;"><label>Button Mode</label>
+              <select id="sec-act-mode">
+                <option value="grid">grid (Start Menu index)</option>
+                <option value="link">link (external URL)</option>
+                <option value="downloader">downloader (file grid)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:end;">
+            <div class="field" style="margin:0;"><label>Carousel Limit (boxes per page)</label><input id="sec-carousel-limit" type="number" min="1" max="24" value="4" /></div>
+            <div class="field" style="margin:0;"><label>Showcase Layout</label>
+              <select id="sec-carousel-showcase-mode">
+                <option value="2">Showcase first 2 boxes</option>
+                <option value="1">Showcase only 1 box</option>
+                <option value="0">Normal grid (no showcase)</option>
+              </select>
+            </div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.82rem;margin-top:6px;">
+            <input id="sec-show-view-more" type="checkbox" checked style="width:auto;" />Show "View more" overflow button
+          </label>
+          <div class="field" style="margin-top:8px;"><label>Link URL (for link mode)</label><input id="sec-act-url" placeholder="https://..." /></div>
+          <div id="sec-act-files-wrap" class="hidden">
+            <div class="toolbar">
+              <button class="btn" id="sec-pick-files" type="button">+ Upload Files (PDF/DOC/DOCX)</button>
+              <button class="btn" id="sec-add-file-url" type="button">+ Add File Path</button>
+            </div>
+            <div id="sec-act-files-list"></div>
+          </div>
+          <button class="btn primary" id="sec-act-apply" type="button">Save Section Action, Note &amp; Carousel</button>
+        </details>
+
+        <div id="items-list"></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:12px 0;" />
+        <div class="toolbar">
+          <button class="btn primary" data-new-kind="static" type="button">+ Static Box</button>
+          <button class="btn primary" data-new-kind="expand" type="button">+ Detail Box</button>
+          <button class="btn primary" data-new-kind="log" type="button">+ Log Box</button>
+        </div>
+        <div class="field"><label>Box Type</label>
+          <select id="item-kind"><option value="static">static</option><option value="expand">expand (Detail Box)</option><option value="log">log (Blog/Log Box)</option></select>
+        </div>
+        <div class="field"><label>ID &amp; Title</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="item-id" placeholder="id" /><input id="item-title" placeholder="Title" /></div>
+        </div>
+        <div class="field"><label>Status &amp; Repo URL</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="item-status" placeholder="Status" /><input id="item-repo" placeholder="https://..." /></div>
+        </div>
+        <div class="color-bar">
+          <div class="field" style="margin:0;"><label>Card Text Color</label><input id="item-color" type="color" value="#eef2f6" /></div>
+          <div class="field" style="margin:0;"><label>Card Border Color</label><input id="item-border" type="color" value="#2a3340" /></div>
+        </div>
+        <div class="toolbar">
+          <button class="btn" data-wrap="**|**" type="button">Bold</button>
+          <button class="btn" data-wrap="*|*" type="button">Italic</button>
+          <button class="btn" data-line="## " type="button">Heading</button>
+          <button class="btn" data-line="### " type="button">Subheading</button>
+          <button class="btn" id="pick-cover-img" type="button">Cover Picture</button>
+          <button class="btn" id="pick-mid-img" type="button">Middle Picture</button>
+          <button class="btn" id="pick-bot-img" type="button">Bottom Picture</button>
+        </div>
+        <div class="field"><label>Summary &amp; Details</label>
+          <textarea id="item-summary" style="min-height:70px;"></textarea>
+          <input id="item-details" placeholder="Expandable details text" style="margin-top:6px;" />
+        </div>
+        <div class="field"><label>Blog / Log Body</label><textarea id="item-md"></textarea></div>
+        <div class="toolbar">
+          <button class="btn primary" id="apply-item" type="button">Apply to Section</button>
+          <button class="btn" id="copy-entry" type="button">Copy JSON</button>
+        </div>
+      </div>
+
+      <div class="preview-box">
+        <div class="meta" style="margin-bottom:8px;">Live Box &amp; Log Preview (cover shown once)</div>
+        <div id="live-preview"></div>
+      </div>
+    </section>
+
+    <section id="panel-order" class="card hidden">
+      <h3 style="margin-top:0;">Section Order (Navigation Bar &amp; Page Flow)</h3>
+      <p class="meta">Reorder project sections, Work Experience, Resume, and Art &amp; Misc safely. Both top jump links and page blocks follow this order.</p>
+      <div id="section-order-list"></div>
+      <div class="toolbar" style="margin-top:10px;">
+        <button class="btn" id="reset-order-btn" type="button">Reset Default Order</button>
+        <button class="btn primary" id="apply-order-btn" type="button">Apply Section Order</button>
+      </div>
+    </section>
+
+    <section id="panel-config" class="card hidden">
+      <div class="field"><label>Owner &amp; Role</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="cfg-owner" /><input id="cfg-role" /></div>
+      </div>
+
+      <div class="fitter-box">
+        <div class="meta" style="margin-bottom:6px;"><strong>Hero Text Colors</strong> (Name, Role, Bio, Typewriter &amp; HW Strip)</div>
+        <div class="color-bar" style="margin-bottom:8px;">
+          <div class="field" style="margin:0;"><label>Name Color</label><input id="hero-col-name" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Role Color</label><input id="hero-col-role" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Bio Color</label><input id="hero-col-bio" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Typewriter Color</label><input id="hero-col-tw" type="color" /></div>
+          <div class="field" style="margin:0;"><label>HW Strip Color</label><input id="hero-col-hw" type="color" /></div>
+        </div>
+        <div class="toolbar" style="margin:0;">
+          <label style="display:inline-flex;align-items:center;gap:4px;"><input id="char-lock-light" type="checkbox" style="width:auto;" />Keep custom hero colors in Light Mode</label>
+          <button class="btn" id="hero-col-reset" type="button">Reset Hero Colors</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Per-Character Name Colors (click any letter's color box)</label>
+        <div class="toolbar">
+          <input id="char-paint-color" type="color" value="#7dff9e" style="width:52px;padding:2px;" />
+          <button class="btn" id="char-clear-colors" type="button">Reset Char Colors</button>
+        </div>
+        <div class="char-grid" id="name-char-grid"></div>
+      </div>
+
+      <div class="field"><label>Hero Bio</label><textarea id="cfg-bio" style="min-height:80px;"></textarea></div>
+
+      <div class="field">
+        <label>Typewriter Quotes (one per line — add, edit, or remove)</label>
+        <textarea id="cfg-greetings" style="min-height:110px;"></textarea>
+        <div class="toolbar" style="margin-top:6px;">
+          <input id="cfg-new-quote" placeholder="Add a new typewriter quote..." style="flex:1;min-width:220px;" />
+          <button class="btn" id="cfg-add-quote" type="button">+ Add Quote</button>
+        </div>
+        <div id="greeting-colors-list" class="fitter-box" style="margin-top:6px;"></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px;">
+          <div><label class="meta">Type ms</label><input id="cfg-type-ms" type="number" min="16" max="300" /></div>
+          <div><label class="meta">Delete ms</label><input id="cfg-delete-ms" type="number" min="12" max="200" /></div>
+          <div><label class="meta">Hold end ms</label><input id="cfg-hold-ms" type="number" min="100" max="5000" /></div>
+          <div><label class="meta">Next delay ms</label><input id="cfg-next-ms" type="number" min="50" max="3000" /></div>
+        </div>
+      </div>
+
+      <div class="fitter-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <span class="meta"><strong>Compute / HW Strip &amp; News Bars</strong></span>
+          <div class="toolbar" style="margin:0;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.82rem;">
+              <input id="cfg-hw-hidden" type="checkbox" style="width:auto;" />Hide HW strip
+            </label>
+            <button class="btn" id="delete-hw-strip-btn" type="button">Delete HW Strip</button>
+          </div>
+        </div>
+        <input id="cfg-hw-strip" placeholder="Hardware strip text (leave empty to delete)" />
+        <div class="toolbar" style="margin-top:8px;">
+          <button class="btn" id="add-news-bar-btn" type="button">+ Add News / Status Bar (posts on top)</button>
+        </div>
+        <div id="news-bars-list"></div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;" />
+      <h3>Hero Art Slot, Carousel &amp; Sizing (Off by default)</h3>
+      <div class="toolbar">
+        <label style="display:inline-flex;align-items:center;gap:6px;"><input id="hero-art-enabled" type="checkbox" style="width:auto;" />Enable Hero Art Slot</label>
+        <label style="display:inline-flex;align-items:center;gap:6px;"><input id="hero-art-carousel" type="checkbox" style="width:auto;" />Carousel (auto-rotate when 2+ items)</label>
+        <span class="meta">Interval (ms):</span>
+        <input id="hero-art-interval" type="number" min="1200" max="30000" step="200" value="4200" style="width:100px;" />
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+        <div class="field"><label>Mode</label>
+          <select id="hero-art-mode">
+            <option value="ascii">ascii</option>
+            <option value="image">image</option>
+            <option value="gif">gif</option>
+            <option value="particles">particles (reactive canvas)</option>
+          </select>
+        </div>
+        <div class="field"><label>Particle Preset</label>
+          <select id="hero-particle-style">
+            <option value="dots">dots</option>
+            <option value="glyph">glyph</option>
+          </select>
+        </div>
+        <div class="field"><label>Density (8-34)</label>
+          <input id="hero-particle-density" type="number" min="8" max="34" value="20" />
+        </div>
+      </div>
+      <div class="field"><label>Custom Particle Characters / ASCII Style Input (overrides preset when set)</label>
+        <input id="hero-custom-glyphs" placeholder="e.g. .:*#@ or ◈◇✦" />
+      </div>
+      <div class="field"><label>Image / GIF File (from computer)</label>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+          <input id="hero-art-url" placeholder="./assets/hero-art.png" />
+          <button class="btn" id="pick-hero-art-file" type="button">Choose File</button>
+        </div>
+      </div>
+      <div class="field"><label>ASCII / Dotted Portrait Source</label>
+        <textarea id="hero-art-ascii" style="min-height:90px;"></textarea>
+      </div>
+
+      <div class="fitter-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <span class="meta"><strong>Hero Art Rotation Queue</strong> (<span id="hero-carousel-count">0</span> items — single item stays normal)</span>
+          <div class="toolbar" style="margin:0;">
+            <button class="btn primary" id="hero-carousel-add-current" type="button">+ Add Current Art to Rotation</button>
+            <button class="btn" id="hero-carousel-clear" type="button">Clear Queue</button>
+          </div>
+        </div>
+        <div id="hero-carousel-list"></div>
+      </div>
+
+      <div class="fitter-box">
+        <div class="meta" style="margin-bottom:6px;">
+          <strong>ASCII / Braille Fitter</strong> — Recommended slot: ~<strong>64 cols × 24 rows</strong> ·
+          <span id="ascii-stats">0 chars · 0×0</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;">
+          <div><label class="meta">Target Cols</label><input id="ascii-target-cols" type="number" min="16" max="140" value="64" /></div>
+          <div><label class="meta">Target Rows</label><input id="ascii-target-rows" type="number" min="8" max="60" value="24" /></div>
+          <div><label class="meta">Convert Style</label>
+            <select id="ascii-convert-mode">
+              <option value="keep">Keep Braille / Fit</option>
+              <option value="blocks">Map to ASCII Ramp ( .:-=+*#%@ )</option>
+              <option value="glyphs">Map to Dense Glyphs ( ·+░▒▓█ )</option>
+            </select>
+          </div>
+        </div>
+        <div class="toolbar" style="margin:0;">
+          <button class="btn" id="ascii-trim-btn" type="button">Trim Empty Edges</button>
+          <button class="btn primary" id="ascii-fit-btn" type="button">Fit &amp; Convert ASCII</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+        <div class="field"><label>Hero Max Width: <span id="lbl-hero-w">960</span>px</label><input id="hero-max-w" type="range" min="640" max="1400" step="20" /></div>
+        <div class="field"><label>Hero Min Height: <span id="lbl-hero-h">0</span>px</label><input id="hero-min-h" type="range" min="0" max="520" step="10" /></div>
+        <div class="field"><label>Padding Y: <span id="lbl-pad-y">20</span>px</label><input id="hero-pad-y" type="range" min="8" max="64" step="2" /></div>
+        <div class="field"><label>Padding X: <span id="lbl-pad-x">22</span>px</label><input id="hero-pad-x" type="range" min="10" max="64" step="2" /></div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;" />
+      <h3>Theme Easter Egg &amp; Default Mode</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div class="field"><label>Default Theme</label>
+          <select id="cfg-default-theme"><option value="dark">dark</option><option value="light">light</option></select>
+        </div>
+        <div class="field"><label>Light Mode Egg Text</label><input id="cfg-egg-light" /></div>
+        <div class="field"><label>Dark Mode Egg Text</label><input id="cfg-egg-dark" /></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input id="cfg-egg-chance" type="number" step="0.05" min="0" max="1" placeholder="Chance (0-1)" />
+        <input id="cfg-egg-ms" type="number" step="100" min="300" max="8000" placeholder="Duration ms" />
+      </div>
+
+      <div class="fitter-box" style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="meta"><strong>Footer Hero Settings</strong> (centered by default)</span>
+          <button class="btn" id="clear-footer-btn" type="button">Clear Footer</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div class="field" style="margin:0;"><label>Alignment</label>
+            <select id="cfg-footer-align">
+              <option value="center">center (bottom middle)</option>
+              <option value="left">left</option>
+              <option value="right">right</option>
+            </select>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.82rem;padding-top:18px;">
+            <input id="cfg-footer-boxed" type="checkbox" checked style="width:auto;" />Show border &amp; panel
+          </label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="cfg-footer-mark" placeholder="© 2026" />
+          <input id="cfg-footer-title" placeholder="Footer Title" />
+          <input id="cfg-footer-tagline" placeholder="Footer Tagline" />
+          <input id="cfg-footer-note" placeholder="Footer Note" />
+        </div>
+        <div class="field" style="margin-top:8px;">
+          <label>Footer Links (one per line as <code>Label | https://url</code>, or JSON array)</label>
+          <textarea id="cfg-footer-links" style="min-height:70px;" placeholder="GitHub | https://github.com/you&#10;Email | mailto:you@example.com"></textarea>
+        </div>
+      </div>
+
+      <div class="field"><label>Palette Text Color Bar (Active Palette)</label>
+        <select id="cfg-palette-mode" style="margin-bottom:8px;">
+          <option value="dark">dark</option>
+          <option value="light">light</option>
+          <option value="crt">crt</option>
+        </select>
+        <div class="color-bar">
+          <div class="field" style="margin:0;"><label>Hero Name</label><input id="tc-name" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Role</label><input id="tc-role" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Bio</label><input id="tc-bio" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Typewriter</label><input id="tc-typewriter" type="color" /></div>
+          <div class="field" style="margin:0;"><label>HW Strip</label><input id="tc-hwStrip" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Headings</label><input id="tc-headings" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Body</label><input id="tc-body" type="color" /></div>
+          <div class="field" style="margin:0;"><label>Accent</label><input id="tc-accent" type="color" /></div>
+        </div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;" />
+      <h3>Social Links &amp; SVG / PNG Normalizer</h3>
+      <div class="fitter-box">
+        <div class="toolbar">
+          <button class="btn primary" id="add-social-link-btn" type="button">+ Add Social Link (like GitHub/LinkedIn)</button>
+          <button class="btn" id="add-social-id-btn" type="button">+ Add ID Text Badge</button>
+        </div>
+        <div class="meta" style="margin-bottom:8px;">
+          Recommended icon height: <strong>16px</strong> (range: 14px–24px) ·
+          <input id="social-height-bar" type="range" min="12" max="32" value="16" style="width:140px;display:inline-block;vertical-align:middle;" />
+          <span id="social-height-lbl">16px</span>
+        </div>
+        <div id="socials-builder"></div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <div class="field"><label>Raw SVG Input</label><textarea id="svg-input"></textarea></div>
+          <div class="field"><label>Target Pixel Size</label><input id="svg-px" type="number" value="16" min="12" max="64" /></div>
+          <button class="btn primary" id="normalize-svg" type="button">Normalize SVG to Pixels</button>
+        </div>
+        <div>
+          <div class="field"><label>Normalized SVG Output</label><textarea id="svg-output"></textarea></div>
+          <div class="preview-box" style="display:flex;align-items:center;gap:12px;">
+            <span class="meta">Preview:</span>
+            <span id="svg-preview"></span>
+          </div>
+        </div>
+      </div>
+
+      <details style="margin-top:12px;">
+        <summary class="meta">Raw Socials JSON (advanced)</summary>
+        <div class="field" style="margin-top:6px;"><textarea id="cfg-socials"></textarea></div>
+      </details>
+      <div class="field" style="margin-top:12px;"><label>sectionLinks JSON</label><textarea id="cfg-links"></textarea></div>
+      <button class="btn primary" id="apply-config" type="button">Apply Config, Hero Art, Timing &amp; Colors</button>
+    </section>
+
+    <section id="panel-visual" class="card hidden">
+      <div class="field"><label>Browser Tab Title</label><input id="vis-site-title" placeholder="Portfolio" /></div>
+      <div class="field"><label>Browser Tab Icon (PNG, JPG, SVG, ICO, WebP, GIF)</label>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+          <input id="vis-favicon" placeholder="./assets/projects/misc/favicon.jpg" />
+          <button class="btn" id="pick-favicon-btn" type="button">Choose Tab Icon</button>
+        </div>
+      </div>
+      <div class="field"><label>Wallpaper Path</label>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;"><input id="vis-bg" /><button class="btn" id="pick-bg-img" type="button">Choose Wallpaper</button></div>
+      </div>
+      <div class="field"><label>Background Dim (0.1 - 1.0)</label><input id="vis-dim" type="number" step="0.05" min="0.1" max="1" /></div>
+      <div class="field"><label>bgFadeMaxScroll</label><input id="vis-fade" type="number" step="50" /></div>
+      <div class="field"><label>Show Grid</label><select id="vis-grid"><option value="true">true</option><option value="false">false</option></select></div>
+      <button class="btn primary" id="apply-visual" type="button">Apply Visuals</button>
+    </section>
+
+    <section id="panel-resume" class="card hidden">
+      <div class="field"><label>Resume Summary</label><textarea id="res-summary" style="min-height:80px;"></textarea></div>
+      <div class="field"><label>Work Experience Header Note (leave blank to hide)</label><input id="res-exp-meta" placeholder="Optional note next to Work Experience" /></div>
+
+      <div class="fitter-box">
+        <div class="meta" style="margin-bottom:6px;"><strong>Resume Action Button &amp; Multi-File Downloader</strong> (keeps original filenames)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field" style="margin:0;"><label>Button Text</label><input id="res-act-label" placeholder="e.g. Download PDF / CVs & Transcripts" /></div>
+          <div class="field" style="margin:0;"><label>Button Mode</label>
+            <select id="res-act-mode">
+              <option value="downloader">downloader (file grid)</option>
+              <option value="link">link (single PDF/URL)</option>
+              <option value="grid">grid (Start Menu index)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:8px;"><label>Primary PDF URL (for link mode / fallback)</label>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+            <input id="res-pdf" placeholder="./assets/resume/cv.pdf" />
+            <button class="btn" id="res-pick-files" type="button">+ Upload Files (CVs/Transcripts)</button>
+          </div>
+        </div>
+        <div class="toolbar"><button class="btn" id="res-add-file-url" type="button">+ Add File Path</button></div>
+        <div id="res-files-list"></div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0;" />
+      <h3>Work Experience</h3>
+      <div id="exp-list"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <input id="exp-period" placeholder="Period" /><input id="exp-tag" placeholder="Tag" />
+        <input id="exp-role" placeholder="Role" /><input id="exp-org" placeholder="Organization" />
+      </div>
+      <textarea id="exp-notes" placeholder="Notes" style="min-height:75px;margin-top:6px;"></textarea>
+      <div class="toolbar" style="margin-top:8px;">
+        <button class="btn primary" id="exp-save-btn" type="button">Add / Update Experience</button>
+        <button class="btn" id="exp-clear-btn" type="button">Clear Form</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0;" />
+      <h3>Education</h3>
+      <div id="edu-list"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <input id="edu-school" placeholder="School" /><input id="edu-period" placeholder="Period" />
+      </div>
+      <input id="edu-degree" placeholder="Degree" style="margin-top:6px;" />
+      <input id="edu-notes" placeholder="Notes" style="margin-top:6px;" />
+      <div class="toolbar" style="margin-top:8px;">
+        <button class="btn primary" id="edu-save-btn" type="button">Add / Update Education</button>
+        <button class="btn" id="edu-clear-btn" type="button">Clear Form</button>
+      </div>
+      <details style="margin-top:12px;">
+        <summary class="meta">Raw resume.json (advanced)</summary>
+        <textarea id="resume-json" style="min-height:200px;margin-top:6px;"></textarea>
+        <button class="btn" id="apply-resume-raw" type="button" style="margin-top:6px;">Apply Raw JSON</button>
+      </details>
+    </section>
+
+    <section id="panel-recovery" class="card hidden">
+      <div class="toolbar">
+        <label><input id="backup-core-toggle" type="checkbox" checked style="width:auto;margin-right:5px;" />Backup Core Files (HTML/CSS/JS)</label>
+        <label><input id="backup-assets-toggle" type="checkbox" checked style="width:auto;margin-right:5px;" />Backup Assets &amp; Data</label>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="refresh-backups" type="button">Refresh Snapshots</button>
+        <select id="backup-select" style="max-width:340px;"></select>
+        <button class="btn primary" id="restore-backup" type="button">Rollback to Snapshot</button>
+      </div>
+      <div class="field"><label>Last Save Unified Diff</label><div class="log-console" id="diff-view">No diff recorded yet in this session.</div></div>
+    </section>
+
+    <section id="panel-debug" class="card hidden">
+      <div class="toolbar">
+        <button class="btn" id="copy-debug" type="button">Copy Debug Log for Chat</button>
+        <button class="btn" id="clear-debug" type="button">Clear</button>
+      </div>
+      <div class="log-console" id="debug-log"></div>
+    </section>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <div class="modal-backdrop hidden" id="modal-backdrop"><div class="card modal-card" id="modal-card"></div></div>
+
+  <script>
+    const DB = { config: null, projects: { sections: [] }, tbd: { quotes: [], entries: [], description: "" }, resume: { summary: "", pdfUrl: "", files: [], experience: [], education: [] } };
+    const DEBUG = [];
+    let serverMode = false, activeIndex = -1, pendingSlot = null, pendingDocsTarget = null, pendingSocialIndex = -1, editExpIndex = -1, editEduIndex = -1;
+    let nameCharColors = [], greetingColors = [], socialsDraft = [], newsBarsDraft = [], sectionOrderDraft = [], heroCarouselDraft = [];
+    const TC_KEYS = ["name","role","bio","typewriter","hwStrip","headings","body","accent"];
+
+    const log = (tag, msg, extra = "") => {
+      const line = `[${new Date().toISOString().slice(11,19)}] [${tag}] ${msg}${extra ? " " + extra : ""}`;
+      DEBUG.push(line);
+      const el = document.getElementById("debug-log");
+      if (el) { el.textContent = DEBUG.join("\n"); el.scrollTop = el.scrollHeight; }
+    };
+    const toast = (msg, ms = 3400) => {
+      const stack = document.getElementById("toast-stack");
+      if (!stack) return;
+      const div = document.createElement("div");
+      div.className = "toast"; div.textContent = msg; stack.appendChild(div);
+      setTimeout(() => div.remove(), ms);
+    };
+    const esc = (s) => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*(?!\*)([^*]+?)\*(?!\*)/g, "$1<em>$2</em>");
+
+    function parseFooterLinks(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return [];
+      if (text.startsWith("[")) {
+        try {
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed)) return parsed.filter((x) => x && typeof x === "object" && x.label && x.url);
+        } catch (_) {}
+      }
+      return text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+        const parts = line.split("|").map((p) => p.trim());
+        if (parts.length >= 2) return { label: parts[0], url: parts.slice(1).join("|") };
+        return null;
+      }).filter(Boolean);
+    }
+
+    function openModal(html) { const bd = document.getElementById("modal-backdrop"); document.getElementById("modal-card").innerHTML = html; bd.classList.remove("hidden"); }
+    function closeModal() { document.getElementById("modal-backdrop").classList.add("hidden"); document.getElementById("modal-card").innerHTML = ""; }
+    document.getElementById("modal-backdrop").addEventListener("click", (e) => { if (e.target.id === "modal-backdrop") closeModal(); });
+
+    function normalizeSvgString(svg, px = 16) {
+      const size = Math.max(12, Math.min(64, Number(px) || 16));
+      const trimmed = String(svg || "").trim();
+      if (!trimmed.startsWith("<svg") || /<script|on\w+=/i.test(trimmed)) return "";
+      const hasViewBox = /viewBox=/i.test(trimmed);
+      return trimmed.replace(/\s+(width|height)="[^"]*"/gi, "").replace("<svg", `<svg width="${size}" height="${size}" fill="currentColor" aria-hidden="true"${hasViewBox ? "" : ` viewBox="0 0 ${size} ${size}"`}`);
+    }
+
+    function charDensityScore(ch) {
+      if (!ch || ch === " ") return 0;
+      const code = ch.codePointAt(0);
+      if (code >= 0x2800 && code <= 0x28FF) {
+        const bits = code - 0x2800;
+        let count = 0;
+        for (let i = 0; i < 8; i++) if ((bits >> i) & 1) count++;
+        return count / 8;
+      }
+      const ramp = " .:-=+*#%@";
+      const idx = ramp.indexOf(ch);
+      return idx >= 0 ? idx / (ramp.length - 1) : 0.65;
+    }
+
+    function fitAndConvertAscii(raw, targetCols, targetRows, mode) {
+      const cols = Math.max(16, Math.min(140, Number(targetCols) || 64));
+      const rows = Math.max(8, Math.min(60, Number(targetRows) || 24));
+      const lines = String(raw || "").replace(/\r\n/g, "\n").split("\n");
+      const maxW = Math.max(1, ...lines.map((l) => [...l].length));
+      const grid = lines.map((l) => { const chars = [...l]; while (chars.length < maxW) chars.push(" "); return chars; });
+      const out = [], ramp = mode === "glyphs" ? " ·+░▒▓█" : " .:-=+*#%@";
+      for (let r = 0; r < rows; r++) {
+        const y0 = Math.floor((r * grid.length) / rows), y1 = Math.max(y0 + 1, Math.floor(((r + 1) * grid.length) / rows));
+        let rowStr = "";
+        for (let c = 0; c < cols; c++) {
+          const x0 = Math.floor((c * maxW) / cols), x1 = Math.max(x0 + 1, Math.floor(((c + 1) * maxW) / cols));
+          if (mode === "keep") {
+            let bestCh = " ", bestScore = 0;
+            for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const ch = grid[y]?.[x] || " ", sc = charDensityScore(ch); if (sc > bestScore) { bestScore = sc; bestCh = ch; } }
+            rowStr += bestCh;
+          } else {
+            let sum = 0, cnt = 0;
+            for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { sum += charDensityScore(grid[y]?.[x] || " "); cnt++; }
+            rowStr += ramp[Math.min(ramp.length - 1, Math.round((cnt ? sum / cnt : 0) * (ramp.length - 1)))];
+          }
+        }
+        out.push(rowStr.replace(/\s+$/g, ""));
+      }
+      return out.join("\n").replace(/\n+$/g, "");
+    }
+
+    function trimAsciiEdges(raw) {
+      const lines = String(raw || "").replace(/\r\n/g, "\n").split("\n");
+      const nonEmpty = (l) => l.replace(/[\s\u2800]+/g, "").length > 0;
+      while (lines.length && !nonEmpty(lines[0])) lines.shift();
+      while (lines.length && !nonEmpty(lines[lines.length - 1])) lines.pop();
+      const rows = lines.map((l) => [...l]);
+      if (!rows.length) return "";
+      const maxW = Math.max(...rows.map((r) => r.length));
+      const isBlankCol = (c) => rows.every((r) => (r[c] || " ") === " " || (r[c] || " ") === "\u2800");
+      let left = 0, right = maxW - 1;
+      while (left <= right && isBlankCol(left)) left++;
+      while (right >= left && isBlankCol(right)) right--;
+      return rows.map((r) => r.slice(left, right + 1).join("").replace(/[\s\u2800]+$/g, "")).join("\n");
+    }
+
+    function updateAsciiStats() {
+      const ta = document.getElementById("hero-art-ascii"), el = document.getElementById("ascii-stats");
+      if (!ta || !el) return;
+      const lines = ta.value.replace(/\r\n/g, "\n").split("\n");
+      const rows = lines.length, cols = Math.max(0, ...lines.map((l) => [...l].length)), chars = [...ta.value].length;
+      el.textContent = `${chars} chars · ${cols}×${rows}${chars > 1600 || cols > 80 ? " · OVER BUDGET" : " · OK"}`;
+    }
+
+    function renderHeroCarouselList() {
+      const wrap = document.getElementById("hero-carousel-list");
+      const countEl = document.getElementById("hero-carousel-count");
+      if (!wrap) return;
+      if (countEl) countEl.textContent = String(heroCarouselDraft.length);
+      wrap.innerHTML = heroCarouselDraft.map((it, i) => {
+        const isMedia = (it.mode === "image" || it.mode === "gif") && it.mediaUrl;
+        const thumb = isMedia ? `<img class="carousel-thumb" src="${esc(it.mediaUrl)}" alt="" />` : `<span class="badge">${esc(it.mode || "ascii")}</span>`;
+        const label = isMedia ? it.mediaUrl : (it.mode === "particles" ? `particles (${it.particleStyle || "dots"})` : (it.ascii || "").split("\n")[0].slice(0, 36) || "ASCII");
+        return `<div class="item-row"><div style="display:flex;align-items:center;gap:8px;min-width:0;">${thumb}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${esc(label)}</span></div><div style="display:flex;gap:4px;"><button class="btn" data-hc-load="${i}" type="button">Load</button><button class="btn" data-hc-up="${i}" type="button" ${i === 0 ? "disabled" : ""}>▲</button><button class="btn" data-hc-dn="${i}" type="button" ${i === heroCarouselDraft.length - 1 ? "disabled" : ""}>▼</button><button class="btn" data-hc-del="${i}" type="button">Del</button></div></div>`;
+      }).join("") || `<p class="meta" style="margin:0;">Queue empty. Add current hero art to rotate between multiple GIFs, images, or ASCII pieces.</p>`;
+
+      wrap.querySelectorAll("[data-hc-load]").forEach((b) => b.addEventListener("click", () => {
+        const it = heroCarouselDraft[Number(b.dataset.hcLoad)];
+        if (!it) return;
+        document.getElementById("hero-art-mode").value = it.mode || "ascii";
+        document.getElementById("hero-art-url").value = it.mediaUrl || "";
+        document.getElementById("hero-art-ascii").value = it.ascii || "";
+        document.getElementById("hero-particle-style").value = it.particleStyle || "dots";
+        document.getElementById("hero-particle-density").value = it.particleDensity || 20;
+        document.getElementById("hero-custom-glyphs").value = it.customGlyphs || "";
+        updateAsciiStats();
+        toast("Loaded queue item into editor");
+      }));
+      wrap.querySelectorAll("[data-hc-up]").forEach((b) => b.addEventListener("click", () => { const i = Number(b.dataset.hcUp); if (i > 0) { [heroCarouselDraft[i - 1], heroCarouselDraft[i]] = [heroCarouselDraft[i], heroCarouselDraft[i - 1]]; renderHeroCarouselList(); } }));
+      wrap.querySelectorAll("[data-hc-dn]").forEach((b) => b.addEventListener("click", () => { const i = Number(b.dataset.hcDn); if (i < heroCarouselDraft.length - 1) { [heroCarouselDraft[i + 1], heroCarouselDraft[i]] = [heroCarouselDraft[i], heroCarouselDraft[i + 1]]; renderHeroCarouselList(); } }));
+      wrap.querySelectorAll("[data-hc-del]").forEach((b) => b.addEventListener("click", () => { heroCarouselDraft.splice(Number(b.dataset.hcDel), 1); renderHeroCarouselList(); }));
+    }
+
+    function renderMdPreview(md = "") {
+      return String(md).split(/\r?\n/).map((line) => {
+        const t = line.trim(), m = t.match(/^!\[(.*?)\]\((.*?)\)$/);
+        if (m) return `<figure class="log-figure"><img class="log-hero-img" src="${esc(m[2])}" alt="${esc(m[1])}" />${m[1] ? `<figcaption class="meta">${esc(m[1])}</figcaption>` : ""}</figure>`;
+        if (t.startsWith("### ")) return `<h3>${fmt(t.slice(4))}</h3>`;
+        if (t.startsWith("## ")) return `<h2>${fmt(t.slice(3))}</h2>`;
+        return t ? `<p>${fmt(t)}</p>` : "";
+      }).join("");
+    }
+
+    const currentSectionId = () => document.getElementById("section-select").value;
+    const currentList = () => (currentSectionId() === "__tbd__" ? DB.tbd.entries : (DB.projects.sections.find((s) => s.id === currentSectionId())?.items || []));
+    const getSectionActionKey = () => (currentSectionId() === "__tbd__" ? "tbd" : currentSectionId());
+
+    function clearItemEditorFields() {
+      activeIndex = -1;
+      document.getElementById("item-kind").value = "static";
+      document.getElementById("item-id").value = "";
+      document.getElementById("item-title").value = "";
+      document.getElementById("item-status").value = "";
+      document.getElementById("item-repo").value = "";
+      document.getElementById("item-summary").value = "";
+      document.getElementById("item-details").value = "";
+      document.getElementById("item-md").value = "";
+    }
+
+    function renderTbdQuotesEditor() {
+      const isTbd = currentSectionId() === "__tbd__";
+      const box = document.getElementById("tbd-quotes-box");
+      if (!box) return;
+      box.classList.toggle("hidden", !isTbd);
+      if (!isTbd) return;
+      DB.tbd.quotes = Array.isArray(DB.tbd.quotes) ? DB.tbd.quotes : [];
+      const list = document.getElementById("tbd-quotes-list");
+      list.innerHTML = DB.tbd.quotes.map((q, i) =>
+        `<div class="item-row"><div><strong>“${esc(q.text || "")}”</strong> <span class="meta">— ${esc(q.context || "")}</span></div><button class="btn" data-tbd-q-del="${i}" type="button">Delete</button></div>`
+      ).join("") || `<p class="meta" style="margin:0;">No bench quotes in tbdname.json.</p>`;
+      list.querySelectorAll("[data-tbd-q-del]").forEach((btn) => btn.addEventListener("click", () => {
+        DB.tbd.quotes.splice(Number(btn.dataset.tbdQDel), 1);
+        renderTbdQuotesEditor();
+        toast("Removed bench quote (click Save All JSON to persist)");
+      }));
+    }
+
+    function renderFileRows(containerId, files, onChange) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      wrap.innerHTML = (files || []).map((f, i) => `<div class="item-row" style="gap:6px;flex-wrap:wrap;"><input data-fn="${i}" value="${esc(f.name || "")}" placeholder="Display filename" style="flex:1;min-width:140px;" /><input data-fu="${i}" value="${esc(f.url || "")}" placeholder="./assets/resume/..." style="flex:1.4;min-width:170px;" /><button class="btn" data-fdel="${i}" type="button">Remove</button></div>`).join("") || `<p class="meta">No files added yet.</p>`;
+      wrap.querySelectorAll("[data-fn]").forEach((inp) => inp.addEventListener("input", () => { files[Number(inp.dataset.fn)].name = inp.value; onChange(); }));
+      wrap.querySelectorAll("[data-fu]").forEach((inp) => inp.addEventListener("input", () => { files[Number(inp.dataset.fu)].url = inp.value; onChange(); }));
+      wrap.querySelectorAll("[data-fdel]").forEach((btn) => btn.addEventListener("click", () => { files.splice(Number(btn.dataset.fdel), 1); renderFileRows(containerId, files, onChange); onChange(); }));
+    }
+
+    function syncSectionActionForm() {
+      DB.config.sectionActions = DB.config.sectionActions || {};
+      DB.config.sectionCarousel = DB.config.sectionCarousel || {};
+      DB.config.sectionDescriptions = DB.config.sectionDescriptions || {};
+      const key = getSectionActionKey();
+      const cfg = DB.config.sectionActions[key] || {};
+      const car = DB.config.sectionCarousel[key] || {};
+      const fallbackUrl = DB.config.sectionLinks?.[key] || "";
+      const secObj = key === "tbd" ? DB.tbd : DB.projects.sections.find((s) => s.id === key);
+      document.getElementById("sec-description").value = DB.config.sectionDescriptions[key] ?? secObj?.description ?? "";
+      document.getElementById("sec-act-label").value = cfg.label || "";
+      const mode = cfg.mode || (fallbackUrl ? "link" : "grid");
+      document.getElementById("sec-act-mode").value = mode;
+      document.getElementById("sec-carousel-limit").value = car.limit ?? 4;
+      const showcaseVal = car.showcaseCount !== undefined
+        ? Math.max(0, Math.min(2, Number(car.showcaseCount) || 0))
+        : (car.showcaseTopTwo === false ? 0 : 2);
+      document.getElementById("sec-carousel-showcase-mode").value = String(showcaseVal);
+      document.getElementById("sec-show-view-more").checked = car.showViewMore !== false;
+      document.getElementById("sec-act-url").value = cfg.url || fallbackUrl;
+      document.getElementById("sec-act-files-wrap").classList.toggle("hidden", mode !== "downloader");
+      const files = Array.isArray(cfg.files) ? cfg.files : [];
+      renderFileRows("sec-act-files-list", files, () => { DB.config.sectionActions[key] = { ...(DB.config.sectionActions[key] || {}), files }; });
+      renderTbdQuotesEditor();
+    }
+
+    function rebuildSections(preferredId = "") {
+      DB.projects.sections = Array.isArray(DB.projects.sections) ? DB.projects.sections : [];
+      const sel = document.getElementById("section-select"), prev = preferredId || sel.value;
+      const opts = DB.projects.sections.map((s) => `<option value="${esc(s.id)}">${esc(s.title)} (${s.id})</option>`);
+      opts.push(`<option value="__tbd__">${esc(DB.config?.tbdTab?.label || "Art & Misc")} (tbd)</option>`);
+      sel.innerHTML = opts.join("");
+      if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+      else if (sel.options.length) sel.selectedIndex = 0;
+      document.getElementById("del-section-btn").disabled = sel.value === "__tbd__";
+      syncSectionActionForm();
+      renderItemsList();
+    }
+
+    function buildSectionOrderList() {
+      const tbdLabel = DB.config?.tbdTab?.label || "Art & Misc";
+      const all = [...DB.projects.sections.map((s) => ({ id: s.id, title: s.title })), { id: "experience", title: "Work Experience" }, { id: "resume", title: "Resume & Details" }, { id: "tbd", title: tbdLabel }];
+      const map = new Map(all.map((x) => [x.id, x])), ordered = [], seen = new Set();
+      for (const id of (DB.config.sectionOrder || [])) if (map.has(id) && !seen.has(id)) { seen.add(id); ordered.push(map.get(id)); }
+      for (const item of all) if (!seen.has(item.id)) { seen.add(item.id); ordered.push(item); }
+      sectionOrderDraft = ordered;
+      renderSectionOrderList();
+    }
+
+    function renderSectionOrderList() {
+      const wrap = document.getElementById("section-order-list");
+      if (!wrap) return;
+      wrap.innerHTML = sectionOrderDraft.map((s, i) => `<div class="item-row"><div><strong>${i + 1}. ${esc(s.title)}</strong> <span class="meta">(${esc(s.id)})</span></div><div style="display:flex;gap:6px;"><button class="btn" data-ord-up="${i}" type="button" ${i === 0 ? "disabled" : ""}>▲</button><button class="btn" data-ord-dn="${i}" type="button" ${i === sectionOrderDraft.length - 1 ? "disabled" : ""}>▼</button></div></div>`).join("");
+      wrap.querySelectorAll("[data-ord-up]").forEach((b) => b.addEventListener("click", () => { const i = Number(b.dataset.ordUp); if (i > 0) { [sectionOrderDraft[i - 1], sectionOrderDraft[i]] = [sectionOrderDraft[i], sectionOrderDraft[i - 1]]; renderSectionOrderList(); } }));
+      wrap.querySelectorAll("[data-ord-dn]").forEach((b) => b.addEventListener("click", () => { const i = Number(b.dataset.ordDn); if (i < sectionOrderDraft.length - 1) { [sectionOrderDraft[i + 1], sectionOrderDraft[i]] = [sectionOrderDraft[i], sectionOrderDraft[i + 1]]; renderSectionOrderList(); } }));
+    }
+
+    function renderItemsList() {
+      const list = currentList(), wrap = document.getElementById("items-list");
+      wrap.innerHTML = list.map((it, i) => `<div class="item-row"><div><strong>${i + 1}. ${esc(it.title || it.id)}</strong> <span class="meta">[${esc(it.kind || "static")}]</span>${it.pinned ? ` <span class="badge">PINNED</span>` : ""}</div><div style="display:flex;gap:6px;"><button class="btn" data-up="${i}" type="button" ${i === 0 ? "disabled" : ""} title="Move up">▲</button><button class="btn" data-dn="${i}" type="button" ${i === list.length - 1 ? "disabled" : ""} title="Move down">▼</button><button class="btn" data-pin="${i}" type="button">${it.pinned ? "Unpin" : "Pin"}</button><button class="btn" data-edit="${i}" type="button">Edit</button><button class="btn" data-del="${i}" type="button">Del</button></div></div>`).join("") || `<p class="meta">No boxes.</p>`;
+      wrap.querySelectorAll("[data-up]").forEach((b) => b.addEventListener("click", () => {
+        const i = Number(b.dataset.up);
+        if (i > 0) {
+          [list[i - 1], list[i]] = [list[i], list[i - 1]];
+          if (activeIndex === i) activeIndex = i - 1;
+          else if (activeIndex === i - 1) activeIndex = i;
+          renderItemsList();
+          toast("Moved box up (click Save All JSON to persist)");
+        }
+      }));
+      wrap.querySelectorAll("[data-dn]").forEach((b) => b.addEventListener("click", () => {
+        const i = Number(b.dataset.dn);
+        if (i < list.length - 1) {
+          [list[i + 1], list[i]] = [list[i], list[i + 1]];
+          if (activeIndex === i) activeIndex = i + 1;
+          else if (activeIndex === i + 1) activeIndex = i;
+          renderItemsList();
+          toast("Moved box down (click Save All JSON to persist)");
+        }
+      }));
+      wrap.querySelectorAll("[data-pin]").forEach((b) => b.addEventListener("click", () => { const idx = Number(b.dataset.pin); list[idx].pinned = !list[idx].pinned; renderItemsList(); toast(list[idx].pinned ? "Box pinned to top" : "Box unpinned"); }));
+      wrap.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => loadItem(Number(b.dataset.edit))));
+      wrap.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
+        const idx = Number(b.dataset.del);
+        list.splice(idx, 1);
+        if (activeIndex === idx) activeIndex = -1;
+        else if (activeIndex > idx) activeIndex--;
+        renderItemsList();
+      }));
+    }
+
+    function loadItem(idx) {
+      activeIndex = idx;
+      const it = currentList()[idx] || {};
+      document.getElementById("item-kind").value = it.kind || "static";
+      document.getElementById("item-id").value = it.id || "";
+      document.getElementById("item-title").value = it.title || "";
+      document.getElementById("item-status").value = it.status || "";
+      document.getElementById("item-repo").value = it.repoUrl || "";
+      document.getElementById("item-color").value = it.cardStyle?.color || "#eef2f6";
+      document.getElementById("item-border").value = it.cardStyle?.borderColor || "#2a3340";
+      document.getElementById("item-summary").value = it.summary || "";
+      document.getElementById("item-details").value = it.details || "";
+      document.getElementById("item-md").value = it.log?.markdown || "";
+      renderPreview();
+    }
+
+    function draftItem() {
+      const md = document.getElementById("item-md").value, kind = document.getElementById("item-kind").value;
+      const id = document.getElementById("item-id").value.trim() || "box-" + Date.now();
+      const item = { id, slug: id.split("-")[0], kind, showCover: true, pinned: activeIndex >= 0 ? Boolean(currentList()[activeIndex]?.pinned) : false, title: document.getElementById("item-title").value.trim() || "Untitled Box", status: document.getElementById("item-status").value.trim() || "Active", summary: document.getElementById("item-summary").value, cardStyle: { color: document.getElementById("item-color").value, borderColor: document.getElementById("item-border").value } };
+      const repo = document.getElementById("item-repo").value.trim(), details = document.getElementById("item-details").value.trim();
+      if (repo) item.repoUrl = repo;
+      if (details) item.details = details;
+      if (kind === "log" || md.trim()) item.log = { subtitle: "", markdown: md };
+      return item;
+    }
+
+    function renderPreview() {
+      const it = draftItem(), md = it.log?.markdown || "";
+      const cover = md.match(/^!\[.*?\]\((.*?)\)/m)?.[1] || "";
+      const bodyMd = cover ? md.replace(/^!\[.*?\]\(.*?\)\r?\n?/, "") : md;
+      document.getElementById("live-preview").innerHTML = `<article class="card" style="border-color:${esc(it.cardStyle.borderColor)};color:${esc(it.cardStyle.color)};">${cover ? `<img class="card-cover" src="${esc(cover)}" alt="" />` : ""}<div class="card-head"><h3>${esc(it.title)}</h3><span class="badge">${esc(it.status)}</span></div><p>${fmt(it.summary)}</p>${it.kind === "expand" ? `<div class="card-peek" style="max-height:260px;opacity:1;padding-top:10px;border-top:1px dashed var(--line);">${fmt(it.details || "")}</div>` : ""}</article>${it.kind === "log" ? `<article class="log-page" style="margin-top:12px;"><h1>${esc(it.title)}</h1>${cover ? `<img class="log-hero-img" src="${esc(cover)}" alt="" />` : ""}${renderMdPreview(bodyMd)}</article>` : ""}`;
+    }
+
+    function renderCharColorGrid() {
+      const chars = [...(document.getElementById("cfg-owner").value || "")], defaultColor = document.getElementById("hero-col-name").value || document.getElementById("tc-name").value || "#eef2f6";
+      nameCharColors = chars.map((_, i) => nameCharColors[i] || defaultColor);
+      const grid = document.getElementById("name-char-grid");
+      grid.innerHTML = chars.map((ch, i) => `<div class="char-chip"><span>${ch === " " ? "·" : esc(ch)}</span><input type="color" data-char-idx="${i}" value="${esc(nameCharColors[i])}" /></div>`).join("");
+      grid.querySelectorAll("[data-char-idx]").forEach((inp) => inp.addEventListener("input", () => { nameCharColors[Number(inp.dataset.charIdx)] = inp.value; }));
+    }
+
+    function renderGreetingColorsList() {
+      const phrases = document.getElementById("cfg-greetings").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      const wrap = document.getElementById("greeting-colors-list");
+      if (!wrap) return;
+      greetingColors = phrases.map((_, i) => greetingColors[i] || "");
+      wrap.innerHTML = phrases.map((p, i) => {
+        const c = greetingColors[i] || "";
+        return `<div class="quote-color-row"><span class="meta" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p)}</span><input type="color" data-gc-idx="${i}" value="${esc(c || "#eef2f6")}" style="width:46px;height:30px;padding:1px;" /><button class="btn" data-gc-reset="${i}" type="button">${c ? "Default" : "Default ✓"}</button></div>`;
+      }).join("") || `<p class="meta" style="margin:0;">Add quotes above to set per-sentence colors.</p>`;
+      wrap.querySelectorAll("[data-gc-idx]").forEach((inp) => inp.addEventListener("input", () => { greetingColors[Number(inp.dataset.gcIdx)] = inp.value; renderGreetingColorsList(); }));
+      wrap.querySelectorAll("[data-gc-reset]").forEach((btn) => btn.addEventListener("click", () => { greetingColors[Number(btn.dataset.gcReset)] = ""; renderGreetingColorsList(); }));
+    }
+
+    function renderNewsBarsEditor() {
+      const wrap = document.getElementById("news-bars-list");
+      if (!wrap) return;
+      wrap.innerHTML = newsBarsDraft.map((b, i) => `<div class="item-row" style="gap:6px;"><input data-nb-title="${i}" value="${esc(b.title || "")}" placeholder="Label (optional)" style="max-width:120px;" /><input data-nb-text="${i}" value="${esc(b.text || "")}" placeholder="News / status text..." style="flex:1;min-width:170px;" /><input data-nb-color="${i}" type="color" value="${esc(b.color || "#a4b0c0")}" style="width:44px;height:32px;padding:1px;" /><button class="btn" data-nb-pin="${i}" type="button">${b.pinned ? "Pinned ★" : "Pin"}</button><button class="btn" data-nb-vis="${i}" type="button">${b.visible === false ? "Hidden" : "Shown"}</button><button class="btn" data-nb-del="${i}" type="button">Del</button></div>`).join("") || `<p class="meta" style="margin:4px 0 0;">No extra news bars.</p>`;
+      wrap.querySelectorAll("[data-nb-title]").forEach((inp) => inp.addEventListener("input", () => { newsBarsDraft[Number(inp.dataset.nbTitle)].title = inp.value; }));
+      wrap.querySelectorAll("[data-nb-text]").forEach((inp) => inp.addEventListener("input", () => { newsBarsDraft[Number(inp.dataset.nbText)].text = inp.value; }));
+      wrap.querySelectorAll("[data-nb-color]").forEach((inp) => inp.addEventListener("input", () => { newsBarsDraft[Number(inp.dataset.nbColor)].color = inp.value; }));
+      wrap.querySelectorAll("[data-nb-pin]").forEach((btn) => btn.addEventListener("click", () => { const i = Number(btn.dataset.nbPin); newsBarsDraft[i].pinned = !newsBarsDraft[i].pinned; renderNewsBarsEditor(); }));
+      wrap.querySelectorAll("[data-nb-vis]").forEach((btn) => btn.addEventListener("click", () => { const i = Number(btn.dataset.nbVis); newsBarsDraft[i].visible = newsBarsDraft[i].visible === false; renderNewsBarsEditor(); }));
+      wrap.querySelectorAll("[data-nb-del]").forEach((btn) => btn.addEventListener("click", () => { newsBarsDraft.splice(Number(btn.dataset.nbDel), 1); renderNewsBarsEditor(); }));
+    }
+
+    function renderSocialsBuilder() {
+      const wrap = document.getElementById("socials-builder");
+      if (!wrap) return;
+      document.getElementById("cfg-socials").value = JSON.stringify(socialsDraft, null, 2);
+      wrap.innerHTML = socialsDraft.map((s, i) => {
+        const kind = s.kind === "id" ? "id" : "link";
+        const logoType = s.logoType || (s.imageUrl ? "image" : (s.svg ? "svg" : "preset"));
+        const px = Math.max(12, Math.min(32, Number(s.iconHeight) || 16));
+        return `<div class="fitter-box" style="margin-bottom:8px;"><div style="display:grid;grid-template-columns:120px 1fr 1fr auto;gap:6px;margin-bottom:6px;"><select data-soc-kind="${i}"><option value="link" ${kind === "link" ? "selected" : ""}>Link (URL)</option><option value="id" ${kind === "id" ? "selected" : ""}>ID Text only</option></select><input data-soc-label="${i}" value="${esc(s.label || "")}" placeholder="Label / @handle / ID" /><input data-soc-url="${i}" value="${esc(s.url || "")}" placeholder="${kind === "id" ? "Optional URL" : "https://instagram.com/..."}" /><button class="btn" data-soc-del="${i}" type="button">Remove</button></div><div style="display:grid;grid-template-columns:130px 1fr auto auto;gap:6px;align-items:center;"><select data-soc-logo="${i}"><option value="preset" ${logoType === "preset" ? "selected" : ""}>Preset icon</option><option value="svg" ${logoType === "svg" ? "selected" : ""}>SVG code</option><option value="image" ${logoType === "image" ? "selected" : ""}>PNG / image</option></select><input data-soc-asset="${i}" value="${esc(logoType === "image" ? (s.imageUrl || "") : (s.svg || ""))}" placeholder="${logoType === "image" ? "./assets/socials/ig.png" : "<svg viewBox=...>"}" /><button class="btn" data-soc-upload="${i}" type="button">Upload PNG/SVG</button><input data-soc-px="${i}" type="number" min="12" max="32" value="${px}" title="Height px" style="width:68px;" /></div></div>`;
+      }).join("") || `<p class="meta">No social entries yet.</p>`;
+      wrap.querySelectorAll("[data-soc-kind]").forEach((sel) => sel.addEventListener("change", () => { socialsDraft[Number(sel.dataset.socKind)].kind = sel.value; renderSocialsBuilder(); }));
+      wrap.querySelectorAll("[data-soc-label]").forEach((inp) => inp.addEventListener("input", () => { socialsDraft[Number(inp.dataset.socLabel)].label = inp.value; document.getElementById("cfg-socials").value = JSON.stringify(socialsDraft, null, 2); }));
+      wrap.querySelectorAll("[data-soc-url]").forEach((inp) => inp.addEventListener("input", () => { socialsDraft[Number(inp.dataset.socUrl)].url = inp.value; document.getElementById("cfg-socials").value = JSON.stringify(socialsDraft, null, 2); }));
+      wrap.querySelectorAll("[data-soc-logo]").forEach((sel) => sel.addEventListener("change", () => { socialsDraft[Number(sel.dataset.socLogo)].logoType = sel.value; renderSocialsBuilder(); }));
+      wrap.querySelectorAll("[data-soc-asset]").forEach((inp) => inp.addEventListener("input", () => { const i = Number(inp.dataset.socAsset); if ((socialsDraft[i].logoType || "preset") === "image") socialsDraft[i].imageUrl = inp.value; else socialsDraft[i].svg = inp.value; document.getElementById("cfg-socials").value = JSON.stringify(socialsDraft, null, 2); }));
+      wrap.querySelectorAll("[data-soc-px]").forEach((inp) => inp.addEventListener("input", () => { socialsDraft[Number(inp.dataset.socPx)].iconHeight = Number(inp.value) || 16; document.getElementById("cfg-socials").value = JSON.stringify(socialsDraft, null, 2); }));
+      wrap.querySelectorAll("[data-soc-upload]").forEach((btn) => btn.addEventListener("click", () => { pendingSocialIndex = Number(btn.dataset.socUpload); const p = document.getElementById("social-icon-picker"); p.value = ""; p.click(); }));
+      wrap.querySelectorAll("[data-soc-del]").forEach((btn) => btn.addEventListener("click", () => { socialsDraft.splice(Number(btn.dataset.socDel), 1); renderSocialsBuilder(); }));
+    }
+
+    function syncPaletteInputs() {
+      const tc = DB.config?.theme?.[document.getElementById("cfg-palette-mode").value]?.textColors || {};
+      for (const k of TC_KEYS) { const el = document.getElementById("tc-" + k); if (el && /^#[0-9a-fA-F]{6}$/.test(tc[k] || "")) el.value = tc[k]; }
+    }
+
+    function renderResumeLists() {
+      DB.resume.experience = Array.isArray(DB.resume.experience) ? DB.resume.experience : [];
+      DB.resume.education = Array.isArray(DB.resume.education) ? DB.resume.education : [];
+      DB.resume.files = Array.isArray(DB.resume.files) ? DB.resume.files : [];
+      const expLen = DB.resume.experience.length;
+      const eduLen = DB.resume.education.length;
+
+      document.getElementById("exp-list").innerHTML = DB.resume.experience.map((e, i) => `
+        <div class="item-row">
+          <div><strong>${esc(e.role || "")}</strong> — ${esc(e.org || "")} <span class="meta">(${esc(e.period || "")})</span></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" data-exp-up="${i}" type="button" ${i === 0 ? "disabled" : ""} title="Move up">▲</button>
+            <button class="btn" data-exp-dn="${i}" type="button" ${i === expLen - 1 ? "disabled" : ""} title="Move down">▼</button>
+            <button class="btn" data-exp-edit="${i}" type="button">Edit</button>
+            <button class="btn" data-exp-del="${i}" type="button">Del</button>
+          </div>
+        </div>
+      `).join("") || `<p class="meta">No experience entries.</p>`;
+
+      document.getElementById("edu-list").innerHTML = DB.resume.education.map((e, i) => `
+        <div class="item-row">
+          <div><strong>${esc(e.school || "")}</strong> — ${esc(e.degree || "")} <span class="meta">(${esc(e.period || "")})</span></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" data-edu-up="${i}" type="button" ${i === 0 ? "disabled" : ""} title="Move up">▲</button>
+            <button class="btn" data-edu-dn="${i}" type="button" ${i === eduLen - 1 ? "disabled" : ""} title="Move down">▼</button>
+            <button class="btn" data-edu-edit="${i}" type="button">Edit</button>
+            <button class="btn" data-edu-del="${i}" type="button">Del</button>
+          </div>
+        </div>
+      `).join("") || `<p class="meta">No education entries.</p>`;
+
+      document.querySelectorAll("[data-exp-up]").forEach((b) => b.addEventListener("click", () => {
+        const i = Number(b.dataset.expUp);
+        if (i > 0) {
+          [DB.resume.experience[i - 1], DB.resume.experience[i]] = [DB.resume.experience[i], DB.resume.experience[i - 1]];
+          if (editExpIndex === i) editExpIndex = i - 1; else if (editExpIndex === i - 1) editExpIndex = i;
+          renderResumeLists(); syncResumeRaw();
+        }
+      }));
+      document.querySelectorAll("[data-exp-dn]").forEach((b) => b.addEventListener("click", () => {
+        const i = Number(b.dataset.expDn);
+        if (i < DB.resume.experience.length - 1) {
+          [DB.resume.experience[i + 1], DB.resume.experience[i]] = [DB.resume.experience[i], DB.resume.experience[i + 1]];
+          if (editExpIndex === i) editExpIndex = i + 1; else if (editExpIndex === i + 1) editExpIndex = i;
+          renderResumeLists(); syncResumeRaw();
+        }
+      }));
+      document.querySelectorAll("[data-exp-edit]").forEach((b) => b.addEventListener("click", () => { editExpIndex = Number(b.dataset.expEdit); const e = DB.resume.experience[editExpIndex]; document.getElementById("exp-period").value = e.period || ""; document.getElementById("exp-tag").value = e.tag || ""; document.getElementById("exp-role").value = e.role || ""; document.getElementById("exp-org").value = e.org || ""; document.getElementById("exp-notes").value = e.notes || ""; }));
+      document.querySelectorAll("[data-exp-del]").forEach((b) => b.addEventListener("click", () => { DB.resume.experience.splice(Number(b.dataset.expDel), 1); if (editExpIndex === Number(b.dataset.expDel)) editExpIndex = -1; renderResumeLists(); syncResumeRaw(); }));
+
+      document.querySelectorAll("[data-edu-up]").forEach((b) => b.addEventListener("click", () => {
+        const i = Number(b.dataset.eduUp);
+        if (i > 0) {
+          [DB.resume.education[i - 1], DB.resume.education[i]] = [DB.resume.education[i], DB.resume.education[i - 1]];
+          if (editEduIndex === i) editEduIndex = i - 1; else if (editEduIndex === i - 1) editEduIndex = i;
+          renderResumeLists(); syncResumeRaw();
+        }
+      }));
+      document.querySelectorAll("[data-edu-dn]").forEach((b) => b.addEventListener("click", () => {
+        const i = Number(b.dataset.eduDn);
+        if (i < DB.resume.education.length - 1) {
+          [DB.resume.education[i + 1], DB.resume.education[i]] = [DB.resume.education[i], DB.resume.education[i + 1]];
+          if (editEduIndex === i) editEduIndex = i + 1; else if (editEduIndex === i + 1) editEduIndex = i;
+          renderResumeLists(); syncResumeRaw();
+        }
+      }));
+      document.querySelectorAll("[data-edu-edit]").forEach((b) => b.addEventListener("click", () => { editEduIndex = Number(b.dataset.eduEdit); const e = DB.resume.education[editEduIndex]; document.getElementById("edu-school").value = e.school || ""; document.getElementById("edu-period").value = e.period || ""; document.getElementById("edu-degree").value = e.degree || ""; document.getElementById("edu-notes").value = e.notes || ""; }));
+      document.querySelectorAll("[data-edu-del]").forEach((b) => b.addEventListener("click", () => { DB.resume.education.splice(Number(b.dataset.eduDel), 1); if (editEduIndex === Number(b.dataset.eduDel)) editEduIndex = -1; renderResumeLists(); syncResumeRaw(); }));
+
+      const resAct = DB.config?.sectionActions?.resume || {};
+      document.getElementById("res-act-label").value = resAct.label || "";
+      document.getElementById("res-act-mode").value = resAct.mode || (DB.resume.files.length > 1 ? "downloader" : "link");
+      renderFileRows("res-files-list", DB.resume.files, () => {
+        DB.config.sectionActions = DB.config.sectionActions || {};
+        DB.config.sectionActions.resume = { ...(DB.config.sectionActions.resume || {}), label: document.getElementById("res-act-label").value.trim(), mode: document.getElementById("res-act-mode").value, url: document.getElementById("res-pdf").value.trim(), files: [...DB.resume.files] };
+        syncResumeRaw();
+      });
+    }
+
+    const syncResumeRaw = () => { document.getElementById("resume-json").value = JSON.stringify(DB.resume, null, 2); };
+    const syncSliderLabels = () => {
+      document.getElementById("lbl-hero-w").textContent = document.getElementById("hero-max-w").value;
+      document.getElementById("lbl-hero-h").textContent = document.getElementById("hero-min-h").value;
+      document.getElementById("lbl-pad-y").textContent = document.getElementById("hero-pad-y").value;
+      document.getElementById("lbl-pad-x").textContent = document.getElementById("hero-pad-x").value;
+    };
+
+    function syncForms() {
+      DB.config.hero = DB.config.hero || {}; DB.config.hero.style = DB.config.hero.style || {};
+      DB.config.themeEgg = DB.config.themeEgg || {}; DB.config.footer = DB.config.footer || {};
+      DB.config.heroArt = DB.config.heroArt || {}; DB.config.sectionActions = DB.config.sectionActions || {};
+      DB.config.sectionCarousel = DB.config.sectionCarousel || {}; DB.config.sectionDescriptions = DB.config.sectionDescriptions || {};
+      const tcDark = DB.config?.theme?.dark?.textColors || {};
+      document.getElementById("cfg-owner").value = DB.config.owner || "";
+      document.getElementById("cfg-role").value = DB.config.role || "";
+      document.getElementById("hero-col-name").value = DB.config.hero.nameColor || tcDark.name || "#eef2f6";
+      document.getElementById("hero-col-role").value = DB.config.hero.roleColor || tcDark.role || "#dce2d5";
+      document.getElementById("hero-col-bio").value = DB.config.hero.bioColor || tcDark.bio || "#a4b0c0";
+      document.getElementById("hero-col-tw").value = DB.config.hero.typewriterColor || tcDark.typewriter || "#eef2f6";
+      document.getElementById("hero-col-hw").value = DB.config.hero.hwColor || tcDark.hwStrip || "#a4b0c0";
+      nameCharColors = Array.isArray(DB.config.hero.nameCharColors) ? [...DB.config.hero.nameCharColors] : [];
+      document.getElementById("char-lock-light").checked = Boolean(DB.config.hero.lockColorInLight);
+      document.getElementById("cfg-bio").value = DB.config.hero.bio || "";
+      document.getElementById("cfg-greetings").value = (DB.config.hero.greetings || []).join("\n");
+      greetingColors = Array.isArray(DB.config.hero.greetingColors) ? [...DB.config.hero.greetingColors] : [];
+      renderGreetingColorsList();
+      document.getElementById("cfg-type-ms").value = DB.config.hero.style.typeMs ?? DB.config.hero.style.typewriterMs ?? 45;
+      document.getElementById("cfg-delete-ms").value = DB.config.hero.style.deleteMs ?? 30;
+      document.getElementById("cfg-hold-ms").value = DB.config.hero.style.holdMs ?? 900;
+      document.getElementById("cfg-next-ms").value = DB.config.hero.style.nextDelayMs ?? 260;
+      document.getElementById("cfg-hw-hidden").checked = Boolean(DB.config.hwStripHidden);
+      document.getElementById("cfg-hw-strip").value = DB.config.hwStrip || "";
+      newsBarsDraft = Array.isArray(DB.config.newsBars) ? DB.config.newsBars.map((b) => ({ ...b })) : [];
+      renderNewsBarsEditor();
+      document.getElementById("hero-art-enabled").checked = Boolean(DB.config.heroArt.enabled);
+      document.getElementById("hero-art-carousel").checked = Boolean(DB.config.heroArt.carousel);
+      document.getElementById("hero-art-interval").value = DB.config.heroArt.intervalMs || 4200;
+      document.getElementById("hero-art-mode").value = DB.config.heroArt.mode || "ascii";
+      document.getElementById("hero-particle-style").value = DB.config.heroArt.particleStyle || "dots";
+      document.getElementById("hero-particle-density").value = DB.config.heroArt.particleDensity || 20;
+      document.getElementById("hero-custom-glyphs").value = DB.config.heroArt.customGlyphs || "";
+      document.getElementById("hero-art-url").value = DB.config.heroArt.mediaUrl || "";
+      document.getElementById("hero-art-ascii").value = DB.config.heroArt.ascii || DB.config.cornerWidget?.ascii || "";
+      heroCarouselDraft = Array.isArray(DB.config.heroArt.items) ? DB.config.heroArt.items.map((x) => ({ ...x })) : [];
+      renderHeroCarouselList();
+      updateAsciiStats();
+      document.getElementById("hero-max-w").value = DB.config.hero.style.maxWidthPx || 960;
+      document.getElementById("hero-min-h").value = DB.config.hero.style.minHeightPx || 0;
+      document.getElementById("hero-pad-y").value = DB.config.hero.style.padY || 20;
+      document.getElementById("hero-pad-x").value = DB.config.hero.style.padX || 22;
+      syncSliderLabels();
+      document.getElementById("cfg-default-theme").value = DB.config.defaultTheme === "light" ? "light" : "dark";
+      document.getElementById("cfg-egg-light").value = DB.config.themeEgg.lightText ?? "Let there be light!";
+      document.getElementById("cfg-egg-dark").value = DB.config.themeEgg.darkText ?? "We all hate eye strain";
+      document.getElementById("cfg-egg-chance").value = DB.config.themeEgg.chance ?? 1;
+      document.getElementById("cfg-egg-ms").value = DB.config.themeEgg.durationMs ?? 1800;
+      document.getElementById("cfg-footer-align").value = ["left","center","right"].includes(DB.config.footer.align) ? DB.config.footer.align : "center";
+      document.getElementById("cfg-footer-boxed").checked = DB.config.footer.boxed !== false;
+      document.getElementById("cfg-footer-mark").value = DB.config.footer.mark ?? "© 2026";
+      document.getElementById("cfg-footer-title").value = DB.config.footer.title ?? (DB.config.owner || "");
+      document.getElementById("cfg-footer-tagline").value = DB.config.footer.tagline ?? "";
+      document.getElementById("cfg-footer-note").value = DB.config.footer.note ?? "";
+      const fLinks = (DB.config.footer.links || []).filter((x) => x && typeof x === "object" && x.label && x.url);
+      document.getElementById("cfg-footer-links").value = fLinks.map((x) => `${x.label} | ${x.url}`).join("\n");
+      socialsDraft = Array.isArray(DB.config.socials) ? DB.config.socials.map((s) => ({ ...s })) : [];
+      renderSocialsBuilder();
+      document.getElementById("cfg-links").value = JSON.stringify(DB.config.sectionLinks || {}, null, 2);
+      document.getElementById("vis-site-title").value = DB.config.siteTitle || "";
+      document.getElementById("vis-favicon").value = DB.config.favicon || "";
+      document.getElementById("vis-bg").value = DB.config.bgImage || "./assets/bg/current.jpg";
+      document.getElementById("vis-dim").value = DB.config.bgDim ?? 0.85;
+      document.getElementById("vis-fade").value = DB.config.bgFadeMaxScroll ?? 900;
+      document.getElementById("vis-grid").value = String(DB.config.showGrid !== false);
+      document.getElementById("res-summary").value = DB.resume.summary || "";
+      document.getElementById("res-exp-meta").value = DB.config.experienceMeta || "";
+      document.getElementById("res-pdf").value = DB.resume.pdfUrl || "";
+      buildSectionOrderList(); syncSectionActionForm(); renderResumeLists(); syncResumeRaw(); syncPaletteInputs(); renderCharColorGrid();
+    }
+
+    async function refreshBackups() {
+      if (!serverMode) return;
+      const data = await (await fetch("/api/backups")).json();
+      document.getElementById("backup-select").innerHTML = (data.snapshots || []).map((s) => `<option value="${esc(s.id)}">${esc(s.id)} (${s.count ?? s.files.length} files)</option>`).join("");
+    }
+
+    async function saveFile(key, obj, snapId, opts = {}) {
+      if (!serverMode) return log("EXPORT", `Static mode: ${key}`);
+      const res = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: key, content: obj, snapshotId: snapId, includeCore: opts.includeCore !== false, includeAssets: opts.includeAssets !== false }) });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      if (data.diff) { const dv = document.getElementById("diff-view"); dv.textContent = (dv.textContent === "No diff recorded yet in this session." ? "" : dv.textContent + "\n") + data.diff; }
+      log("SAVE", `Wrote ${data.saved}`);
+    }
+
+    function insertAtCursor(el, before, after = "") {
+      const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, s) + before + el.value.slice(s, e) + after + el.value.slice(e);
+      renderPreview();
+    }
+
+    function openPicker(slot) { pendingSlot = slot; const p = document.getElementById("file-picker"); p.value = ""; p.click(); }
+    document.getElementById("file-picker").addEventListener("change", (e) => {
+      const file = e.target.files?.[0]; if (!file || !pendingSlot) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = String(reader.result || ""); let finalPath = dataUrl;
+        if (serverMode) {
+          const slug = pendingSlot === "hero-art" ? "hero-art" : (document.getElementById("item-id").value.trim() || "misc");
+          const data = await (await fetch("/api/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target: pendingSlot === "bg" ? "bg" : "project", slug, filename: pendingSlot === "cover" ? "cover" + (file.name.match(/\.[^.]+$/)?.[0] || ".png") : file.name, dataBase64: dataUrl }) })).json();
+          if (data.ok) finalPath = data.path;
+        }
+        if (pendingSlot === "bg") document.getElementById("vis-bg").value = finalPath;
+        else if (pendingSlot === "hero-art") {
+          document.getElementById("hero-art-url").value = finalPath;
+          const ext = file.name.toLowerCase();
+          document.getElementById("hero-art-mode").value = ext.endsWith(".gif") ? "gif" : "image";
+        }
+        else { const mdEl = document.getElementById("item-md"), tag = `\n![${pendingSlot}](${finalPath})\n`; if (pendingSlot === "cover") mdEl.value = tag + mdEl.value; else if (pendingSlot === "bottom") mdEl.value = mdEl.value + tag; else insertAtCursor(mdEl, tag); }
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("social-icon-picker").addEventListener("change", (e) => {
+      const file = e.target.files?.[0]; if (!file || pendingSocialIndex < 0) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = String(reader.result || ""), idx = pendingSocialIndex;
+        if (file.name.toLowerCase().endsWith(".svg")) { const text = await file.text(); socialsDraft[idx].logoType = "svg"; socialsDraft[idx].svg = normalizeSvgString(text, socialsDraft[idx].iconHeight || 16) || text; renderSocialsBuilder(); toast("SVG social icon loaded"); return; }
+        let finalPath = dataUrl;
+        if (serverMode) { const data = await (await fetch("/api/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target: "social", filename: file.name, dataBase64: dataUrl }) })).json(); if (data.ok) finalPath = data.path; }
+        socialsDraft[idx].logoType = "image"; socialsDraft[idx].imageUrl = finalPath; renderSocialsBuilder(); toast("PNG/image social icon attached");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("pick-favicon-btn").addEventListener("click", () => { const inp = document.getElementById("favicon-picker"); inp.value = ""; inp.click(); });
+    document.getElementById("favicon-picker").addEventListener("change", (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = String(reader.result || ""); let finalPath = dataUrl;
+        if (serverMode) { const data = await (await fetch("/api/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target: "favicon", filename: file.name, dataBase64: dataUrl }) })).json(); if (data.ok) finalPath = data.path; }
+        document.getElementById("vis-favicon").value = finalPath; toast("Tab icon selected");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function openDocsPicker(target) { pendingDocsTarget = target; const inp = document.getElementById("docs-picker"); inp.value = ""; inp.click(); }
+    document.getElementById("sec-pick-files").addEventListener("click", () => openDocsPicker("section"));
+    document.getElementById("res-pick-files").addEventListener("click", () => openDocsPicker("resume"));
+
+    document.getElementById("docs-picker").addEventListener("change", async (e) => {
+      const files = [...(e.target.files || [])]; if (!files.length || !pendingDocsTarget) return;
+      const uploaded = [];
+      for (const file of files) {
+        const dataUrl = await new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(String(r.result || "")); r.readAsDataURL(file); });
+        let relPath = `./assets/resume/${file.name}`, finalName = file.name;
+        if (serverMode) { const data = await (await fetch("/api/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target: "resume", filename: file.name, dataBase64: dataUrl }) })).json(); if (data.ok) { relPath = data.path; finalName = data.name || file.name; } }
+        uploaded.push({ name: finalName, url: relPath });
+      }
+      if (pendingDocsTarget === "resume") {
+        DB.resume.files = [...(DB.resume.files || []), ...uploaded];
+        if (!document.getElementById("res-pdf").value.trim() && uploaded[0]) { document.getElementById("res-pdf").value = uploaded[0].url; DB.resume.pdfUrl = uploaded[0].url; }
+        DB.config.sectionActions = DB.config.sectionActions || {};
+        DB.config.sectionActions.resume = { ...(DB.config.sectionActions.resume || {}), mode: "downloader", label: document.getElementById("res-act-label").value.trim() || "Downloads", url: document.getElementById("res-pdf").value.trim(), files: [...DB.resume.files] };
+        renderResumeLists(); syncResumeRaw();
+      } else {
+        const key = getSectionActionKey(); DB.config.sectionActions = DB.config.sectionActions || {};
+        const prev = DB.config.sectionActions[key] || {};
+        DB.config.sectionActions[key] = { ...prev, mode: "downloader", files: [...(prev.files || []), ...uploaded] };
+        syncSectionActionForm();
+      }
+      toast(`Attached ${uploaded.length} file(s) with original names`);
+    });
+
+    document.getElementById("add-tbd-quote-btn").addEventListener("click", () => {
+      const txtEl = document.getElementById("tbd-quote-text"), ctxEl = document.getElementById("tbd-quote-context"), text = txtEl.value.trim();
+      if (!text) return toast("Enter quote text first");
+      DB.tbd.quotes = Array.isArray(DB.tbd.quotes) ? DB.tbd.quotes : [];
+      DB.tbd.quotes.push({ text, context: ctxEl.value.trim() });
+      txtEl.value = ""; ctxEl.value = "";
+      renderTbdQuotesEditor();
+      toast("Added bench quote");
+    });
+    document.getElementById("clear-tbd-quotes-btn").addEventListener("click", () => { DB.tbd.quotes = []; renderTbdQuotesEditor(); toast("Cleared all bench quotes"); });
+
+    document.getElementById("delete-hw-strip-btn").addEventListener("click", () => {
+      document.getElementById("cfg-hw-strip").value = "";
+      document.getElementById("cfg-hw-hidden").checked = false;
+      DB.config.hwStrip = "";
+      DB.config.hwStripHidden = false;
+      toast("HW strip deleted (click Save All JSON to persist)");
+    });
+
+    document.getElementById("hero-carousel-add-current").addEventListener("click", () => {
+      heroCarouselDraft.push({
+        mode: document.getElementById("hero-art-mode").value,
+        mediaUrl: document.getElementById("hero-art-url").value.trim(),
+        ascii: document.getElementById("hero-art-ascii").value,
+        particleStyle: document.getElementById("hero-particle-style").value,
+        particleDensity: Number(document.getElementById("hero-particle-density").value) || 20,
+        customGlyphs: document.getElementById("hero-custom-glyphs").value,
+      });
+      renderHeroCarouselList();
+      toast("Added current hero art to rotation");
+    });
+    document.getElementById("hero-carousel-clear").addEventListener("click", () => { heroCarouselDraft = []; renderHeroCarouselList(); toast("Cleared hero art rotation"); });
+
+    document.getElementById("clear-footer-btn").addEventListener("click", () => {
+      ["cfg-footer-mark","cfg-footer-title","cfg-footer-tagline","cfg-footer-note","cfg-footer-links"].forEach((id) => (document.getElementById(id).value = ""));
+      toast("Footer fields cleared");
+    });
+
+    document.getElementById("hero-col-reset").addEventListener("click", () => {
+      const tc = DB.config?.theme?.dark?.textColors || {};
+      document.getElementById("hero-col-name").value = tc.name || "#eef2f6";
+      document.getElementById("hero-col-role").value = tc.role || "#dce2d5";
+      document.getElementById("hero-col-bio").value = tc.bio || "#a4b0c0";
+      document.getElementById("hero-col-tw").value = tc.typewriter || "#eef2f6";
+      document.getElementById("hero-col-hw").value = tc.hwStrip || "#a4b0c0";
+      toast("Hero colors reset to dark palette");
+    });
+
+    document.getElementById("sec-act-mode").addEventListener("change", (e) => document.getElementById("sec-act-files-wrap").classList.toggle("hidden", e.target.value !== "downloader"));
+    document.getElementById("sec-add-file-url").addEventListener("click", () => {
+      const key = getSectionActionKey(); DB.config.sectionActions = DB.config.sectionActions || {};
+      const prev = DB.config.sectionActions[key] || {};
+      DB.config.sectionActions[key] = { ...prev, mode: "downloader", files: [...(prev.files || []), { name: "document.pdf", url: "./assets/resume/document.pdf" }] };
+      syncSectionActionForm();
+    });
+    document.getElementById("sec-act-apply").addEventListener("click", () => {
+      const key = getSectionActionKey(), prev = DB.config.sectionActions?.[key] || {};
+      const mode = document.getElementById("sec-act-mode").value, label = document.getElementById("sec-act-label").value.trim(), url = document.getElementById("sec-act-url").value.trim();
+      const limit = Math.max(1, Math.min(24, Number(document.getElementById("sec-carousel-limit").value) || 4));
+      const showcaseCount = Math.max(0, Math.min(2, Number(document.getElementById("sec-carousel-showcase-mode").value) || 0));
+      const showcaseTopTwo = showcaseCount === 2;
+      const showViewMore = document.getElementById("sec-show-view-more").checked;
+      const desc = document.getElementById("sec-description").value.trim();
+      DB.config.sectionActions[key] = { label, mode, url, files: Array.isArray(prev.files) ? prev.files : [] };
+      DB.config.sectionCarousel[key] = { limit, showcaseCount, showcaseTopTwo, showViewMore };
+      DB.config.sectionDescriptions[key] = desc;
+      if (key === "tbd") DB.tbd.description = desc; else { const s = DB.projects.sections.find((x) => x.id === key); if (s) s.description = desc; }
+      if (mode === "link" && url) { DB.config.sectionLinks = DB.config.sectionLinks || {}; DB.config.sectionLinks[key] = url; }
+      toast(`Saved description, action & carousel for ${key}`);
+    });
+
+    document.getElementById("apply-order-btn").addEventListener("click", () => { DB.config.sectionOrder = sectionOrderDraft.map((s) => s.id); toast("Section order applied"); log("ORDER", DB.config.sectionOrder.join(" -> ")); });
+    document.getElementById("reset-order-btn").addEventListener("click", () => { DB.config.sectionOrder = []; buildSectionOrderList(); toast("Reset to default order"); });
+    document.getElementById("res-add-file-url").addEventListener("click", () => { DB.resume.files = [...(DB.resume.files || []), { name: "transcript.pdf", url: "./assets/resume/transcript.pdf" }]; renderResumeLists(); syncResumeRaw(); });
+
+    document.getElementById("hero-art-ascii").addEventListener("input", updateAsciiStats);
+    document.getElementById("ascii-trim-btn").addEventListener("click", () => { const ta = document.getElementById("hero-art-ascii"); ta.value = trimAsciiEdges(ta.value); updateAsciiStats(); toast("Trimmed empty outer edges"); });
+    document.getElementById("ascii-fit-btn").addEventListener("click", () => { const ta = document.getElementById("hero-art-ascii"); ta.value = fitAndConvertAscii(trimAsciiEdges(ta.value), document.getElementById("ascii-target-cols").value, document.getElementById("ascii-target-rows").value, document.getElementById("ascii-convert-mode").value); updateAsciiStats(); toast("Fitted ASCII art"); });
+
+    document.querySelectorAll("#studio-tabs [data-tab]").forEach((btn) => btn.addEventListener("click", () => {
+      document.querySelectorAll("#studio-tabs [data-tab]").forEach((b) => b.classList.remove("primary"));
+      btn.classList.add("primary");
+      ["boxes","order","config","visual","resume","recovery","debug"].forEach((t) => document.getElementById("panel-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
+      if (btn.dataset.tab === "order") buildSectionOrderList();
+      if (btn.dataset.tab === "recovery") refreshBackups();
+    }));
+
+    ["hero-max-w","hero-min-h","hero-pad-y","hero-pad-x"].forEach((id) => document.getElementById(id).addEventListener("input", syncSliderLabels));
+    document.getElementById("cfg-owner").addEventListener("input", renderCharColorGrid);
+    document.getElementById("char-paint-color").addEventListener("input", (e) => { nameCharColors = nameCharColors.map(() => e.target.value); renderCharColorGrid(); });
+    document.getElementById("char-clear-colors").addEventListener("click", () => { nameCharColors = []; renderCharColorGrid(); });
+    document.getElementById("cfg-greetings").addEventListener("input", renderGreetingColorsList);
+    document.getElementById("cfg-add-quote").addEventListener("click", () => { const q = document.getElementById("cfg-new-quote").value.trim(); if (!q) return; const ta = document.getElementById("cfg-greetings"); ta.value = (ta.value ? ta.value + "\n" : "") + q; document.getElementById("cfg-new-quote").value = ""; renderGreetingColorsList(); });
+    document.getElementById("add-news-bar-btn").addEventListener("click", () => { newsBarsDraft.unshift({ id: "news-" + Date.now(), title: "News", text: "", visible: true, pinned: false, color: "#a4b0c0" }); renderNewsBarsEditor(); });
+    document.getElementById("add-social-link-btn").addEventListener("click", () => { socialsDraft.push({ key: "instagram", kind: "link", label: "Instagram", url: "https://instagram.com/", logoType: "preset", iconHeight: Number(document.getElementById("social-height-bar").value) || 16 }); renderSocialsBuilder(); });
+    document.getElementById("add-social-id-btn").addEventListener("click", () => { socialsDraft.push({ key: "id", kind: "id", label: "@handle", url: "", logoType: "preset", iconHeight: Number(document.getElementById("social-height-bar").value) || 16 }); renderSocialsBuilder(); });
+    document.getElementById("social-height-bar").addEventListener("input", (e) => { const px = Number(e.target.value) || 16; document.getElementById("social-height-lbl").textContent = `${px}px`; socialsDraft = socialsDraft.map((s) => ({ ...s, iconHeight: px })); renderSocialsBuilder(); });
+    document.getElementById("cfg-palette-mode").addEventListener("change", syncPaletteInputs);
+    document.getElementById("normalize-svg").addEventListener("click", () => { const out = normalizeSvgString(document.getElementById("svg-input").value, document.getElementById("svg-px").value); document.getElementById("svg-output").value = out; document.getElementById("svg-preview").innerHTML = out; });
+
+    document.getElementById("apply-config").addEventListener("click", () => {
+      try {
+        DB.config.owner = document.getElementById("cfg-owner").value;
+        DB.config.role = document.getElementById("cfg-role").value;
+        DB.config.hwStripHidden = document.getElementById("cfg-hw-hidden").checked;
+        DB.config.hwStrip = document.getElementById("cfg-hw-strip").value;
+        DB.config.newsBars = newsBarsDraft.filter((b) => b && (b.text || b.title));
+        DB.config.defaultTheme = document.getElementById("cfg-default-theme").value;
+        DB.config.hero.bio = document.getElementById("cfg-bio").value;
+        DB.config.hero.nameColor = document.getElementById("hero-col-name").value;
+        DB.config.hero.roleColor = document.getElementById("hero-col-role").value;
+        DB.config.hero.bioColor = document.getElementById("hero-col-bio").value;
+        DB.config.hero.typewriterColor = document.getElementById("hero-col-tw").value;
+        DB.config.hero.hwColor = document.getElementById("hero-col-hw").value;
+        DB.config.hero.nameCharColors = [...nameCharColors];
+        DB.config.hero.lockColorInLight = document.getElementById("char-lock-light").checked;
+        const greetings = document.getElementById("cfg-greetings").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        DB.config.hero.greetings = greetings;
+        DB.config.hero.greetingColors = greetings.map((_, i) => greetingColors[i] || "");
+        DB.config.hero.style = { ...(DB.config.hero.style || {}), typeMs: Number(document.getElementById("cfg-type-ms").value) || 45, deleteMs: Number(document.getElementById("cfg-delete-ms").value) || 30, holdMs: Number(document.getElementById("cfg-hold-ms").value) || 900, nextDelayMs: Number(document.getElementById("cfg-next-ms").value) || 260, maxWidthPx: Number(document.getElementById("hero-max-w").value) || 960, minHeightPx: Number(document.getElementById("hero-min-h").value) || 0, padY: Number(document.getElementById("hero-pad-y").value) || 20, padX: Number(document.getElementById("hero-pad-x").value) || 22 };
+        DB.config.heroArt = {
+          enabled: document.getElementById("hero-art-enabled").checked,
+          carousel: document.getElementById("hero-art-carousel").checked,
+          intervalMs: Math.max(1200, Number(document.getElementById("hero-art-interval").value) || 4200),
+          mode: document.getElementById("hero-art-mode").value,
+          particleStyle: document.getElementById("hero-particle-style").value,
+          particleDensity: Number(document.getElementById("hero-particle-density").value) || 20,
+          customGlyphs: document.getElementById("hero-custom-glyphs").value,
+          mediaUrl: document.getElementById("hero-art-url").value.trim(),
+          ascii: document.getElementById("hero-art-ascii").value,
+          items: heroCarouselDraft.map((x) => ({ ...x })),
+        };
+        DB.config.themeEgg = { lightText: document.getElementById("cfg-egg-light").value, darkText: document.getElementById("cfg-egg-dark").value, chance: Math.max(0, Math.min(1, Number(document.getElementById("cfg-egg-chance").value ?? 1))), durationMs: Math.max(300, Number(document.getElementById("cfg-egg-ms").value) || 1800) };
+        DB.config.footer = {
+          align: document.getElementById("cfg-footer-align").value,
+          boxed: document.getElementById("cfg-footer-boxed").checked,
+          mark: document.getElementById("cfg-footer-mark").value.trim(),
+          title: document.getElementById("cfg-footer-title").value.trim(),
+          tagline: document.getElementById("cfg-footer-tagline").value.trim(),
+          note: document.getElementById("cfg-footer-note").value.trim(),
+          links: parseFooterLinks(document.getElementById("cfg-footer-links").value),
+        };
+        DB.config.socials = socialsDraft.length ? [...socialsDraft] : JSON.parse(document.getElementById("cfg-socials").value || "[]");
+        DB.config.sectionLinks = JSON.parse(document.getElementById("cfg-links").value || "{}");
+        const mode = document.getElementById("cfg-palette-mode").value;
+        DB.config.theme = DB.config.theme || {}; DB.config.theme[mode] = DB.config.theme[mode] || {}; DB.config.theme[mode].textColors = DB.config.theme[mode].textColors || {};
+        for (const k of TC_KEYS) DB.config.theme[mode].textColors[k] = document.getElementById("tc-" + k).value;
+        toast("Config applied in memory");
+        log("CFG", `Applied config, hero art, timing & ${mode} palette`);
+      } catch (err) { toast("Invalid config JSON"); log("ERR", "Invalid config JSON", err.message); }
+    });
+
+    document.getElementById("exp-save-btn").addEventListener("click", () => {
+      DB.resume.summary = document.getElementById("res-summary").value; DB.config.experienceMeta = document.getElementById("res-exp-meta").value.trim(); DB.resume.pdfUrl = document.getElementById("res-pdf").value.trim();
+      const entry = { period: document.getElementById("exp-period").value.trim(), tag: document.getElementById("exp-tag").value.trim() || "Experience", role: document.getElementById("exp-role").value.trim(), org: document.getElementById("exp-org").value.trim(), notes: document.getElementById("exp-notes").value.trim() };
+      if (!entry.role && !entry.org) return;
+      if (editExpIndex >= 0) DB.resume.experience[editExpIndex] = entry; else DB.resume.experience.unshift(entry);
+      editExpIndex = -1; ["exp-period","exp-tag","exp-role","exp-org","exp-notes"].forEach((id) => (document.getElementById(id).value = ""));
+      renderResumeLists(); syncResumeRaw(); toast("Experience updated (newest on top)");
+    });
+    document.getElementById("exp-clear-btn").addEventListener("click", () => { editExpIndex = -1; ["exp-period","exp-tag","exp-role","exp-org","exp-notes"].forEach((id) => (document.getElementById(id).value = "")); });
+
+    document.getElementById("edu-save-btn").addEventListener("click", () => {
+      DB.resume.summary = document.getElementById("res-summary").value; DB.config.experienceMeta = document.getElementById("res-exp-meta").value.trim(); DB.resume.pdfUrl = document.getElementById("res-pdf").value.trim();
+      const entry = { school: document.getElementById("edu-school").value.trim(), period: document.getElementById("edu-period").value.trim(), degree: document.getElementById("edu-degree").value.trim(), notes: document.getElementById("edu-notes").value.trim() };
+      if (!entry.school && !entry.degree) return;
+      if (editEduIndex >= 0) DB.resume.education[editEduIndex] = entry; else DB.resume.education.unshift(entry);
+      editEduIndex = -1; ["edu-school","edu-period","edu-degree","edu-notes"].forEach((id) => (document.getElementById(id).value = ""));
+      renderResumeLists(); syncResumeRaw(); toast("Education updated (newest on top)");
+    });
+    document.getElementById("edu-clear-btn").addEventListener("click", () => { editEduIndex = -1; ["edu-school","edu-period","edu-degree","edu-notes"].forEach((id) => (document.getElementById(id).value = "")); });
+
+    document.getElementById("apply-resume-raw").addEventListener("click", () => {
+      try { DB.resume = JSON.parse(document.getElementById("resume-json").value); document.getElementById("res-summary").value = DB.resume.summary || ""; document.getElementById("res-pdf").value = DB.resume.pdfUrl || ""; renderResumeLists(); toast("Resume JSON applied"); } catch (err) { log("ERR", "Invalid resume JSON", err.message); }
+    });
+
+    document.getElementById("restore-backup").addEventListener("click", async () => {
+      const snapId = document.getElementById("backup-select").value; if (!snapId) return;
+      const data = await (await fetch("/api/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ snapshotId: snapId }) })).json();
+      log("ROLLBACK", data.ok ? `Restored ${snapId}` : data.error); toast(data.ok ? `Rolled back to ${snapId}` : "Rollback failed"); await init();
+    });
+    document.getElementById("refresh-backups").addEventListener("click", refreshBackups);
+    document.getElementById("section-select").addEventListener("change", () => { clearItemEditorFields(); document.getElementById("del-section-btn").disabled = currentSectionId() === "__tbd__"; syncSectionActionForm(); renderItemsList(); renderPreview(); });
+    document.querySelectorAll("[data-new-kind]").forEach((b) => b.addEventListener("click", () => { clearItemEditorFields(); document.getElementById("item-kind").value = b.dataset.newKind; renderPreview(); }));
+    document.querySelectorAll("[data-wrap]").forEach((b) => b.addEventListener("click", () => { const [a, z] = b.dataset.wrap.split("|"); insertAtCursor(document.getElementById("item-md"), a, z); }));
+    document.querySelectorAll("[data-line]").forEach((b) => b.addEventListener("click", () => { const el = document.getElementById("item-md"), s = el.selectionStart ?? 0, ls = el.value.lastIndexOf("\n", s - 1) + 1; el.value = el.value.slice(0, ls) + b.dataset.line + el.value.slice(ls); renderPreview(); }));
+    document.getElementById("pick-cover-img").addEventListener("click", () => openPicker("cover"));
+    document.getElementById("pick-mid-img").addEventListener("click", () => openPicker("middle"));
+    document.getElementById("pick-bot-img").addEventListener("click", () => openPicker("bottom"));
+    document.getElementById("pick-bg-img").addEventListener("click", () => openPicker("bg"));
+    document.getElementById("pick-hero-art-file").addEventListener("click", () => openPicker("hero-art"));
+    document.getElementById("apply-item").addEventListener("click", () => { const list = currentList(), item = draftItem(); if (activeIndex >= 0 && list[activeIndex]) list[activeIndex] = item; else { list.push(item); activeIndex = list.length - 1; } renderItemsList(); renderPreview(); toast("Box applied to section"); });
+    document.getElementById("add-section-btn").addEventListener("click", () => {
+      const t = prompt("Section title:")?.trim();
+      if (!t) return;
+      const baseId = t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "section";
+      let id = baseId, n = 2;
+      while (DB.projects.sections.some((s) => s.id === id) || id === "__tbd__" || id === "tbd") id = `${baseId}-${n++}`;
+      DB.projects.sections.push({ id, title: t, items: [] });
+      clearItemEditorFields();
+      rebuildSections(id); buildSectionOrderList(); renderPreview();
+      toast(`Added section "${t}"`);
+      log("SECTION", `Added section ${id}`);
+    });
+
+    document.getElementById("rename-section-btn").addEventListener("click", () => {
+      const id = document.getElementById("section-select").value;
+      if (!id) return;
+      if (id === "__tbd__") {
+        const currentLabel = DB.config?.tbdTab?.label || "Art & Misc";
+        const nextLabel = prompt("Rename built-in section:", currentLabel)?.trim();
+        if (!nextLabel || nextLabel === currentLabel) return;
+        DB.config.tbdTab = { ...(DB.config.tbdTab || {}), label: nextLabel };
+        rebuildSections("__tbd__"); buildSectionOrderList();
+        toast(`Renamed section to "${nextLabel}" (click Save All JSON to persist)`);
+        log("SECTION", `Renamed tbd tab label -> ${nextLabel}`);
+        return;
+      }
+      const target = DB.projects.sections.find((s) => s.id === id);
+      if (!target) return toast(`Section "${id}" not found`);
+      const nextTitle = prompt(`Rename section "${target.title}":`, target.title)?.trim();
+      if (!nextTitle || nextTitle === target.title) return;
+      const oldTitle = target.title;
+      target.title = nextTitle;
+      rebuildSections(id); buildSectionOrderList();
+      toast(`Renamed "${oldTitle}" to "${nextTitle}" (click Save All JSON to persist)`);
+      log("SECTION", `Renamed section ${id}: "${oldTitle}" -> "${nextTitle}"`);
+    });
+
+    document.getElementById("del-section-btn").addEventListener("click", () => {
+      const sel = document.getElementById("section-select");
+      const id = sel?.value || "";
+      if (!id || id === "__tbd__") {
+        toast("Art & Misc (tbd) is a built-in section — clear its quotes/boxes instead");
+        return;
+      }
+      const idx = DB.projects.sections.findIndex((s) => s.id === id);
+      if (idx === -1) {
+        toast(`Section "${id}" not found`);
+        log("ERR", `Delete section failed: missing id ${id}`);
+        return;
+      }
+      const target = DB.projects.sections[idx];
+      const boxCount = Array.isArray(target.items) ? target.items.length : 0;
+      const ok = window.confirm(`Delete section "${target.title}" (${id}) and its ${boxCount} box(es)?`);
+      if (!ok) return;
+
+      DB.projects.sections.splice(idx, 1);
+      DB.config = DB.config || {};
+      if (Array.isArray(DB.config.sectionOrder)) DB.config.sectionOrder = DB.config.sectionOrder.filter((x) => x !== id);
+      if (DB.config.sectionActions && typeof DB.config.sectionActions === "object") delete DB.config.sectionActions[id];
+      if (DB.config.sectionCarousel && typeof DB.config.sectionCarousel === "object") delete DB.config.sectionCarousel[id];
+      if (DB.config.sectionDescriptions && typeof DB.config.sectionDescriptions === "object") delete DB.config.sectionDescriptions[id];
+      if (DB.config.sectionLinks && typeof DB.config.sectionLinks === "object") delete DB.config.sectionLinks[id];
+
+      const nextId = DB.projects.sections[idx]?.id || DB.projects.sections[idx - 1]?.id || "__tbd__";
+      clearItemEditorFields();
+      rebuildSections(nextId);
+      buildSectionOrderList();
+      renderPreview();
+      toast(`Deleted section "${target.title}" (click Save All JSON to persist)`);
+      log("SECTION", `Deleted section ${id} (${boxCount} boxes)`);
+    });
+
+    document.getElementById("apply-visual").addEventListener("click", () => { DB.config.siteTitle = document.getElementById("vis-site-title").value.trim(); DB.config.favicon = document.getElementById("vis-favicon").value.trim(); DB.config.bgImage = document.getElementById("vis-bg").value.trim(); DB.config.bgDim = Number(document.getElementById("vis-dim").value) || 0.85; DB.config.bgFadeMaxScroll = Number(document.getElementById("vis-fade").value) || 900; DB.config.showGrid = document.getElementById("vis-grid").value === "true"; toast("Visual & tab settings applied"); });
+
+    document.getElementById("save-all").addEventListener("click", async () => {
+      try {
+        DB.resume.summary = document.getElementById("res-summary").value; DB.config.experienceMeta = document.getElementById("res-exp-meta").value.trim(); DB.resume.pdfUrl = document.getElementById("res-pdf").value.trim();
+        DB.config.sectionActions = DB.config.sectionActions || {};
+        DB.config.sectionActions.resume = { ...(DB.config.sectionActions.resume || {}), label: document.getElementById("res-act-label").value.trim(), mode: document.getElementById("res-act-mode").value, url: DB.resume.pdfUrl, files: Array.isArray(DB.resume.files) ? [...DB.resume.files] : [] };
+        const includeCore = document.getElementById("backup-core-toggle")?.checked !== false, includeAssets = document.getElementById("backup-assets-toggle")?.checked !== false;
+        const snapId = new Date().toISOString().replace(/[-:T]/g,"").slice(0,14);
+        document.getElementById("diff-view").textContent = "";
+        await saveFile("site.config.json", DB.config, snapId, { includeCore, includeAssets });
+        await saveFile("projects.json", DB.projects, snapId, { includeCore, includeAssets });
+        await saveFile("tbdname.json", DB.tbd, snapId, { includeCore, includeAssets });
+        await saveFile("resume.json", DB.resume, snapId, { includeCore, includeAssets });
+        toast(`Saved All JSON (snapshot ${snapId})`);
+      } catch (err) { toast(`Save failed: ${err.message}`); log("ERR", "Save failed", err.message); }
+    });
+
+    document.getElementById("push-btn").addEventListener("click", () => {
+      openModal(`<h3 style="margin-top:0;">Fix &amp; Push to GitHub</h3><p class="meta">Stage, commit, pull/rebase, and push your current workspace to GitHub?</p><div id="push-stages" class="log-console" style="margin:10px 0;max-height:220px;">Waiting for confirmation...</div><div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn" id="cancel-push" type="button">Cancel</button><button class="btn primary" id="confirm-push" type="button">Yes, Push Now</button></div>`);
+      document.getElementById("cancel-push").addEventListener("click", closeModal);
+      document.getElementById("confirm-push").addEventListener("click", async (e) => {
+        e.currentTarget.disabled = true;
+        const box = document.getElementById("push-stages");
+        const stages = ["1/4 Creating backup snapshot...","2/4 Saving JSON files...","3/4 Staging & committing changes...","4/4 Pulling --rebase & pushing to origin/main..."];
+        box.textContent = stages[0];
+        try {
+          const snapId = new Date().toISOString().replace(/[-:T]/g,"").slice(0,14);
+          await saveFile("site.config.json", DB.config, snapId, { includeCore: document.getElementById("backup-core-toggle")?.checked !== false, includeAssets: document.getElementById("backup-assets-toggle")?.checked !== false });
+          box.textContent = stages[0] + "\n" + stages[1] + "\n" + stages[2];
+          const data = await (await fetch("/api/push", { method: "POST" })).json();
+          box.textContent = `${stages.join("\n")}\n\n${data.log || (data.ok ? "Push succeeded" : "Push failed")}`;
+          log("PUSH", data.ok ? "Push succeeded" : `Push exited ${data.code}`, "\n" + (data.log || ""));
+          toast(data.ok ? "GitHub push succeeded" : `Push exited with code ${data.code}`);
+        } catch (err) { box.textContent += `\nERROR: ${err.message}`; toast("Push error"); }
+      });
+    });
+
+    document.getElementById("copy-entry").addEventListener("click", () => { navigator.clipboard?.writeText(JSON.stringify(draftItem(), null, 2)); toast("Entry JSON copied"); });
+    document.getElementById("copy-debug").addEventListener("click", () => { navigator.clipboard?.writeText(DEBUG.join("\n")); toast("Debug log copied"); });
+    document.getElementById("clear-debug").addEventListener("click", () => { DEBUG.length = 0; document.getElementById("debug-log").textContent = ""; });
+    ["item-kind","item-id","item-title","item-status","item-repo","item-color","item-border","item-summary","item-details","item-md"].forEach((id) => document.getElementById(id).addEventListener("input", renderPreview));
+
+    async function init() {
+      const load = async (p, fb) => { try { const r = await fetch(p, { cache: "no-store" }); return r.ok ? await r.json() : fb; } catch (_) { return fb; } };
+      DB.config = await load("./data/site.config.json", {});
+      DB.projects = await load("./data/projects.json", { sections: [] });
+      DB.tbd = await load("./data/tbdname.json", { quotes: [], entries: [], description: "" });
+      DB.resume = await load("./data/resume.json", { summary: "", pdfUrl: "", files: [], experience: [], education: [] });
+      try { const p = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); serverMode = p.status === 400; } catch (_) { serverMode = false; }
+      document.getElementById("mode-badge").textContent = serverMode ? "Local Disk Mode" : "Export Mode";
+      rebuildSections(); syncForms(); renderPreview();
+    }
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+{
+  "quotes": [],
+  "entries": [
+    {
+      "id": "box-1798450211519",
+      "slug": "box",
+      "kind": "log",
+      "showCover": true,
+      "pinned": false,
+      "title": "Untitled Box",
+      "status": "Draft",
+      "summary": "Short observation paired with a photo or quote.",
+      "cardStyle": {
+        "color": "#eef2f6",
+        "borderColor": "#2a3340"
+      },
+      "details": "Swap this tab's content freely without touching academic project cards.",
+      "log": {
+        "subtitle": "",
+        "markdown": "\n![cover](./assets/projects/misc/cover.jpg)\n"
+      }
+    },
+    {
+      "id": "1",
+      "slug": "1",
+      "kind": "static",
+      "showCover": true,
+      "pinned": true,
+      "title": "1",
+      "status": "Draft",
+      "summary": "Short observation paired with a photo or quote.",
+      "cardStyle": {
+        "color": "#eef2f6",
+        "borderColor": "#2a3340"
+      },
+      "details": "Swap this tab's content freely without touching academic project cards.",
+      "log": {
+        "subtitle": "",
+        "markdown": "\n![cover](./assets/projects/1/cover.gif)\n"
+      }
+    },
+    {
+      "id": "2",
+      "slug": "2",
+      "kind": "static",
+      "showCover": true,
+      "pinned": true,
+      "title": "2",
+      "status": "Draft",
+      "summary": "Short observation paired with a photo or quote.",
+      "cardStyle": {
+        "color": "#eef2f6",
+        "borderColor": "#2a3340"
+      },
+      "details": "Swap this tab's content freely without touching academic project cards.",
+      "log": {
+        "subtitle": "",
+        "markdown": "\n![cover](./assets/projects/2/cover.gif)\n"
+      }
+    },
+    {
+      "id": "3",
+      "slug": "3",
+      "kind": "expand",
+      "showCover": true,
+      "pinned": false,
+      "title": "3",
+      "status": "Draft",
+      "summary": "Short observation paired with a photo or quote.",
+      "cardStyle": {
+        "color": "#eef2f6",
+        "borderColor": "#2a3340"
+      },
+      "details": "Swap this tab's content freely without touching academic project cards.",
+      "log": {
+        "subtitle": "",
+        "markdown": "\n![cover](./assets/projects/3/cover.jpg)\n"
+      }
+    },
+    {
+      "id": "4",
+      "slug": "4",
+      "kind": "expand",
+      "showCover": true,
+      "pinned": false,
+      "title": "4",
+      "status": "Draft",
+      "summary": "Short observation paired with a photo or quote.",
+      "cardStyle": {
+        "color": "#eef2f6",
+        "borderColor": "#2a3340"
+      },
+      "details": "Swap this tab's content freely without touching academic project cards.",
+      "log": {
+        "subtitle": "",
+        "markdown": "\n![cover](./assets/projects/4/cover.jpg)\n"
+      }
+    },
+    {
+      "id": "5",
+      "slug": "5",
+      "kind": "expand",
+      "showCover": true,
+      "pinned": false,
+      "title": "5",
+      "status": "Draft",
+      "summary": "Short observation paired with a photo or quote.",
+      "cardStyle": {
+        "color": "#eef2f6",
+        "borderColor": "#2a3340"
+      },
+      "details": "Swap this tab's content freely without touching academic project cards.",
+      "log": {
+        "subtitle": "",
+        "markdown": "\n![cover](./assets/projects/5/cover.jpg)\n"
+      }
+    }
+  ],
+  "description": "heya"
+}

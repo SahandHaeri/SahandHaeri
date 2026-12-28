@@ -1,6 +1,6 @@
 {
   "owner": "Amir(Sahand)sahand Haeri",
-  "role": "B.Sc. Computer Science \u00b7 Systems, Local AI & CE",
+  "role": "B.Sc. Computer Science @IAUCTB",
   "location": "Tehran, Iran",
   "links": {
     "github": "https://github.com/SahandHaeri",
@@ -31,7 +31,7 @@
         "name": "#eef2f6",
         "role": "#dce2d5",
         "bio": "#a4b0c0",
-        "typewriter": "#eef2f6",
+        "typewriter": "#007af5",
         "hwStrip": "#a4b0c0",
         "body": "#eef2f6",
         "muted": "#a4b0c0",
@@ -80,11 +80,14 @@
   },
   "hero": {
     "greetings": [
-      "heyy! that's 2 Ys btw.",
+      "Heyy! that's 2 Ys btw.",
       "l'm trying my best!",
-      "notes from the lab and the cutting mat."
+      "This part was really hard to set-up.",
+      "This also works as a welcome mat.",
+      "Dont be shy! look around the site :D",
+      "Check out the CRT Game on the website!"
     ],
-    "bio": "CS graduate working across empirical LLM chain behavior, system design, and hands-on hardware.",
+    "bio": "Computer Science graduate working across empirical LLM chain behavior, system design, and hands-on hardware, currently working on numerous projects at the intersection of Art, CS, CE, and EE.",
     "style": {
       "font": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
       "sizeRem": 1.85,
@@ -94,8 +97,12 @@
       "typewriterMs": 42,
       "typeMs": 42,
       "deleteMs": 30,
-      "holdMs": 900,
-      "nextDelayMs": 260
+      "holdMs": 2000,
+      "nextDelayMs": 260,
+      "maxWidthPx": 1040,
+      "minHeightPx": 110,
+      "padY": 20,
+      "padX": 22
     },
     "nameSegments": [
       {
@@ -104,7 +111,47 @@
       }
     ],
     "frameless": true,
-    "mode": "frameless"
+    "mode": "frameless",
+    "nameCharColors": [
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6"
+    ],
+    "lockColorInLight": false,
+    "greetingColors": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "#1ed760"
+    ],
+    "nameColor": "#eef2f6",
+    "roleColor": "#dce2d5",
+    "bioColor": "#a4b0c0",
+    "typewriterColor": "#007af5",
+    "hwColor": "#a4b0c0"
   },
   "hwStrip": "Current Compute: i5-8400 \u00b7 GTX 1060 6GB \u00b7 16GB RAM \u00b7 Bench: IdeaPad 3 15ITL6",
   "socials": [
@@ -131,7 +178,7 @@
   ],
   "tbdTab": {
     "id": "tbd",
-    "label": "Art & Misc",
+    "label": "Art & Misc.",
     "enabled": true,
     "subtitle": "Things that I like, Which you may like too."
   },
@@ -173,13 +220,13 @@
     "durationMs": 1800
   },
   "footer": {
-    "mark": "\u00a9 2026",
-    "title": "Sahand Haeri",
-    "tagline": "1",
-    "note": "2",
-    "links": [
-      3
-    ]
+    "align": "center",
+    "boxed": false,
+    "mark": "All rights reserved",
+    "title": "\u00a9",
+    "tagline": "Engineered by",
+    "note": "Sahand Haeri",
+    "links": []
   },
   "cornerWidget": {
     "enabled": true,
@@ -199,8 +246,8 @@
     "defaultColor": "#9ef7b5",
     "hookCode": ""
   },
-  "siteTitle": "Sahand's Cave",
-  "favicon": "./assets/projects/misc/favicon.jpg",
+  "siteTitle": "Sahand Haeri",
+  "favicon": "./assets/projects/misc/favicon.gif",
   "defaultTheme": "dark",
   "topbarTicker": {
     "enabled": true,
@@ -213,5 +260,113 @@
   "scrollSpy": {
     "enabled": false,
     "side": "right"
-  }
+  },
+  "heroArt": {
+    "enabled": true,
+    "carousel": false,
+    "intervalMs": 4200,
+    "mode": "gif",
+    "particleStyle": "glyph",
+    "particleDensity": 20,
+    "customGlyphs": "",
+    "mediaUrl": "./assets/projects/hero-art/xczx.gif",
+    "ascii": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@%*@@@@@@@@@@@@#=--=*@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@@%@@@@@@@#:............=@@@@@@@@@@@@@@@\n@@@@@@@@@@%@@@@@#.::.......:.:....=@@@@@@@@@@@@@\n@@@@@@@@@@#@@@@:...................-@@@@@@@@@@@@\n@@@@@@@@@@#@@@=........:......:.....=@@@@@@@@@@@\n@@@@@@@@@@%@@@:......:.....::..:.....*@@@@@@@@@@\n@@@@@@@@@@@@@#.......:............:..-@@@@@@@@@@\n@@@@@@@@@@@@@+:.:+:............:...:.:@@@@@@@@@@\n@@@@@@@@@@@@@:..=@::..:.:..:.........:@@@@@@@@@@\n@@@@@@@@@@@@%..:=@%:.......::........-@@@@@@@@@@\n@@@@@@@@@@@@#..:@*@%:................*@@@@@@@@@@\n@@@@@@@@@@@@%=.:@@@@%-...........:..-@@@@@@@@@@@\n@@@@@@@@@@@@@=-:-@@@*@=...:...::....+@@@@@@@@@@@\n@@@@@@@@@@@@@##::%@@%@@+..:........:@@@@@@@@@@@@\n@@@@@@@+-:-=+**=:.#@@@@@*.:.:...:::+@@@@@@@@@@@@\n@@@@@@@-+++++++@:..-@@@@@*:+..-::+=@@@@@@@@@@@@@\n@@@@@@@=++++++-#@-=.:%@@@#...:-%:@#@@@@@@@@@@@@@\n@@@@@@@++=+=++=+@@+%=:....:*#+%=%#@@@@@@@@@@@@@@\n@@@@@@@=@+==+++=@@@@@=:-==@@@@@@@@-=%@@@@@@@@@@@\n@@@@@@@#*-==+++=-+-#@@#@@@@@*@@#++++*=+%@@@@@@@@\n@@@@@@%+@%@+==+==+++++**+=-=**+++++++*++*=+@@@@@\n@@@@@@%@@@+++=+==++*+**+*++*+*++*+*++*++++*+++%@\n@@@@@*@%%+@@=====++*+**+*++*+**+*+*++*++*+*++*+=\n@@@@@%%#*#%*-===+-+*++*+*++*+*++*++++*++*+*++++=\n@@@@@*++@@@*@@#+*++*++++*++*+*+++++++*++++*+++++\n%@%@@-++=@@%%*+*++*+*++*+*++*++++*++*++++*+=++++\n@+@@+-+-%%@@@=+*+**+*++*+*++*++*+*++*+*++*=+*+*+\n%@@@@++=%@@@@-+*++*+*++*+**+*++*+*++*+*+++++++++\n*@%@@+:*+=%%==+*+**+*++*+*++*++*+*++*+++=*++*+++\n@%@@=+-=+*+*+=*+**+*++*+*++*+**+*++++++=*+**+*++\n@%@%-:+=+*==+=*+**+*+**+*++*+**+*+**+*++*+*++*++\n#@%*=+*++++++=*++*+**+*++++*+%%%#%%#%#%%#%%%%##%",
+    "items": [
+      {
+        "mode": "gif",
+        "mediaUrl": "./assets/projects/hero-art/xczx.gif",
+        "ascii": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@%*@@@@@@@@@@@@#=--=*@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@@%@@@@@@@#:............=@@@@@@@@@@@@@@@\n@@@@@@@@@@%@@@@@#.::.......:.:....=@@@@@@@@@@@@@\n@@@@@@@@@@#@@@@:...................-@@@@@@@@@@@@\n@@@@@@@@@@#@@@=........:......:.....=@@@@@@@@@@@\n@@@@@@@@@@%@@@:......:.....::..:.....*@@@@@@@@@@\n@@@@@@@@@@@@@#.......:............:..-@@@@@@@@@@\n@@@@@@@@@@@@@+:.:+:............:...:.:@@@@@@@@@@\n@@@@@@@@@@@@@:..=@::..:.:..:.........:@@@@@@@@@@\n@@@@@@@@@@@@%..:=@%:.......::........-@@@@@@@@@@\n@@@@@@@@@@@@#..:@*@%:................*@@@@@@@@@@\n@@@@@@@@@@@@%=.:@@@@%-...........:..-@@@@@@@@@@@\n@@@@@@@@@@@@@=-:-@@@*@=...:...::....+@@@@@@@@@@@\n@@@@@@@@@@@@@##::%@@%@@+..:........:@@@@@@@@@@@@\n@@@@@@@+-:-=+**=:.#@@@@@*.:.:...:::+@@@@@@@@@@@@\n@@@@@@@-+++++++@:..-@@@@@*:+..-::+=@@@@@@@@@@@@@\n@@@@@@@=++++++-#@-=.:%@@@#...:-%:@#@@@@@@@@@@@@@\n@@@@@@@++=+=++=+@@+%=:....:*#+%=%#@@@@@@@@@@@@@@\n@@@@@@@=@+==+++=@@@@@=:-==@@@@@@@@-=%@@@@@@@@@@@\n@@@@@@@#*-==+++=-+-#@@#@@@@@*@@#++++*=+%@@@@@@@@\n@@@@@@%+@%@+==+==+++++**+=-=**+++++++*++*=+@@@@@\n@@@@@@%@@@+++=+==++*+**+*++*+*++*+*++*++++*+++%@\n@@@@@*@%%+@@=====++*+**+*++*+**+*+*++*++*+*++*+=\n@@@@@%%#*#%*-===+-+*++*+*++*+*++*++++*++*+*++++=\n@@@@@*++@@@*@@#+*++*++++*++*+*+++++++*++++*+++++\n%@%@@-++=@@%%*+*++*+*++*+*++*++++*++*++++*+=++++\n@+@@+-+-%%@@@=+*+**+*++*+*++*++*+*++*+*++*=+*+*+\n%@@@@++=%@@@@-+*++*+*++*+**+*++*+*++*+*+++++++++\n*@%@@+:*+=%%==+*+**+*++*+*++*++*+*++*+++=*++*+++\n@%@@=+-=+*+*+=*+**+*++*+*++*+**+*++++++=*+**+*++\n@%@%-:+=+*==+=*+**+*+**+*++*+**+*+**+*++*+*++*++\n#@%*=+*++++++=*++*+**+*++++*+%%%#%%#%#%%#%%%%##%",
+        "particleStyle": "glyph",
+        "particleDensity": 20,
+        "customGlyphs": ""
+      }
+    ]
+  },
+  "sectionActions": {
+    "tbd": {
+      "label": "Entries Index",
+      "mode": "grid",
+      "url": "https://vsco.co/lyrallei",
+      "files": []
+    },
+    "resume": {
+      "label": "My CVs and Proposals",
+      "mode": "downloader",
+      "url": "./assets/resume/cv.pdf",
+      "files": [
+        {
+          "name": "Sahand-Haeri-CV.pdf",
+          "url": "./assets/resume/Sahand-Haeri-CV.pdf"
+        },
+        {
+          "name": "Research-Statement.pdf",
+          "url": "./assets/resume/Research-Statement.pdf"
+        }
+      ]
+    },
+    "projects": {
+      "label": "",
+      "mode": "grid",
+      "url": "https://github.com/SahandHaeri?tab=repositories",
+      "files": []
+    },
+    "academic": {
+      "label": "Explore my Github for more",
+      "mode": "link",
+      "url": "https://github.com/SahandHaeri",
+      "files": []
+    }
+  },
+  "sectionCarousel": {
+    "tbd": {
+      "limit": 5,
+      "showcaseCount": 2,
+      "showcaseTopTwo": true,
+      "showViewMore": false
+    },
+    "projects": {
+      "limit": 4,
+      "showcaseCount": 2,
+      "showcaseTopTwo": true,
+      "showViewMore": false
+    },
+    "academic": {
+      "limit": 5,
+      "showcaseCount": 2,
+      "showcaseTopTwo": true,
+      "showViewMore": false
+    }
+  },
+  "experienceMeta": "",
+  "sectionDescriptions": {
+    "academic": "My Current / Bachelor's degree Projects",
+    "tbd": "Things that inspire me currently.",
+    "projects": ""
+  },
+  "hwStripHidden": false,
+  "newsBars": [
+    {
+      "id": "news-1798470571407",
+      "title": "Status",
+      "text": "Currently polishing up the website and my projects, in order to be able to share them easier for my Master's applications!",
+      "visible": true,
+      "color": "#ff3c1a",
+      "pinned": true
+    },
+    {
+      "id": "news-1798475649884",
+      "title": "News",
+      "text": "Finishing up The Road to Doomsday.",
+      "visible": true,
+      "pinned": false,
+      "color": "#a4b0c0"
+    }
+  ],
+  "sectionOrder": [
+    "academic",
+    "resume",
+    "experience",
+    "projects",
+    "tbd"
+  ]
 }

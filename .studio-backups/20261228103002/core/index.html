@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfolio</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="mat-header-grid" aria-hidden="true"></div>
+
+  <div class="shell">
+    <div class="jump-bar" id="jump-bar">
+      <nav class="jump-links" id="jump-links" aria-label="Page sections"></nav>
+      <div class="bar-actions">
+        <span class="theme-egg hidden" id="theme-egg" role="status" aria-live="polite"></span>
+        <button id="theme-toggle" class="theme-pill" type="button" aria-pressed="false">
+          Light Mode
+        </button>
+        <button id="game-toggle" class="cartridge-btn" type="button" aria-pressed="false">
+          CRT Game
+        </button>
+      </div>
+    </div>
+
+    <div id="site-chrome">
+      <header class="hero" id="hero">
+        <div class="hero-main">
+          <h1 id="owner-name"></h1>
+          <p class="eyebrow" id="owner-role"></p>
+          <p class="typewriter-line"><span id="typewriter"></span><span class="cursor" aria-hidden="true">_</span></p>
+          <p class="bio" id="owner-bio"></p>
+          <div class="socials" id="socials"></div>
+        </div>
+        <aside class="hero-art-slot hidden" id="hero-art-slot" aria-label="Hero artwork"></aside>
+      </header>
+
+      <p class="hw-strip" id="hw-strip"></p>
+
+      <section id="game-stage" class="game-stage hidden" aria-label="Game Mode">
+        <div class="game-credit" id="game-credit"></div>
+        <div class="game-head">
+          <span>CHAIN DRIFT DODGE (Left/Right or A/D)</span>
+          <span id="game-score">Score: 0</span>
+        </div>
+        <canvas id="game-canvas" width="760" height="210"></canvas>
+      </section>
+
+      <main id="view"></main>
+    </div>
+
+    <article id="log-view" class="log-page hidden" aria-live="polite"></article>
+
+    <footer class="footer" id="footer"></footer>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

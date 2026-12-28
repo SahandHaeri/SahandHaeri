@@ -1,0 +1,86 @@
+{
+  "sections": [
+    {
+      "id": "academic",
+      "title": "Academic & Research",
+      "items": [
+        {
+          "id": "jailbreak-propagation",
+          "slug": "jailbreak-propagation",
+          "kind": "log",
+          "showCover": true,
+          "title": "Jailbreak Propagation in Multi-Agent LLM Chains",
+          "status": "Empirical Bachelor Project",
+          "summary": "20-trial study across 3- and 5-agent chains under safety-prompted vs. neutral instructions.",
+          "repoUrl": "https://github.com/SahandHaeri/Jailbreak-Propagation-in-Multi-Agent-LLM-Chains",
+          "log": {
+            "subtitle": "Methods, hop dynamics, and manual scoring caveats",
+            "sections": [
+              {
+                "heading": "The Question",
+                "body": "Local Q4_K_M runs with **manual 0-2 severity scoring**.",
+                "image": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "elderly-companion",
+          "slug": "elderly-companion",
+          "kind": "expand",
+          "showCover": true,
+          "title": "Elderly-Companion",
+          "status": "System Design Study",
+          "summary": "Trust-first wearable + phone architecture with tiered human-in-the-loop escalation.",
+          "details": "Escalates routine alerts through clinician -> family -> baseline mode.",
+          "repoUrl": "https://github.com/SahandHaeri/Elderly-Companion"
+        }
+      ],
+      "overflow": "scroll"
+    },
+    {
+      "id": "projects",
+      "title": "Bench & CE",
+      "items": [
+        {
+          "id": "offline-ai-bench",
+          "slug": "offline-ai-bench",
+          "kind": "log",
+          "showCover": true,
+          "title": "Offline AI Bench Assistant",
+          "status": "Active",
+          "summary": "Local indexing helper for datasheets and manuals on 6 GB VRAM.",
+          "log": {
+            "subtitle": "Build log",
+            "sections": [
+              {
+                "heading": "Step 1 \u2014 Chunking",
+                "body": "Keep manuals split by subsystem so retrieval stays cheap.",
+                "image": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "offline-ai-bench",
+          "slug": "offline-ai-bench",
+          "kind": "log",
+          "showCover": true,
+          "title": "Offline AI Bench Assistant",
+          "status": "Active",
+          "summary": "Local indexing helper for datasheets and manuals on 6 GB VRAM.",
+          "log": {
+            "subtitle": "Build log",
+            "sections": [
+              {
+                "heading": "Step 1 \u2014 Chunking",
+                "body": "Keep manuals split by subsystem so retrieval stays cheap.",
+                "image": ""
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

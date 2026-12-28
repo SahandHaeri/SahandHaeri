@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Site Viewport Preview</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .pv-wrap { max-width: 1380px; margin: 14px auto; padding: 0 16px 32px; display: grid; gap: 12px; }
+    .pv-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .pv-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pv-custom { display: flex; gap: 6px; align-items: center; }
+    .pv-custom input { width: 82px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 0.8rem; }
+    .pv-stage { display: flex; justify-content: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,0.28); overflow: auto; }
+    .pv-frame { width: 100%; height: 82vh; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); transition: width 180ms ease, height 180ms ease; }
+  </style>
+</head>
+<body>
+  <div class="pv-wrap">
+    <div class="card pv-bar">
+      <div class="pv-presets">
+        <button class="btn primary" data-preset="100%x82vh" type="button">Desktop</button>
+        <button class="btn" data-preset="375x667" type="button">iPhone SE (375)</button>
+        <button class="btn" data-preset="390x844" type="button">iPhone 14/15 (390)</button>
+        <button class="btn" data-preset="412x915" type="button">Pixel (412)</button>
+        <button class="btn" data-preset="768x1024" type="button">iPad (768)</button>
+        <span class="pv-custom">
+          <input id="pv-w" type="number" min="280" max="1600" placeholder="W" />
+          <span class="meta">×</span>
+          <input id="pv-h" type="number" min="400" max="1400" placeholder="H" />
+          <button class="btn" id="pv-apply" type="button">Apply</button>
+        </span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" id="pv-reload" type="button">Reload</button>
+        <a class="btn" href="./index.html" target="_blank" rel="noreferrer">Direct Site</a>
+      </div>
+    </div>
+    <div class="pv-stage">
+      <iframe id="pv-frame" class="pv-frame" src="./index.html?preview=1"></iframe>
+    </div>
+  </div>
+  <script>
+    const frame = document.getElementById("pv-frame");
+    const wInp = document.getElementById("pv-w");
+    const hInp = document.getElementById("pv-h");
+    function setSize(w, h) {
+      frame.style.width = typeof w === "number" ? `${w}px` : w;
+      frame.style.height = typeof h === "number" ? `${h}px` : h;
+    }
+    document.querySelectorAll("[data-preset]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("[data-preset]").forEach((x) => x.classList.remove("primary"));
+        b.classList.add("primary");
+        const [w, h] = b.dataset.preset.split("x");
+        if (w.endsWith("%")) { setSize(w, h); wInp.value = ""; hInp.value = ""; }
+        else { setSize(Number(w), Number(h)); wInp.value = w; hInp.value = h; }
+      });
+    });
+    document.getElementById("pv-apply").addEventListener("click", () => {
+      const w = Number(wInp.value) || 390;
+      const h = Number(hInp.value) || 844;
+      setSize(w, h);
+    });
+    document.getElementById("pv-reload").addEventListener("click", () => {
+      frame.src = `./index.html?preview=${Date.now()}`;
+    });
+  </script>
+</body>
+</html>

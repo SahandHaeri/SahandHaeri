@@ -1,27 +1,41 @@
 {
   "pdfUrl": "./assets/resume/cv.pdf",
-  "summary": "B.Sc. in Computer Science with systems, TA, and local ML evaluation coursework.",
+  "summary": "B.Sc. in Computer Science with TA experience, background in LLM research, System design, and (some) hands-on CE/EE projects.",
   "education": [
     {
       "school": "IAUCTB",
-      "degree": "B.Sc. in Computer Science",
       "period": "Completed 2026",
-      "notes": "GPA > 16.5/20"
+      "degree": "B.Sc. in Computer Science",
+      "notes": "GPA (3.2/4)"
+    },
+    {
+      "school": "SHS",
+      "period": "2019-2022",
+      "degree": "Diploma of Mathematics and Physics",
+      "notes": "GPA (3.65/4)"
     }
   ],
   "experience": [
     {
-      "role": "PPF & Customization / Media",
-      "org": "Motorcycle Workshop",
-      "period": "2026",
+      "period": "2026 - Current",
+      "tag": "Freelance",
+      "role": "Media Manager",
+      "org": "Beni Sport / Motoshield",
       "notes": "Hands-on installation, editing, and captions."
     },
     {
-      "period": "11",
-      "tag": "44",
-      "role": "22",
-      "org": "55",
-      "notes": "33"
+      "period": "June 2023 - Sept 2023",
+      "tag": "Internship",
+      "role": "Software diagnostics & Escalation Intern",
+      "org": "HiBank Dept @ Karafarin Bank",
+      "notes": "Analyzed client issues and needs through direct correspondence; designed and implemented follow-up workflows for incoming requests; coordinated with technical and operations teams to speed up resolution; documented cases and delivered regular performance reports to management."
+    },
+    {
+      "period": "Sept 2018 - Feb 2019",
+      "tag": "Freelance",
+      "role": "PC Build & Consulting Freelance",
+      "org": "SYAHS",
+      "notes": "Despite being a very old experience, it has a sentimental value for me, this experience was a catalyst that got me into computers and software at a very young age."
     }
   ],
   "skills": [
@@ -29,5 +43,15 @@
     "Linux / WSL 2",
     "System Design",
     "Local LLM Evaluation"
+  ],
+  "files": [
+    {
+      "name": "Sahand-Haeri-CV.pdf",
+      "url": "./assets/resume/Sahand-Haeri-CV.pdf"
+    },
+    {
+      "name": "Research-Statement.pdf",
+      "url": "./assets/resume/Research-Statement.pdf"
+    }
   ]
 }

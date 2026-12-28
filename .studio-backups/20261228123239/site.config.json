@@ -1,0 +1,303 @@
+{
+  "owner": "Amir(Sahand)sahand Haeri",
+  "role": "B.Sc. Computer Science \u00b7 Systems, Local AI & CE",
+  "location": "Tehran, Iran",
+  "links": {
+    "github": "https://github.com/SahandHaeri",
+    "linkedin": "https://www.linkedin.com/in/sahandhaeri/",
+    "vsco": "https://vsco.co/lyrallei",
+    "email": "SahandHaeri@gmail.com"
+  },
+  "sectionLinks": {
+    "academic": "https://github.com/SahandHaeri",
+    "projects": "https://github.com/SahandHaeri?tab=repositories",
+    "tbd": "https://vsco.co/lyrallei",
+    "resume": "./assets/resume/cv.pdf"
+  },
+  "labels": {
+    "exploreAll": "Explore all \u2192",
+    "openLog": "Open project log",
+    "details": "Details",
+    "repo": "Repo",
+    "backToSite": "\u2190 Back to portfolio",
+    "openRepo": "Open repository \u2192"
+  },
+  "theme": {
+    "dark": {
+      "bg": "#0d0f12",
+      "panel": "rgba(20, 24, 30, 0.93)",
+      "line": "#2a3340",
+      "textColors": {
+        "name": "#eef2f6",
+        "role": "#dce2d5",
+        "bio": "#a4b0c0",
+        "typewriter": "#eef2f6",
+        "hwStrip": "#a4b0c0",
+        "body": "#eef2f6",
+        "muted": "#a4b0c0",
+        "headings": "#eef2f6",
+        "accent": "#dce2d5",
+        "nav": "#a4b0c0",
+        "navActive": "#dce2d5"
+      }
+    },
+    "light": {
+      "bg": "#f3f5f2",
+      "panel": "rgba(255, 255, 255, 0.96)",
+      "line": "#c7d0ca",
+      "textColors": {
+        "name": "#0b0d10",
+        "role": "#165b40",
+        "bio": "#3d4754",
+        "typewriter": "#11151a",
+        "hwStrip": "#3d4754",
+        "body": "#11151a",
+        "muted": "#3d4754",
+        "headings": "#0b0d10",
+        "accent": "#165b40",
+        "nav": "#3d4754",
+        "navActive": "#165b40"
+      }
+    },
+    "crt": {
+      "bg": "#07110b",
+      "panel": "rgba(11, 26, 17, 0.96)",
+      "line": "#1f5433",
+      "textColors": {
+        "name": "#c6f9d2",
+        "role": "#7dff9e",
+        "bio": "#76c78b",
+        "typewriter": "#c6f9d2",
+        "hwStrip": "#76c78b",
+        "body": "#c6f9d2",
+        "muted": "#76c78b",
+        "headings": "#c6f9d2",
+        "accent": "#7dff9e",
+        "nav": "#76c78b",
+        "navActive": "#7dff9e"
+      }
+    }
+  },
+  "hero": {
+    "greetings": [
+      "heyy! that's 2 Ys btw.",
+      "l'm trying my best!",
+      "notes from the lab and the cutting mat.",
+      "is this finally working? :D"
+    ],
+    "bio": "CS graduate working across empirical LLM chain behavior, system design, and hands-on hardware.",
+    "style": {
+      "font": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      "sizeRem": 1.85,
+      "weight": 600,
+      "italic": false,
+      "color": "",
+      "typewriterMs": 42,
+      "typeMs": 42,
+      "deleteMs": 30,
+      "holdMs": 900,
+      "nextDelayMs": 260,
+      "maxWidthPx": 1040,
+      "minHeightPx": 110,
+      "padY": 20,
+      "padX": 22
+    },
+    "nameSegments": [
+      {
+        "text": "Amir(Sahand)sahand Haeri",
+        "color": "#eef2f6"
+      }
+    ],
+    "frameless": true,
+    "mode": "frameless",
+    "nameCharColors": [
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6",
+      "#eef2f6"
+    ],
+    "lockColorInLight": false,
+    "greetingColors": [
+      "",
+      "",
+      "",
+      ""
+    ]
+  },
+  "hwStrip": "Current Compute: i5-8400 \u00b7 GTX 1060 6GB \u00b7 16GB RAM \u00b7 Bench: IdeaPad 3 15ITL6",
+  "socials": [
+    {
+      "label": "GitHub",
+      "icon": "GH",
+      "url": "https://github.com/SahandHaeri"
+    },
+    {
+      "label": "Email",
+      "icon": "\u2709",
+      "url": "mailto:SahandHaeri@gmail.com"
+    },
+    {
+      "label": "LinkedIn",
+      "icon": "IN",
+      "url": "https://www.linkedin.com/in/sahandhaeri/"
+    },
+    {
+      "label": "VSCO",
+      "icon": "VS",
+      "url": "https://vsco.co/lyrallei"
+    }
+  ],
+  "tbdTab": {
+    "id": "tbd",
+    "label": "Art & Misc",
+    "enabled": true,
+    "subtitle": "Things that I like, Which you may like too."
+  },
+  "tabs": [
+    {
+      "id": "academic",
+      "label": "Academic",
+      "enabled": true
+    },
+    {
+      "id": "projects",
+      "label": "Bench & CE",
+      "enabled": true
+    },
+    {
+      "id": "tbd",
+      "label": "Art & Misc",
+      "enabled": true
+    },
+    {
+      "id": "resume",
+      "label": "Resume",
+      "enabled": true
+    }
+  ],
+  "gameCredit": {
+    "badge": "Computer Graphics",
+    "title": "Adapted from my 2D avoider game",
+    "note": "Real-time canvas build originally made for my Computer Graphics course",
+    "repoUrl": "https://github.com/SahandHaeri/2D-Avoider-Game",
+    "repoLabel": "Repo"
+  },
+  "showGrid": true,
+  "bgFadeMaxScroll": 900,
+  "themeEgg": {
+    "lightText": "Let there be light!",
+    "darkText": "We all hate eye strain",
+    "chance": 1,
+    "durationMs": 1800
+  },
+  "footer": {
+    "mark": "\u00a9 2026",
+    "title": "Sahand Haeri",
+    "tagline": "1",
+    "note": "2",
+    "links": []
+  },
+  "cornerWidget": {
+    "enabled": true,
+    "placement": "header",
+    "preset": "radar",
+    "title": "BENCH // SWIRL",
+    "ascii": "  .-^-.  \n /  |  \\ \n|--(*)--|\n \\  |  / \n  `-v-'  "
+  },
+  "bgImage": "./assets/bg/current.jpg",
+  "bgDim": 0.85,
+  "bgPattern": "grid",
+  "cursorTrail": {
+    "eventRules": [],
+    "enabled": true,
+    "mode": "glyph",
+    "defaultGlyph": "\u2726",
+    "defaultColor": "#9ef7b5",
+    "hookCode": ""
+  },
+  "siteTitle": "Sahand's Cave",
+  "favicon": "./assets/projects/misc/favicon.jpg",
+  "defaultTheme": "dark",
+  "topbarTicker": {
+    "enabled": true,
+    "rotate": false,
+    "intervalMs": 5500,
+    "items": [
+      "heeeeyyy"
+    ]
+  },
+  "scrollSpy": {
+    "enabled": false,
+    "side": "right"
+  },
+  "heroArt": {
+    "enabled": true,
+    "mode": "gif",
+    "particleStyle": "glyph",
+    "particleDensity": 20,
+    "customGlyphs": "",
+    "mediaUrl": "./assets/projects/hero-art/xczx.gif",
+    "ascii": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@%*@@@@@@@@@@@@#=--=*@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@@%@@@@@@@#:............=@@@@@@@@@@@@@@@\n@@@@@@@@@@%@@@@@#.::.......:.:....=@@@@@@@@@@@@@\n@@@@@@@@@@#@@@@:...................-@@@@@@@@@@@@\n@@@@@@@@@@#@@@=........:......:.....=@@@@@@@@@@@\n@@@@@@@@@@%@@@:......:.....::..:.....*@@@@@@@@@@\n@@@@@@@@@@@@@#.......:............:..-@@@@@@@@@@\n@@@@@@@@@@@@@+:.:+:............:...:.:@@@@@@@@@@\n@@@@@@@@@@@@@:..=@::..:.:..:.........:@@@@@@@@@@\n@@@@@@@@@@@@%..:=@%:.......::........-@@@@@@@@@@\n@@@@@@@@@@@@#..:@*@%:................*@@@@@@@@@@\n@@@@@@@@@@@@%=.:@@@@%-...........:..-@@@@@@@@@@@\n@@@@@@@@@@@@@=-:-@@@*@=...:...::....+@@@@@@@@@@@\n@@@@@@@@@@@@@##::%@@%@@+..:........:@@@@@@@@@@@@\n@@@@@@@+-:-=+**=:.#@@@@@*.:.:...:::+@@@@@@@@@@@@\n@@@@@@@-+++++++@:..-@@@@@*:+..-::+=@@@@@@@@@@@@@\n@@@@@@@=++++++-#@-=.:%@@@#...:-%:@#@@@@@@@@@@@@@\n@@@@@@@++=+=++=+@@+%=:....:*#+%=%#@@@@@@@@@@@@@@\n@@@@@@@=@+==+++=@@@@@=:-==@@@@@@@@-=%@@@@@@@@@@@\n@@@@@@@#*-==+++=-+-#@@#@@@@@*@@#++++*=+%@@@@@@@@\n@@@@@@%+@%@+==+==+++++**+=-=**+++++++*++*=+@@@@@\n@@@@@@%@@@+++=+==++*+**+*++*+*++*+*++*++++*+++%@\n@@@@@*@%%+@@=====++*+**+*++*+**+*+*++*++*+*++*+=\n@@@@@%%#*#%*-===+-+*++*+*++*+*++*++++*++*+*++++=\n@@@@@*++@@@*@@#+*++*++++*++*+*+++++++*++++*+++++\n%@%@@-++=@@%%*+*++*+*++*+*++*++++*++*++++*+=++++\n@+@@+-+-%%@@@=+*+**+*++*+*++*++*+*++*+*++*=+*+*+\n%@@@@++=%@@@@-+*++*+*++*+**+*++*+*++*+*+++++++++\n*@%@@+:*+=%%==+*+**+*++*+*++*++*+*++*+++=*++*+++\n@%@@=+-=+*+*+=*+**+*++*+*++*+**+*++++++=*+**+*++\n@%@%-:+=+*==+=*+**+*+**+*++*+**+*+**+*++*+*++*++\n#@%*=+*++++++=*++*+**+*++++*+%%%#%%#%#%%#%%%%##%"
+  },
+  "sectionActions": {
+    "tbd": {
+      "label": "other projects you can check",
+      "mode": "grid",
+      "url": "https://vsco.co/lyrallei",
+      "files": []
+    },
+    "resume": {
+      "label": "",
+      "mode": "downloader",
+      "url": "./assets/resume/cv.pdf",
+      "files": []
+    },
+    "projects": {
+      "label": "",
+      "mode": "grid",
+      "url": "https://github.com/SahandHaeri?tab=repositories",
+      "files": []
+    }
+  },
+  "sectionCarousel": {
+    "tbd": {
+      "limit": 6,
+      "showcaseTopTwo": false
+    },
+    "projects": {
+      "limit": 4,
+      "showcaseTopTwo": true
+    }
+  },
+  "experienceMeta": "",
+  "sectionDescriptions": {},
+  "hwStripHidden": true,
+  "newsBars": [],
+  "sectionOrder": [
+    "tbd",
+    "academic",
+    "projects",
+    "experience",
+    "resume"
+  ]
+}

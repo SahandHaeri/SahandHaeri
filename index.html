@@ -14,12 +14,8 @@
       <nav class="jump-links" id="jump-links" aria-label="Page sections"></nav>
       <div class="bar-actions">
         <span class="theme-egg hidden" id="theme-egg" role="status" aria-live="polite"></span>
-        <button id="theme-toggle" class="theme-pill" type="button" aria-pressed="false">
-          Light Mode
-        </button>
-        <button id="game-toggle" class="cartridge-btn" type="button" aria-pressed="false">
-          CRT Game
-        </button>
+        <button id="theme-toggle" class="theme-pill" type="button" aria-pressed="false">Light Mode</button>
+        <button id="game-toggle" class="cartridge-btn" type="button" aria-pressed="false">CRT Game</button>
       </div>
     </div>
 
@@ -32,9 +28,13 @@
           <p class="bio" id="owner-bio"></p>
           <div class="socials" id="socials"></div>
         </div>
+        <aside class="hero-art-slot hidden" id="hero-art-slot" aria-label="Hero artwork"></aside>
       </header>
 
-      <p class="hw-strip" id="hw-strip"></p>
+      <div class="hw-stack" id="hw-stack">
+        <p class="hw-strip" id="hw-strip"></p>
+        <div id="news-bars" class="hw-stack" style="margin:0;"></div>
+      </div>
 
       <section id="game-stage" class="game-stage hidden" aria-label="Game Mode">
         <div class="game-credit" id="game-credit"></div>
@@ -49,7 +49,6 @@
     </div>
 
     <article id="log-view" class="log-page hidden" aria-live="polite"></article>
-
     <footer class="footer" id="footer"></footer>
   </div>
 

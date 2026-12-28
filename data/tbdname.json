@@ -1,61 +1,25 @@
 {
-  "quotes": [
-    {
-      "text": "Constraints make the taste visible.",
-      "context": "Bench note"
-    }
-  ],
+  "quotes": [],
   "entries": [
     {
-      "id": "note-1",
-      "slug": "note",
+      "id": "TEST1",
+      "slug": "TEST1",
       "kind": "expand",
       "showCover": true,
-      "title": "Quiet Field Note",
-      "status": "Draft",
-      "summary": "Short observation paired with a photo or quote.",
+      "pinned": false,
+      "title": "My First Test Post",
+      "status": "TEST1",
+      "summary": "If this gets shown, THE TEST HAS WORKED!! \nHELLO WORLD",
       "cardStyle": {
         "color": "#eef2f6",
         "borderColor": "#2a3340"
       },
-      "details": "Swap this tab's content freely without touching academic project cards.",
+      "details": "IF THIS ALSO GETS SHOWN THEN THE TEST WAS REEALLY GOOD!",
       "log": {
         "subtitle": "",
-        "markdown": "\n![cover](./assets/projects/note-1/cover.jpg)\n"
-      }
-    },
-    {
-      "id": "baby-log",
-      "slug": "Baby",
-      "kind": "log",
-      "showCover": true,
-      "title": "Baby Log",
-      "status": "Active",
-      "summary": "Short card sentence.",
-      "log": {
-        "subtitle": "Short subheadline",
-        "sections": [
-          {
-            "heading": "Part 1",
-            "body": "First paragraph.",
-            "image": "./assets/projects/Baby/1.png"
-          },
-          {
-            "heading": "Part 2",
-            "body": "Second paragraph after the first picture.",
-            "image": "./assets/projects/Baby/2.png"
-          },
-          {
-            "heading": "Steps",
-            "body": "Wrap-up note.",
-            "steps": [
-              "Step one",
-              "Step two"
-            ],
-            "image": "./assets/projects/Baby/3.png"
-          }
-        ]
+        "markdown": "\n![cover](./assets/projects/TEST/cover.gif)\n"
       }
     }
-  ]
+  ],
+  "description": "Things that inspire me currently."
 }
