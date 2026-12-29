@@ -1,5 +1,5 @@
 {
-  "owner": "Amir(Sahand)sahand Haeri",
+  "owner": "Sahand Haeri",
   "role": "B.Sc. Computer Science @IAUCTB",
   "location": "Tehran, Iran",
   "links": {
@@ -33,12 +33,9 @@
         "bio": "#a4b0c0",
         "typewriter": "#007af5",
         "hwStrip": "#a4b0c0",
-        "body": "#eef2f6",
-        "muted": "#a4b0c0",
         "headings": "#eef2f6",
-        "accent": "#dce2d5",
-        "nav": "#a4b0c0",
-        "navActive": "#dce2d5"
+        "body": "#eef2f6",
+        "accent": "#dce2d5"
       }
     },
     "light": {
@@ -99,7 +96,7 @@
       "deleteMs": 30,
       "holdMs": 2000,
       "nextDelayMs": 260,
-      "maxWidthPx": 1040,
+      "maxWidthPx": 1020,
       "minHeightPx": 110,
       "padY": 20,
       "padX": 22
@@ -113,15 +110,15 @@
     "frameless": true,
     "mode": "frameless",
     "nameCharColors": [
-      "#eef2f6",
-      "#eef2f6",
-      "#eef2f6",
+      "#ff0000",
       "#eef2f6",
       "#eef2f6",
       "#ffffff",
+      "#f6f6ee",
+      "#fffafa",
       "#ffffff",
       "#ffffff",
-      "#ffffff",
+      "#ff0000",
       "#ffffff",
       "#ffffff",
       "#eef2f6",
@@ -145,7 +142,8 @@
       "",
       "",
       "",
-      "#1ed760"
+      "#1ed760",
+      "#ff0000"
     ],
     "nameColor": "#eef2f6",
     "roleColor": "#dce2d5",
@@ -158,22 +156,26 @@
     {
       "label": "GitHub",
       "icon": "GH",
-      "url": "https://github.com/SahandHaeri"
+      "url": "https://github.com/SahandHaeri",
+      "invertMode": "dark",
+      "logoType": "image",
+      "imageUrl": "./assets/socials/github-svgrepo-com.png"
     },
     {
       "label": "Email",
       "icon": "\u2709",
-      "url": "mailto:SahandHaeri@gmail.com"
+      "url": "mailto:SahandHaeri@gmail.com",
+      "invertMode": "dark",
+      "logoType": "image",
+      "imageUrl": "./assets/socials/email-svgrepo-com.png"
     },
     {
       "label": "LinkedIn",
       "icon": "IN",
-      "url": "https://www.linkedin.com/in/sahandhaeri/"
-    },
-    {
-      "label": "VSCO",
-      "icon": "VS",
-      "url": "https://vsco.co/lyrallei"
+      "url": "https://www.linkedin.com/in/sahandhaeri/",
+      "invertMode": "dark",
+      "logoType": "image",
+      "imageUrl": "./assets/socials/linkedin-logo-svgrepo-com-1.png"
     }
   ],
   "tbdTab": {
@@ -205,19 +207,19 @@
     }
   ],
   "gameCredit": {
-    "badge": "Computer Graphics",
     "title": "Adapted from my 2D avoider game",
-    "note": "Real-time canvas build originally made for my Computer Graphics course",
-    "repoUrl": "https://github.com/SahandHaeri/2D-Avoider-Game",
-    "repoLabel": "Repo"
+    "badge": "Computer Graphics",
+    "note": "Real-time canvas build originally made for my Computer Graphics course.",
+    "repoLabel": "Github Repo",
+    "repoUrl": "https://github.com/SahandHaeri/2D-Avoider-Game"
   },
   "showGrid": true,
   "bgFadeMaxScroll": 900,
   "themeEgg": {
     "lightText": "Let there be light!",
     "darkText": "We all hate eye strain",
-    "chance": 1,
-    "durationMs": 1800
+    "chance": 0.5,
+    "durationMs": 1500
   },
   "footer": {
     "align": "center",
@@ -265,22 +267,13 @@
     "enabled": true,
     "carousel": false,
     "intervalMs": 4200,
-    "mode": "gif",
+    "mode": "image",
     "particleStyle": "glyph",
     "particleDensity": 20,
     "customGlyphs": "",
-    "mediaUrl": "./assets/projects/hero-art/xczx.gif",
+    "mediaUrl": "./assets/projects/academic/xczx.gif",
     "ascii": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@%*@@@@@@@@@@@@#=--=*@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@@%@@@@@@@#:............=@@@@@@@@@@@@@@@\n@@@@@@@@@@%@@@@@#.::.......:.:....=@@@@@@@@@@@@@\n@@@@@@@@@@#@@@@:...................-@@@@@@@@@@@@\n@@@@@@@@@@#@@@=........:......:.....=@@@@@@@@@@@\n@@@@@@@@@@%@@@:......:.....::..:.....*@@@@@@@@@@\n@@@@@@@@@@@@@#.......:............:..-@@@@@@@@@@\n@@@@@@@@@@@@@+:.:+:............:...:.:@@@@@@@@@@\n@@@@@@@@@@@@@:..=@::..:.:..:.........:@@@@@@@@@@\n@@@@@@@@@@@@%..:=@%:.......::........-@@@@@@@@@@\n@@@@@@@@@@@@#..:@*@%:................*@@@@@@@@@@\n@@@@@@@@@@@@%=.:@@@@%-...........:..-@@@@@@@@@@@\n@@@@@@@@@@@@@=-:-@@@*@=...:...::....+@@@@@@@@@@@\n@@@@@@@@@@@@@##::%@@%@@+..:........:@@@@@@@@@@@@\n@@@@@@@+-:-=+**=:.#@@@@@*.:.:...:::+@@@@@@@@@@@@\n@@@@@@@-+++++++@:..-@@@@@*:+..-::+=@@@@@@@@@@@@@\n@@@@@@@=++++++-#@-=.:%@@@#...:-%:@#@@@@@@@@@@@@@\n@@@@@@@++=+=++=+@@+%=:....:*#+%=%#@@@@@@@@@@@@@@\n@@@@@@@=@+==+++=@@@@@=:-==@@@@@@@@-=%@@@@@@@@@@@\n@@@@@@@#*-==+++=-+-#@@#@@@@@*@@#++++*=+%@@@@@@@@\n@@@@@@%+@%@+==+==+++++**+=-=**+++++++*++*=+@@@@@\n@@@@@@%@@@+++=+==++*+**+*++*+*++*+*++*++++*+++%@\n@@@@@*@%%+@@=====++*+**+*++*+**+*+*++*++*+*++*+=\n@@@@@%%#*#%*-===+-+*++*+*++*+*++*++++*++*+*++++=\n@@@@@*++@@@*@@#+*++*++++*++*+*+++++++*++++*+++++\n%@%@@-++=@@%%*+*++*+*++*+*++*++++*++*++++*+=++++\n@+@@+-+-%%@@@=+*+**+*++*+*++*++*+*++*+*++*=+*+*+\n%@@@@++=%@@@@-+*++*+*++*+**+*++*+*++*+*+++++++++\n*@%@@+:*+=%%==+*+**+*++*+*++*++*+*++*+++=*++*+++\n@%@@=+-=+*+*+=*+**+*++*+*++*+**+*++++++=*+**+*++\n@%@%-:+=+*==+=*+**+*+**+*++*+**+*+**+*++*+*++*++\n#@%*=+*++++++=*++*+**+*++++*+%%%#%%#%#%%#%%%%##%",
-    "items": [
-      {
-        "mode": "gif",
-        "mediaUrl": "./assets/projects/hero-art/xczx.gif",
-        "ascii": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@%*@@@@@@@@@@@@#=--=*@@@@@@@@@@@@@@@@@@@\n@@@@@@@@@@%@@@@@@@#:............=@@@@@@@@@@@@@@@\n@@@@@@@@@@%@@@@@#.::.......:.:....=@@@@@@@@@@@@@\n@@@@@@@@@@#@@@@:...................-@@@@@@@@@@@@\n@@@@@@@@@@#@@@=........:......:.....=@@@@@@@@@@@\n@@@@@@@@@@%@@@:......:.....::..:.....*@@@@@@@@@@\n@@@@@@@@@@@@@#.......:............:..-@@@@@@@@@@\n@@@@@@@@@@@@@+:.:+:............:...:.:@@@@@@@@@@\n@@@@@@@@@@@@@:..=@::..:.:..:.........:@@@@@@@@@@\n@@@@@@@@@@@@%..:=@%:.......::........-@@@@@@@@@@\n@@@@@@@@@@@@#..:@*@%:................*@@@@@@@@@@\n@@@@@@@@@@@@%=.:@@@@%-...........:..-@@@@@@@@@@@\n@@@@@@@@@@@@@=-:-@@@*@=...:...::....+@@@@@@@@@@@\n@@@@@@@@@@@@@##::%@@%@@+..:........:@@@@@@@@@@@@\n@@@@@@@+-:-=+**=:.#@@@@@*.:.:...:::+@@@@@@@@@@@@\n@@@@@@@-+++++++@:..-@@@@@*:+..-::+=@@@@@@@@@@@@@\n@@@@@@@=++++++-#@-=.:%@@@#...:-%:@#@@@@@@@@@@@@@\n@@@@@@@++=+=++=+@@+%=:....:*#+%=%#@@@@@@@@@@@@@@\n@@@@@@@=@+==+++=@@@@@=:-==@@@@@@@@-=%@@@@@@@@@@@\n@@@@@@@#*-==+++=-+-#@@#@@@@@*@@#++++*=+%@@@@@@@@\n@@@@@@%+@%@+==+==+++++**+=-=**+++++++*++*=+@@@@@\n@@@@@@%@@@+++=+==++*+**+*++*+*++*+*++*++++*+++%@\n@@@@@*@%%+@@=====++*+**+*++*+**+*+*++*++*+*++*+=\n@@@@@%%#*#%*-===+-+*++*+*++*+*++*++++*++*+*++++=\n@@@@@*++@@@*@@#+*++*++++*++*+*+++++++*++++*+++++\n%@%@@-++=@@%%*+*++*+*++*+*++*++++*++*++++*+=++++\n@+@@+-+-%%@@@=+*+**+*++*+*++*++*+*++*+*++*=+*+*+\n%@@@@++=%@@@@-+*++*+*++*+**+*++*+*++*+*+++++++++\n*@%@@+:*+=%%==+*+**+*++*+*++*++*+*++*+++=*++*+++\n@%@@=+-=+*+*+=*+**+*++*+*++*+**+*++++++=*+**+*++\n@%@%-:+=+*==+=*+**+*+**+*++*+**+*+**+*++*+*++*++\n#@%*=+*++++++=*++*+**+*++++*+%%%#%%#%#%%#%%%%##%",
-        "particleStyle": "glyph",
-        "particleDensity": 20,
-        "customGlyphs": ""
-      }
-    ]
+    "items": []
   },
   "sectionActions": {
     "tbd": {
@@ -320,20 +313,17 @@
   "sectionCarousel": {
     "tbd": {
       "limit": 5,
-      "showcaseCount": 2,
-      "showcaseTopTwo": true,
-      "showViewMore": false
+      "showcaseCount": 1,
+      "showViewMore": true
     },
     "projects": {
-      "limit": 4,
-      "showcaseCount": 2,
-      "showcaseTopTwo": true,
+      "limit": 2,
+      "showcaseCount": 1,
       "showViewMore": false
     },
     "academic": {
       "limit": 5,
-      "showcaseCount": 2,
-      "showcaseTopTwo": true,
+      "showcaseCount": 0,
       "showViewMore": false
     }
   },
@@ -346,12 +336,12 @@
   "hwStripHidden": false,
   "newsBars": [
     {
-      "id": "news-1798470571407",
-      "title": "Status",
+      "title": "",
       "text": "Currently polishing up the website and my projects, in order to be able to share them easier for my Master's applications!",
+      "color": "#ff0000",
+      "pinned": true,
       "visible": true,
-      "color": "#ff3c1a",
-      "pinned": true
+      "date": "2026-12-29"
     },
     {
       "id": "news-1798475649884",
@@ -359,14 +349,22 @@
       "text": "Finishing up The Road to Doomsday.",
       "visible": true,
       "pinned": false,
-      "color": "#a4b0c0"
+      "color": "#3d4754"
     }
   ],
   "sectionOrder": [
     "academic",
     "resume",
-    "experience",
     "projects",
+    "experience",
     "tbd"
-  ]
+  ],
+  "crtGame": {
+    "buttonLabel": "CRT Game",
+    "phosphorColor": "#7dff9e",
+    "stageTitle": "CHAIN DRIFT DODGE (Left/Right or A/D)",
+    "showRepo": true,
+    "activeGameId": "",
+    "games": []
+  }
 }

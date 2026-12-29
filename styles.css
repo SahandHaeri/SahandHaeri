@@ -5,6 +5,7 @@
   --ink: #eef2f6;
   --muted: #a4b0c0;
   --accent: #dce2d5;
+  --crt-phosphor: #7dff9e;
   --color-name: var(--ink);
   --color-role: var(--accent);
   --color-bio: var(--muted);
@@ -46,14 +47,14 @@ body.light-mode {
 body.crt-phosphor {
   --bg: #07110b;
   --panel: rgba(11, 26, 17, 0.96);
-  --line: #1f5433;
-  --ink: #c6f9d2;
-  --muted: #76c78b;
-  --accent: #7dff9e;
-  --color-name: #c6f9d2;
+  --line: color-mix(in srgb, var(--crt-phosphor) 42%, #07110b);
+  --ink: color-mix(in srgb, var(--crt-phosphor) 72%, #ffffff);
+  --muted: color-mix(in srgb, var(--crt-phosphor) 65%, #0d1a12);
+  --accent: var(--crt-phosphor);
+  --color-name: color-mix(in srgb, var(--crt-phosphor) 72%, #ffffff);
   --mat-bg: #07170e;
-  --mat-minor: rgba(125, 255, 158, 0.1);
-  --mat-major: rgba(125, 255, 158, 0.18);
+  --mat-minor: color-mix(in srgb, var(--crt-phosphor) 14%, transparent);
+  --mat-major: color-mix(in srgb, var(--crt-phosphor) 24%, transparent);
 }
 
 * { box-sizing: border-box; }
@@ -178,15 +179,67 @@ body.crt-phosphor::after {
 .hero-art-slot pre { margin: 0; font-size: 9px; line-height: 1.1; overflow: auto; max-width: 100%; }
 .hero-art-slot canvas { width: 100%; height: 180px; display: block; border-radius: 6px; }
 
-h1 { margin: 0 0 4px; font-family: var(--hero-font); font-size: var(--hero-size); font-weight: var(--hero-weight); font-style: var(--hero-style); color: var(--color-name); overflow-wrap: anywhere; }
+h1 {
+  margin: 0 0 4px;
+  font-family: var(--hero-font);
+  font-size: var(--hero-size);
+  font-weight: var(--hero-weight);
+  font-style: var(--hero-style);
+  color: var(--color-name);
+  overflow-wrap: normal;
+  word-break: keep-all;
+  line-height: 1.15;
+}
 .eyebrow { margin: 0 0 8px; color: var(--color-role); font-size: 0.9rem; font-weight: 600; }
-.typewriter-line { margin: 0 0 8px; color: var(--color-typewriter); min-height: 1.5em; display: block; width: 100%; }
+.typewriter-line { margin: 0 0 8px; color: var(--color-typewriter); min-height: 2.8em; display: block; width: 100%; line-height: 1.4; }
 .cursor { animation: blink 1s steps(2, start) infinite; }
 @keyframes blink { to { opacity: 0; } }
 
 .bio { margin: 0 0 12px; max-width: 66ch; color: var(--color-bio); font-size: 0.85rem; }
 .hw-stack { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 0; }
 .hw-strip { margin: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--color-hw); font-size: 0.85rem; }
+.news-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+.news-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.news-label {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.news-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.news-date {
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  background: rgba(125, 255, 158, 0.08);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  flex-shrink: 0;
+}
 .meta { color: var(--muted); font-size: 0.85rem; }
 h2, h3 { color: var(--color-headings); }
 
@@ -194,12 +247,25 @@ h2, h3 { color: var(--color-headings); }
 .social-link { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-size: 0.8rem; text-decoration: none; color: var(--ink); background: var(--bg); }
 .social-link svg { flex-shrink: 0; }
 .social-link img.social-icon-img { width: auto; max-width: none; object-fit: contain; flex-shrink: 0; display: block; }
+.social-link svg.invert-in-dark,
+.social-link img.social-icon-img.invert-in-dark {
+  filter: invert(1);
+}
+body.light-mode .social-link svg.invert-in-dark,
+body.light-mode .social-link img.social-icon-img.invert-in-dark {
+  filter: none;
+}
+.social-link svg.invert-always,
+.social-link img.social-icon-img.invert-always {
+  filter: invert(1);
+}
 .social-link:hover { border-color: var(--accent); color: var(--accent); }
 .social-id-chip { cursor: default; }
 .social-id-chip:hover { border-color: var(--line); color: var(--ink); }
 
 body.game-focus #hero, body.game-focus .hw-stack, body.game-focus #view, body.game-focus .footer { opacity: 0.42; transition: opacity 220ms ease; }
 .game-stage { position: relative; z-index: 30; margin-top: 18px; border: 1px solid var(--accent); border-radius: 10px; background: var(--panel); padding: 16px; opacity: 1 !important; }
+.game-custom-frame { width: 100%; height: 280px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); display: block; }
 
 .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 36px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line); scroll-margin-top: 72px; }
 .sec-head h2 { margin: 0; font-size: 1.08rem; }
@@ -225,6 +291,8 @@ body.game-focus #hero, body.game-focus .hw-stack, body.game-focus #view, body.ga
 }
 
 .card { border: 1px solid var(--card-border, var(--line)); background: var(--panel); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card h3 { color: var(--card-heading, inherit); }
+.card .badge { color: var(--card-badge, var(--accent)); }
 .exp-list { display: flex; flex-direction: column; gap: 10px; }
 .exp-row {
   display: grid;
@@ -315,6 +383,8 @@ img { max-width: 100%; height: auto; }
 @media (max-width: 720px) {
   .exp-row { grid-template-columns: 1fr; gap: 8px; padding: 14px 16px; }
   .exp-meta { flex-direction: row; align-items: center; justify-content: space-between; text-align: left; }
+  .news-row { grid-template-columns: 1fr; gap: 6px; }
+  .news-date { justify-self: start; }
   .log-page { padding: 18px; }
 }
 @media (max-width: 640px) {
@@ -322,4 +392,6 @@ img { max-width: 100%; height: auto; }
   .jump-bar { border-radius: 14px; }
   .bar-actions { flex-basis: 100%; }
   .theme-egg { flex-basis: 100%; max-width: 100%; }
+  h1 { font-size: clamp(1.22rem, 6.2vw, 1.85rem); }
+  .typewriter-line { font-size: 0.88rem; min-height: 3.1em; }
 }

@@ -18,7 +18,8 @@
       "log": {
         "subtitle": "",
         "markdown": "\n![cover](./assets/projects/TEST/cover.gif)\n"
-      }
+      },
+      "repoUrl": ""
     }
   ],
   "description": "Things that inspire me currently."

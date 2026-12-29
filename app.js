@@ -29,6 +29,50 @@ const inlineFormat = (txt = "") =>
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[^*])\*(?!\*)([^*]+?)\*(?!\*)/g, "$1<em>$2</em>");
 
+const normalizeHex = (v = "") => {
+  const s = String(v || "").trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase();
+  if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+    return "#" + [...s.slice(1)].map((c) => c + c).join("").toLowerCase();
+  }
+  return "";
+};
+
+const relativeLuminance = (hex) => {
+  const norm = normalizeHex(hex);
+  if (!norm) return null;
+  const toLin = (c) => {
+    const v = parseInt(c, 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const r = toLin(norm.slice(1, 3));
+  const g = toLin(norm.slice(3, 5));
+  const b = toLin(norm.slice(5, 7));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+// Mirrors the hero header's light-mode safety while preserving explicit overrides.
+const resolveThemedColor = ({
+  darkColor = "",
+  lightColor = "",
+  fallbackVar = "var(--ink)",
+  lockInLight = false,
+  mode = "dark",
+  kind = "text",
+}) => {
+  const darkHex = normalizeHex(darkColor);
+  const lightHex = normalizeHex(lightColor);
+  if (mode === "crt") return fallbackVar;
+  if (mode === "dark") return darkHex || fallbackVar;
+  if (lockInLight && darkHex) return darkHex;
+  if (lightHex) return lightHex;
+  if (!darkHex) return fallbackVar;
+  const lum = relativeLuminance(darkHex);
+  if (lum === null) return fallbackVar;
+  if (kind === "border") return lum > 0.65 ? "var(--line)" : darkHex;
+  return lum > 0.52 ? fallbackVar : darkHex;
+};
+
 const normalizeAssetPath = (src) => {
   if (!src) return null;
   const trimmed = String(src).trim();
@@ -54,6 +98,8 @@ const sanitizeSvg = (svg = "", sizePx = 16) => {
     .replace("<svg", `<svg width="${px}" height="${px}" fill="currentColor" aria-hidden="true"${hasViewBox ? "" : ` viewBox="0 0 ${px} ${px}"`}`);
 };
 
+const PIN_SVG = `<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M9.828.722a.5.5 0 0 1 .354.146l4.95 4.95a.5.5 0 0 1-.707.707l-.71-.71-3.17 3.17a6 6 0 0 1-1.58 1.07l-2.31 1.05a.5.5 0 0 1-.66-.66l1.05-2.31a6 6 0 0 1 1.07-1.58l3.17-3.17-.71-.71a.5.5 0 0 1 .146-.854Z"/></svg>`;
+
 const renderMarkdownLog = (md = "", heroSrc = "") => {
   const lines = String(md).split(/\r?\n/);
   const out = [];
@@ -71,19 +117,22 @@ const renderMarkdownLog = (md = "", heroSrc = "") => {
     const imgMatch = line.match(/^!\[(.*?)\]\((.*?)\)$/);
     if (imgMatch) {
       if (inList) { out.push("</ol>"); inList = false; }
-      const alt = (imgMatch[1] || "").trim().toLowerCase();
+      const rawAlt = (imgMatch[1] || "").trim();
+      const altLower = rawAlt.toLowerCase();
       const norm = normalizeAssetPath(imgMatch[2]);
       const web = toWebPath(imgMatch[2]);
-      if (!skippedCoverLine && heroKey && (alt === "cover" || norm === heroKey)) {
+      if (!skippedCoverLine && heroKey && (altLower === "cover" || norm === heroKey)) {
         skippedCoverLine = true;
         continue;
       }
       if (norm && seenImgs.has(norm)) continue;
       if (norm) seenImgs.add(norm);
+      const isSlotLabel = ["cover", "middle", "middle picture", "bottom", "bottom picture"].includes(altLower);
+      const captionText = isSlotLabel ? "" : rawAlt;
       if (web) {
         out.push(
-          `<figure class="log-figure"><img class="log-hero-img" src="${esc(web)}" alt="${esc(imgMatch[1] || "")}" />${
-            imgMatch[1] ? `<figcaption class="meta">${esc(imgMatch[1])}</figcaption>` : ""
+          `<figure class="log-figure"><img class="log-hero-img" src="${esc(web)}" alt="${esc(captionText || rawAlt)}" />${
+            captionText ? `<figcaption class="meta">${inlineFormat(captionText)}</figcaption>` : ""
           }</figure>`
         );
       }
@@ -147,6 +196,20 @@ const getSectionDescription = (secId, fallback = "") => {
   const fromCfg = state.config?.sectionDescriptions?.[secId];
   if (typeof fromCfg === "string" && fromCfg.trim()) return fromCfg.trim();
   return String(fallback || "").trim();
+};
+
+const getActiveCrtGame = () => {
+  const cfg = state.config?.crtGame || {};
+  const games = Array.isArray(cfg.games) ? cfg.games : [];
+  const active = games.find((g) => g && g.id === cfg.activeGameId) || null;
+  return {
+    buttonLabel: (cfg.buttonLabel || "CRT Game").trim(),
+    stageTitle: (cfg.stageTitle || "CHAIN DRIFT DODGE (Left/Right or A/D)").trim(),
+    phosphorColor: /^#[0-9a-fA-F]{6}$/.test(cfg.phosphorColor || "") ? cfg.phosphorColor : "#7dff9e",
+    showRepo: cfg.showRepo !== false,
+    active,
+    games,
+  };
 };
 
 const ICONS = {
@@ -236,6 +299,7 @@ function applyFavicon() {
 
 function applyThemeConfig() {
   const cfg = state.config || {};
+  const crt = getActiveCrtGame();
   const mode = state.gameActive ? "crt" : state.lightMode ? "light" : "dark";
   const pal = cfg.theme?.[mode] || {};
   const tc = pal.textColors || {};
@@ -245,12 +309,13 @@ function applyThemeConfig() {
   const root = document.documentElement.style;
   const setVar = (k, v) => (v ? root.setProperty(k, v) : root.removeProperty(k));
 
+  setVar("--crt-phosphor", crt.phosphorColor);
   setVar("--bg", pal.bg);
   setVar("--panel", pal.panel);
   setVar("--line", pal.line);
-  setVar("--ink", tc.body || pal.text);
+  setVar("--ink", state.gameActive ? crt.phosphorColor : (tc.body || pal.text));
   setVar("--muted", tc.muted || pal.muted);
-  setVar("--accent", tc.accent || pal.accent);
+  setVar("--accent", state.gameActive ? crt.phosphorColor : (tc.accent || pal.accent));
   setVar("--color-name", (allowCustomHero && hero.nameColor) ? hero.nameColor : (tc.name || pal.nameColor || (mode === "light" ? "#0b0d10" : tc.body)));
   setVar("--color-role", (allowCustomHero && hero.roleColor) ? hero.roleColor : (tc.role || tc.accent));
   setVar("--color-bio", (allowCustomHero && hero.bioColor) ? hero.bioColor : (tc.bio || tc.muted));
@@ -280,8 +345,13 @@ function renderHeroName() {
   const hero = state.config?.hero || {};
   const ownerText = String(state.config?.owner || "");
   const charColors = Array.isArray(hero.nameCharColors) ? hero.nameCharColors : [];
-  if (charColors.length && (!state.lightMode || Boolean(hero.lockColorInLight))) {
-    el.innerHTML = [...ownerText].map((ch, i) => (charColors[i] ? `<span style="color:${esc(charColors[i])};">${esc(ch)}</span>` : esc(ch))).join("");
+  const mode = state.gameActive ? "crt" : state.lightMode ? "light" : "dark";
+  const lockInLight = Boolean(hero.lockColorInLight);
+  if (charColors.length && mode !== "crt") {
+    el.innerHTML = [...ownerText].map((ch, i) => {
+      const col = resolveThemedColor({ darkColor: charColors[i], fallbackVar: "", lockInLight, mode, kind: "text" });
+      return col ? `<span style="color:${esc(col)};">${esc(ch)}</span>` : esc(ch);
+    }).join("");
     return;
   }
   el.textContent = ownerText;
@@ -411,6 +481,7 @@ function renderHeroArtSlot(animateTransition = false) {
 
 function startTypewriter(phrases = [], styleCfg = {}, greetingColors = []) {
   const el = document.getElementById("typewriter");
+  const lineEl = el?.closest(".typewriter-line");
   if (!el || !Array.isArray(phrases) || !phrases.length) return;
   clearTimeout(state.typewriterTimer);
 
@@ -419,19 +490,25 @@ function startTypewriter(phrases = [], styleCfg = {}, greetingColors = []) {
   const holdMs = Math.max(100, Number(styleCfg.holdMs) || 900);
   const nextDelayMs = Math.max(50, Number(styleCfg.nextDelayMs) || 260);
 
+  const targetBox = lineEl || el;
+  const widthPx = Math.max(180, (targetBox.clientWidth || 320) - 24);
   const probe = document.createElement("div");
-  probe.style.cssText = `position:fixed;left:-9999px;top:-9999px;visibility:hidden;width:${el.clientWidth || 320}px;font:${getComputedStyle(el).font};line-height:${getComputedStyle(el).lineHeight};`;
-  probe.textContent = phrases.reduce((a, b) => (b.length > a.length ? b : a), "");
+  const cs = getComputedStyle(targetBox);
+  probe.style.cssText = `position:fixed;left:-9999px;top:-9999px;visibility:hidden;width:${widthPx}px;font:${cs.font};line-height:${cs.lineHeight};`;
+  probe.textContent = phrases.reduce((a, b) => (b.length > a.length ? b : a), "") + "_";
   document.body.appendChild(probe);
-  el.style.minHeight = `${Math.max(28, Math.ceil(probe.getBoundingClientRect().height))}px`;
-  el.style.overflow = "hidden";
+  const reserved = Math.max(38, Math.ceil(probe.getBoundingClientRect().height) + 4);
+  targetBox.style.minHeight = `${reserved}px`;
+  targetBox.style.overflow = "hidden";
   probe.remove();
 
   let pi = 0, ci = 0, deleting = false;
-  const allowCustom = !state.lightMode || Boolean(state.config?.hero?.lockColorInLight);
+  const mode = state.gameActive ? "crt" : state.lightMode ? "light" : "dark";
+  const lockInLight = Boolean(state.config?.hero?.lockColorInLight);
   const applyPhraseColor = (idx) => {
     const custom = Array.isArray(greetingColors) ? greetingColors[idx] : "";
-    el.style.color = (!state.gameActive && allowCustom && custom) ? custom : "";
+    const resolved = resolveThemedColor({ darkColor: custom, fallbackVar: "", lockInLight, mode, kind: "text" });
+    el.style.color = mode === "crt" ? "" : resolved;
   };
 
   const step = () => {
@@ -479,7 +556,8 @@ function renderNewsBars() {
   const hwEl = document.getElementById("hw-strip");
   const newsEl = document.getElementById("news-bars");
   const cfg = state.config || {};
-  const allowCustom = !state.lightMode || Boolean(cfg.hero?.lockColorInLight);
+  const mode = state.gameActive ? "crt" : state.lightMode ? "light" : "dark";
+  const lockInLight = Boolean(cfg.hero?.lockColorInLight);
 
   if (hwEl) {
     const hidden = Boolean(cfg.hwStripHidden) || !String(cfg.hwStrip || "").trim();
@@ -487,25 +565,45 @@ function renderNewsBars() {
     hwEl.textContent = cfg.hwStrip || "";
   }
   if (newsEl) {
-    const rawBars = (Array.isArray(cfg.newsBars) ? cfg.newsBars : []).filter((b) => b && b.visible !== false && String(b.text || "").trim());
-    const indexed = rawBars.map((b, idx) => ({ b, idx }));
-    indexed.sort((a, b) => {
-      const pa = a.b.pinned ? 1 : 0;
-      const pb = b.b.pinned ? 1 : 0;
-      if (pa !== pb) return pb - pa;
-      return b.idx - a.idx;
-    });
-    newsEl.innerHTML = indexed.map(({ b }) => {
-      const style = (!state.gameActive && allowCustom && b.color) ? ` style="color:${esc(b.color)};"` : "";
-      const pinBadge = b.pinned ? `<span class="badge" style="margin-right:6px;">PINNED</span>` : "";
-      const prefix = b.title ? `<strong>${esc(b.title)}:</strong> ` : "";
-      return `<p class="hw-strip"${style}>${pinBadge}${prefix}${inlineFormat(b.text)}</p>`;
+    const rawBars = (Array.isArray(cfg.newsBars) ? cfg.newsBars : []).filter(
+      (b) => b && b.visible !== false && String(b.text || "").trim()
+    );
+    const ordered = rawBars
+      .map((b, idx) => ({ b, idx }))
+      .sort((a, b) => ((b.b.pinned ? 1 : 0) - (a.b.pinned ? 1 : 0)) || (a.idx - b.idx))
+      .map((e) => e.b);
+
+    newsEl.innerHTML = ordered.map((b) => {
+      const col = resolveThemedColor({
+        darkColor: b.color,
+        lightColor: b.lightColor,
+        fallbackVar: "var(--ink)",
+        lockInLight,
+        mode,
+        kind: "text",
+      });
+      const style = mode === "crt" ? "" : ` style="color:${esc(col)};"`;
+      const pinBadge = b.pinned ? `<span class="pin-pill">${PIN_SVG}<span>PINNED</span></span>` : "";
+      const labelHtml = b.title ? `<strong class="news-label">${esc(b.title)}</strong>` : "";
+      const dateHtml = b.date ? `<span class="news-date">${esc(b.date)}</span>` : "";
+      return `
+        <div class="hw-strip news-row"${style}>
+          <div class="news-main">
+            ${pinBadge}
+            ${labelHtml}
+            <span class="news-text">${inlineFormat(b.text)}</span>
+          </div>
+          ${dateHtml}
+        </div>
+      `;
     }).join("");
   }
 }
 
 function renderSocials() {
-  const socials = (Array.isArray(state.config?.socials) ? state.config.socials : []).filter((s) => s && (String(s.url || "").trim() || String(s.handle || s.label || "").trim()));
+  const socials = (Array.isArray(state.config?.socials) ? state.config.socials : []).filter(
+    (s) => s && (String(s.url || "").trim() || String(s.handle || s.label || "").trim())
+  );
   const el = document.getElementById("socials");
   if (!el) return;
   el.innerHTML = socials.map((s) => {
@@ -514,15 +612,47 @@ function renderSocials() {
     const px = Math.max(12, Math.min(36, Number(s.iconHeight ?? s.sizePx) || 16));
     const logoType = s.logoType || (s.imageUrl ? "image" : (s.svg ? "svg" : "preset"));
     const imgSrc = toWebPath(s.imageUrl || "");
+    const defaultInvert = logoType === "image" ? "none" : "dark";
+    const invertMode = ["dark", "always", "none"].includes(s.invertMode) ? s.invertMode : defaultInvert;
+    const invClass = invertMode === "always" ? " invert-always" : invertMode === "dark" ? " invert-in-dark" : "";
+
     let iconHtml = "";
-    if (logoType === "image" && imgSrc) iconHtml = `<img class="social-icon-img" src="${esc(imgSrc)}" alt="" style="height:${px}px;" />`;
-    else if (s.svg) iconHtml = sanitizeSvg(s.svg, px);
-    else if (ICONS[key]) iconHtml = ICONS[key].replace('width="16" height="16"', `width="${px}" height="${px}"`);
-    else if (s.icon) iconHtml = `<span>${esc(s.icon)}</span>`;
+    if (logoType === "image" && imgSrc) {
+      iconHtml = `<img class="social-icon-img${invClass}" src="${esc(imgSrc)}" alt="" style="height:${px}px;" />`;
+    } else if (s.svg) {
+      iconHtml = sanitizeSvg(s.svg, px).replace("<svg ", `<svg class="${invClass.trim()}" `);
+    } else if (ICONS[key]) {
+      iconHtml = ICONS[key].replace('width="16" height="16"', `width="${px}" height="${px}"`);
+      if (invClass) iconHtml = iconHtml.replace("<svg ", `<svg class="${invClass.trim()}" `);
+    } else if (s.icon) {
+      iconHtml = `<span>${esc(s.icon)}</span>`;
+    }
+
     const text = String(s.label || s.handle || key).trim();
-    if (kind === "id" || !String(s.url || "").trim()) return `<span class="social-link social-id-chip">${iconHtml}<span>${esc(text)}</span></span>`;
+    if (kind === "id" || !String(s.url || "").trim()) {
+      return `<span class="social-link social-id-chip">${iconHtml}<span>${esc(text)}</span></span>`;
+    }
     return `<a class="social-link" href="${esc(s.url)}" target="_blank" rel="noreferrer">${iconHtml}<span>${esc(text)}</span></a>`;
   }).join("");
+}
+
+function renderGameCredit() {
+  const c = state.config || {};
+  const crt = getActiveCrtGame();
+  const gc = crt.active || c.gameCredit || {};
+  const creditEl = document.getElementById("game-credit");
+  const titleEl = document.getElementById("game-title-label");
+  const toggleBtn = document.getElementById("game-toggle");
+  if (toggleBtn) toggleBtn.textContent = crt.buttonLabel;
+  if (titleEl) titleEl.textContent = crt.active ? (crt.active.title || crt.stageTitle) : crt.stageTitle;
+  if (creditEl) {
+    const repoUrl = gc.repoUrl || c.gameCredit?.repoUrl || "";
+    const repoLabel = gc.repoLabel || c.gameCredit?.repoLabel || "Repo";
+    creditEl.innerHTML =
+      `<span class="badge">${esc(gc.badge || c.gameCredit?.badge || "Computer Graphics")}</span>` +
+      `<span>${esc(gc.title || c.gameCredit?.title || "2D Avoider Game")} — ${esc(gc.note || c.gameCredit?.note || "")}</span>` +
+      (crt.showRepo && repoUrl ? `<a href="${esc(repoUrl)}" target="_blank" rel="noreferrer">${esc(repoLabel)}</a>` : "");
+  }
 }
 
 function renderHeader() {
@@ -539,18 +669,10 @@ function renderHeader() {
   renderHeroArtSlot(false);
   startTypewriter(c.hero?.greetings, c.hero?.style || {}, c.hero?.greetingColors || []);
   renderSocials();
+  renderGameCredit();
 
   const jumpEl = document.getElementById("jump-links");
   if (jumpEl) jumpEl.innerHTML = orderedSectionEntries().map((e) => `<a href="#${esc(e.id)}">${esc(e.navLabel || e.title)}</a>`).join("");
-
-  const gc = c.gameCredit || {};
-  const creditEl = document.getElementById("game-credit");
-  if (creditEl) {
-    creditEl.innerHTML =
-      `<span class="badge">${esc(gc.badge || "Computer Graphics")}</span>` +
-      `<span>${esc(gc.title || "2D Avoider Game")} — ${esc(gc.note || "")}</span>` +
-      (gc.repoUrl ? `<a href="${esc(gc.repoUrl)}" target="_blank" rel="noreferrer">${esc(gc.repoLabel || "Repo")}</a>` : "");
-  }
 
   const footerEl = document.getElementById("footer");
   if (footerEl) {
@@ -611,6 +733,8 @@ function orderShowcaseItems(items = []) {
 async function buildCardsHtml(items, opts = {}) {
   const labels = cfgLabels();
   const list = items || [];
+  const mode = state.gameActive ? "crt" : state.lightMode ? "light" : "dark";
+  const lockInLight = Boolean(state.config?.hero?.lockColorInLight);
   const showcaseCount = opts.page === 0 ? Math.max(0, Math.min(2, Number(opts.showcaseCount ?? (opts.showcaseTopTwo ? 2 : 0)) || 0)) : 0;
   const effectiveShowcase = showcaseCount === 2 && list.length < 2 ? (list.length === 1 ? 1 : 0) : showcaseCount;
   const useShowcase = effectiveShowcase > 0 && list.length >= effectiveShowcase;
@@ -626,7 +750,26 @@ async function buildCardsHtml(items, opts = {}) {
       kind === "log" && `<button class="btn primary" data-log="${esc(item.id)}" type="button">${esc(labels.openLog || "Open project log")}</button>`,
       item.repoUrl && `<a class="btn" href="${esc(item.repoUrl)}" target="_blank" rel="noreferrer">${esc(labels.repo || "Repo")}</a>`,
     ].filter(Boolean).join("");
-    const customStyle = [style.borderColor && `--card-border:${esc(style.borderColor)};`, style.color && `color:${esc(style.color)};`].filter(Boolean).join("");
+    const textCol = resolveThemedColor({
+      darkColor: style.color,
+      lightColor: style.lightColor,
+      fallbackVar: "var(--ink)",
+      lockInLight,
+      mode,
+      kind: "text",
+    });
+    const borderCol = resolveThemedColor({
+      darkColor: style.borderColor,
+      lightColor: style.lightBorderColor,
+      fallbackVar: "var(--line)",
+      lockInLight,
+      mode,
+      kind: "border",
+    });
+    const customStyle = [
+      `--card-border:${esc(borderCol)};`,
+      mode === "crt" ? "" : `color:${esc(textCol)};`,
+    ].filter(Boolean).join("");
     return `<article class="card${useShowcase && idx < effectiveShowcase ? " showcase-card" : ""}" data-item-id="${esc(item.id)}" data-can-peek="${canPeek ? "1" : "0"}" style="${customStyle}">${
       cover ? `<img class="card-cover" src="${esc(cover)}" alt="${esc(item.title)}" />` : ""
     }<div class="card-head"><h3>${esc(item.title)}</h3><span class="badge">${esc(item.status || "")}</span></div>${
@@ -794,8 +937,27 @@ function startMiniGame() {
   const canvas = document.getElementById("game-canvas");
   const scoreEl = document.getElementById("game-score");
   const stage = document.getElementById("game-stage");
+  const frame = document.getElementById("game-custom-frame");
+  const crt = getActiveCrtGame();
   if (!canvas || !scoreEl) return;
+
+  if (crt.active && String(crt.active.html || "").trim()) {
+    canvas.classList.add("hidden");
+    stage?.querySelector(".game-touch-bar")?.classList.add("hidden");
+    if (frame) {
+      frame.classList.remove("hidden");
+      const phosphor = crt.phosphorColor;
+      const wrapped = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#07110b;color:${phosphor};font-family:monospace;overflow:hidden;height:100%;}</style></head><body>${crt.active.html}</body></html>`;
+      frame.srcdoc = wrapped;
+      scoreEl.textContent = `Mode: ${crt.active.title || "Custom"}`;
+    }
+    return;
+  }
+
+  if (frame) { frame.classList.add("hidden"); frame.srcdoc = ""; }
+  canvas.classList.remove("hidden");
   ensureTouchControls(stage, canvas);
+  stage?.querySelector(".game-touch-bar")?.classList.remove("hidden");
   canvas.style.touchAction = "none";
   const ctx = canvas.getContext("2d");
   const keys = new Set();
@@ -811,7 +973,7 @@ function startMiniGame() {
   const onTouchEnd = () => { touchTargetX = null; };
   canvas.addEventListener("touchstart", onTouchMove, { passive: true }); canvas.addEventListener("touchmove", onTouchMove, { passive: true }); canvas.addEventListener("touchend", onTouchEnd, { passive: true });
 
-  let px = canvas.width / 2, score = 0, frame = 0;
+  let px = canvas.width / 2, score = 0, frameCount = 0;
   const drops = [];
   const cleanup = () => {
     window.removeEventListener("keydown", down); window.removeEventListener("keyup", up);
@@ -821,12 +983,12 @@ function startMiniGame() {
   };
   const tick = () => {
     if (!state.gameActive) { cleanup(); return; }
-    frame += 1;
+    frameCount += 1;
     if (keys.has("arrowleft") || keys.has("a") || touchDir < 0) px -= 6.5;
     if (keys.has("arrowright") || keys.has("d") || touchDir > 0) px += 6.5;
     if (touchTargetX !== null) px += (touchTargetX - px) * 0.28;
     px = Math.max(18, Math.min(canvas.width - 18, px));
-    if (frame % 24 === 0) drops.push({ x: 20 + Math.random() * (canvas.width - 40), y: -8, v: 2.5 + Math.min(4, score * 0.08) });
+    if (frameCount % 24 === 0) drops.push({ x: 20 + Math.random() * (canvas.width - 40), y: -8, v: 2.5 + Math.min(4, score * 0.08) });
     ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--bg").trim() || "#0d0f12";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#dce2d5";
@@ -862,11 +1024,19 @@ function setGameMode(on) {
   applyThemeConfig();
   renderHeroName();
   renderNewsBars();
+  renderGameCredit();
   startTypewriter(state.config?.hero?.greetings, state.config?.hero?.style || {}, state.config?.hero?.greetingColors || []);
+  renderSinglePage();
   document.getElementById("game-toggle")?.setAttribute("aria-pressed", String(on));
   document.getElementById("game-stage")?.classList.toggle("hidden", !on);
   cancelAnimationFrame(state.gameLoopId);
-  if (on) { centerGameStage(); startMiniGame(); }
+  if (!on) {
+    const frame = document.getElementById("game-custom-frame");
+    if (frame) { frame.classList.add("hidden"); frame.srcdoc = ""; }
+  } else {
+    centerGameStage();
+    startMiniGame();
+  }
   updateMatDimming();
 }
 
@@ -889,6 +1059,7 @@ function setLightMode(on, showEgg = false) {
   renderHeroName();
   renderNewsBars();
   if (state.config?.hero?.greetings) startTypewriter(state.config.hero.greetings, state.config.hero.style || {}, state.config.hero.greetingColors || []);
+  if (state.projects) renderSinglePage();
   const btn = document.getElementById("theme-toggle");
   if (btn) { btn.setAttribute("aria-pressed", String(on)); btn.textContent = on ? "Dark Mode" : "Light Mode"; }
   if (showEgg) {
