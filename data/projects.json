@@ -11,13 +11,13 @@
           "showCover": true,
           "pinned": false,
           "title": "Jailbreak Propagation in Multi-Agent LLM Chains",
-          "status": "",
+          "status": "Bachelor Project",
           "summary": "A 20-trial exploratory study testing whether jailbreak outputs survive across 3- and 5-agent LLM chains under safety-prompted versus neutral instructions.",
           "cardStyle": {
             "color": "#eef2f6",
             "borderColor": "#2a3340"
           },
-          "repoUrl": "",
+          "repoUrl": "https://github.com/SahandHaeri/Jailbreak-Propagation-in-Multi-Agent-LLM-Chains",
           "details": "",
           "log": {
             "subtitle": "",
