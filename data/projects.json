@@ -49,7 +49,7 @@
           "slug": "research-proposal-emergent-alignment-in-resource-constrained-multi-agent-environments",
           "title": "Research Proposal: Emergent Alignment in Resource-Constrained Multi-Agent Environments",
           "kind": "log",
-          "status": "",
+          "status": "Research Proposal",
           "repoUrl": "",
           "summary": "A watered-down research-proposal log asking whether alignment-like or collective defense behaviors can emerge in multi-agent systems without explicit safety prompts, building on the 20-trial jailbreak propagation study.",
           "details": "",
